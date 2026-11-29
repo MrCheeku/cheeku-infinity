@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -120,16 +121,47 @@ def cmd_clone(args: argparse.Namespace) -> int:
 
 
 def _repository_from_remote(remote_url: str) -> str | None:
-    """Return owner/repository for a public GitHub remote URL."""
+    """Return owner/repository for a canonical public GitHub remote URL."""
     value = remote_url.strip()
+    if not value or any(character.isspace() for character in value):
+        return None
+
     if value.startswith("git@github.com:"):
-        path = value.split(":", 1)[1]
+        path = value.removeprefix("git@github.com:")
+        if "?" in path or "#" in path:
+            return None
     else:
-        parsed = urlparse(value)
-        if parsed.hostname != "github.com":
+        try:
+            parsed = urlparse(value)
+            port = parsed.port
+        except ValueError:
+            return None
+
+        if parsed.hostname != "github.com" or parsed.query or parsed.fragment:
+            return None
+        if parsed.scheme == "https":
+            if parsed.username is not None or parsed.password is not None:
+                return None
+            if port not in (None, 443):
+                return None
+        elif parsed.scheme == "ssh":
+            if parsed.username != "git" or parsed.password is not None:
+                return None
+            if port not in (None, 22):
+                return None
+        else:
             return None
         path = parsed.path.lstrip("/")
-    return path.removesuffix(".git").strip("/").casefold()
+
+    if path.endswith(".git"):
+        path = path[:-4]
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", path):
+        return None
+
+    owner, repository = path.split("/", 1)
+    if owner in {".", ".."} or repository in {".", ".."}:
+        return None
+    return f"{owner}/{repository}".casefold()
 
 
 def validate_update_checkout(project: dict, target: Path) -> str | None:
