@@ -10,10 +10,12 @@ from unittest.mock import patch
 
 from cheeku_infinity.catalog import PROJECT_BY_ID, PROJECTS
 from cheeku_infinity.cli import (
+    _repository_from_remote,
     cmd_clone_one,
     local_project_state,
     main,
     run,
+    validate_update_checkout,
 )
 
 
@@ -138,6 +140,7 @@ class CliTests(unittest.TestCase):
             with (
                 patch("cheeku_infinity.cli.shutil.which", return_value="/usr/bin/git"),
                 patch("cheeku_infinity.cli.run", return_value=0) as mocked_run,
+                patch("cheeku_infinity.cli.validate_update_checkout", return_value=None),
             ):
                 code, _, _ = self.run_cli(["update", "--all", "--destination", folder])
             self.assertEqual(code, 0)
@@ -148,6 +151,7 @@ class CliTests(unittest.TestCase):
             with (
                 patch("cheeku_infinity.cli.shutil.which", return_value="/usr/bin/git"),
                 patch("cheeku_infinity.cli.run", return_value=1),
+                patch("cheeku_infinity.cli.validate_update_checkout", return_value=None),
             ):
                 code, _, error = self.run_cli(["update", "--all", "--destination", folder])
             self.assertEqual(code, 1)
@@ -309,6 +313,101 @@ class CliTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("[MISSING]", output)
 
+
+    def test_update_guard_accepts_expected_clean_https_checkout(self):
+        project = PROJECT_BY_ID["superpowers"]
+        results = [
+            SimpleNamespace(returncode=0, stdout="https://github.com/obra/superpowers.git\n"),
+            SimpleNamespace(returncode=0, stdout="main\n"),
+            SimpleNamespace(returncode=0, stdout=""),
+        ]
+        with patch("cheeku_infinity.cli.subprocess.run", side_effect=results):
+            self.assertIsNone(validate_update_checkout(project, Path("/tmp/superpowers")))
+
+    def test_update_guard_accepts_expected_clean_ssh_checkout(self):
+        project = PROJECT_BY_ID["superpowers"]
+        results = [
+            SimpleNamespace(returncode=0, stdout="git@github.com:obra/superpowers.git\n"),
+            SimpleNamespace(returncode=0, stdout="main\n"),
+            SimpleNamespace(returncode=0, stdout=""),
+        ]
+        with patch("cheeku_infinity.cli.subprocess.run", side_effect=results):
+            self.assertIsNone(validate_update_checkout(project, Path("/tmp/superpowers")))
+
+    def test_update_guard_rejects_unexpected_origin(self):
+        project = PROJECT_BY_ID["superpowers"]
+        results = [SimpleNamespace(returncode=0, stdout="https://github.com/someone/else.git\n")]
+        with patch("cheeku_infinity.cli.subprocess.run", side_effect=results):
+            message = validate_update_checkout(project, Path("/tmp/superpowers"))
+        self.assertIn("does not match", message)
+
+    def test_update_guard_rejects_wrong_branch(self):
+        project = PROJECT_BY_ID["superpowers"]
+        results = [
+            SimpleNamespace(returncode=0, stdout="https://github.com/obra/superpowers.git\n"),
+            SimpleNamespace(returncode=0, stdout="feature/local-work\n"),
+        ]
+        with patch("cheeku_infinity.cli.subprocess.run", side_effect=results):
+            message = validate_update_checkout(project, Path("/tmp/superpowers"))
+        self.assertIn("expected 'main'", message)
+
+    def test_update_guard_rejects_uncommitted_changes(self):
+        project = PROJECT_BY_ID["superpowers"]
+        results = [
+            SimpleNamespace(returncode=0, stdout="https://github.com/obra/superpowers.git\n"),
+            SimpleNamespace(returncode=0, stdout="main\n"),
+            SimpleNamespace(returncode=0, stdout=" M README.md\n"),
+        ]
+        with patch("cheeku_infinity.cli.subprocess.run", side_effect=results):
+            message = validate_update_checkout(project, Path("/tmp/superpowers"))
+        self.assertIn("local changes are present", message)
+
+
+
+
+    def test_remote_parser_accepts_canonical_github_remote_formats(self):
+        remotes = (
+            "https://github.com/obra/superpowers.git",
+            "https://github.com/obra/superpowers",
+            "git@github.com:obra/superpowers.git",
+            "ssh://git@github.com/obra/superpowers.git",
+        )
+        for remote in remotes:
+            with self.subTest(remote=remote):
+                self.assertEqual(
+                    _repository_from_remote(remote),
+                    "obra/superpowers",
+                )
+
+    def test_remote_parser_normalizes_repository_case(self):
+        self.assertEqual(
+            _repository_from_remote("https://github.com/Obra/SuperPowers.git"),
+            "obra/superpowers",
+        )
+
+    def test_remote_parser_rejects_noncanonical_or_ambiguous_urls(self):
+        remotes = (
+            "",
+            "not a URL",
+            "http://github.com/obra/superpowers.git",
+            "https://github.com.evil.test/obra/superpowers.git",
+            "https://evil.test/github.com/obra/superpowers.git",
+            "https://user@github.com/obra/superpowers.git",
+            "https://github.com:444/obra/superpowers.git",
+            "https://github.com:invalid/obra/superpowers.git",
+            "https://github.com/obra/superpowers.git?redirect=example",
+            "https://github.com/obra/superpowers.git#fragment",
+            "https://github.com/obra/superpowers/extra.git",
+            "https://github.com/obra/superpowers.git/extra",
+            "git@github.com:obra/superpowers.git?redirect=example",
+            "git@github.com:obra/superpowers.git/extra",
+            "ssh://other@github.com/obra/superpowers.git",
+            "ssh://git@github.com:2222/obra/superpowers.git",
+            "ssh://git@github.com/obra/superpowers.git#fragment",
+        )
+        for remote in remotes:
+            with self.subTest(remote=remote):
+                self.assertIsNone(_repository_from_remote(remote))
 
 if __name__ == "__main__":
     unittest.main()
