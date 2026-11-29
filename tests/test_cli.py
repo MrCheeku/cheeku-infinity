@@ -10,6 +10,7 @@ from unittest.mock import patch
 
 from cheeku_infinity.catalog import PROJECT_BY_ID, PROJECTS
 from cheeku_infinity.cli import (
+    _repository_from_remote,
     cmd_clone_one,
     local_project_state,
     main,
@@ -362,6 +363,51 @@ class CliTests(unittest.TestCase):
         self.assertIn("local changes are present", message)
 
 
+
+
+    def test_remote_parser_accepts_canonical_github_remote_formats(self):
+        remotes = (
+            "https://github.com/obra/superpowers.git",
+            "https://github.com/obra/superpowers",
+            "git@github.com:obra/superpowers.git",
+            "ssh://git@github.com/obra/superpowers.git",
+        )
+        for remote in remotes:
+            with self.subTest(remote=remote):
+                self.assertEqual(
+                    _repository_from_remote(remote),
+                    "obra/superpowers",
+                )
+
+    def test_remote_parser_normalizes_repository_case(self):
+        self.assertEqual(
+            _repository_from_remote("https://github.com/Obra/SuperPowers.git"),
+            "obra/superpowers",
+        )
+
+    def test_remote_parser_rejects_noncanonical_or_ambiguous_urls(self):
+        remotes = (
+            "",
+            "not a URL",
+            "http://github.com/obra/superpowers.git",
+            "https://github.com.evil.test/obra/superpowers.git",
+            "https://evil.test/github.com/obra/superpowers.git",
+            "https://user@github.com/obra/superpowers.git",
+            "https://github.com:444/obra/superpowers.git",
+            "https://github.com:invalid/obra/superpowers.git",
+            "https://github.com/obra/superpowers.git?redirect=example",
+            "https://github.com/obra/superpowers.git#fragment",
+            "https://github.com/obra/superpowers/extra.git",
+            "https://github.com/obra/superpowers.git/extra",
+            "git@github.com:obra/superpowers.git?redirect=example",
+            "git@github.com:obra/superpowers.git/extra",
+            "ssh://other@github.com/obra/superpowers.git",
+            "ssh://git@github.com:2222/obra/superpowers.git",
+            "ssh://git@github.com/obra/superpowers.git#fragment",
+        )
+        for remote in remotes:
+            with self.subTest(remote=remote):
+                self.assertIsNone(_repository_from_remote(remote))
 
 if __name__ == "__main__":
     unittest.main()
