@@ -10,7 +10,7 @@
 
 **Created by [Mr.Cheeku](https://github.com/MrCheeku)**
 
-**An open-source catalogue and Python CLI for discovering, cloning, updating, and auditing 16 curated projects across AI, software engineering, cybersecurity, design, DevOps, productivity, and media.**
+**An evolving open-source software ecosystem by Mr.Cheeku — combining a Python project catalogue and source manager with 16 original project workspaces across AI, developer tooling, security, research, design, infrastructure, productivity, and media.**
 
 [![CI](https://img.shields.io/github/actions/workflow/status/MrCheeku/cheeku-infinity/ci.yml?branch=main&label=CI&logo=githubactions&logoColor=white)](https://github.com/MrCheeku/cheeku-infinity/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
@@ -21,11 +21,11 @@
 
 **Discover · Fetch · Inspect · Update**
 
-[![Website](https://img.shields.io/badge/Website-TechWithCheeku-2563EB?logo=googlechrome&logoColor=white)](https://techwithcheeku.lovable.app)
+[![Website](https://img.shields.io/badge/Website-TechWithCheeku-2563EB?logo=googlechrome&logoColor=white)](https://TechWithCheeku.app)
 [![Discord](https://img.shields.io/badge/Discord-Join%20Community-5865F2?logo=discord&logoColor=white)](https://discord.gg/c9Ce54dw96)
 [![WhatsApp](https://img.shields.io/badge/WhatsApp-Channel-25D366?logo=whatsapp&logoColor=white)](https://whatsapp.com/channel/0029Vb9OpwgD8SDvISwrn73Y)
 
-[Quick Start](#-quick-start) · [Collection](#-the-collection) · [Commands](#-command-reference) · [Roadmap](#-roadmap) · [Contributing](#-contributing)
+[Quick Start](#-quick-start) · [Collection](#-the-collection) · [Original Workspace](#-original-project-workspace) · [Commands](#-command-reference) · [Roadmap](#-roadmap) · [Contributing](#-contributing)
 
 **Engineered by [Mr.Cheeku](https://github.com/MrCheeku)**
 
@@ -35,7 +35,7 @@
 
 ## ✨ What is CHEEKU INFINITY?
 
-**CHEEKU INFINITY** is an open-source project collection and Python command-line source manager that brings 16 independently maintained repositories into one organized catalogue. It gives developers a consistent way to discover projects, inspect their purpose and upstream source, clone selected repositories, safely update local checkouts, review local changes, and check for common license and notice files—all from one CLI.
+**CHEEKU INFINITY** is an evolving software ecosystem with two distinct parts: a Python catalogue and source manager for discovering externally maintained projects, and an original development workspace for software authored within this repository. The catalogue helps developers inspect upstream projects, clone selected repositories, safely update local checkouts, review local changes, and check common license and notice files. The `projects/` workspace contains 16 original project briefs that will be implemented and validated independently.
 
 It covers AI and machine learning, coding-agent skills, software engineering, cybersecurity, web research, UI/UX design, DevOps, productivity and media creation.
 
@@ -54,18 +54,20 @@ Instead of keeping track of many separate repositories manually, CHEEKU INFINITY
 
 | Capability | Description |
 |---|---|
-| 16-project catalogue | A curated index of the repositories selected for CHEEKU INFINITY |
+| 16-project reference catalogue | A curated index of externally maintained repositories |
 | Three project types | Skills, developer tools and end-user applications clearly separated |
 | CLI interface | Simple commands to browse and manage the collection |
 | On-demand cloning | Download only what you need, or fetch all projects |
 | Safe updates | Fast-forward-only updates; no forced overwrite of local work |
 | Local status | See cloned repositories, active branches and uncommitted changes |
 | License awareness | Find common license and notice filenames for manual review |
+| Original project workspace | 16 independently authored project specifications in `projects/` |
 | No runtime dependencies | The CLI uses Python's standard library; Git is required for source operations |
 
 ## 🧭 Table of Contents
 
 - [The Collection](#-the-collection)
+- [Original Project Workspace](#-original-project-workspace)
 - [How It Works](#-how-it-works)
 - [Quick Start](#-quick-start)
 - [Command Reference](#-command-reference)
@@ -148,6 +150,36 @@ CHEEKU INFINITY currently indexes **16 upstream repositories** across eight engi
 | **Total** | **16** |
 
 These labels are broad discovery categories. They do not mean every project is a standalone application or that every project is already integrated into a common runtime.
+
+
+## ∞ Original Project Workspace
+
+The `projects/` directory is the development home for 16 original Mr.Cheeku projects. These projects are inspired by broad engineering problem areas, but their implementations are to be authored independently. The upstream repositories in the reference catalogue remain separate works owned by their respective maintainers.
+
+<sub><b>Current status:</b> Specification / scaffold. The briefs define intended purpose and boundaries; they do not claim that production features already exist.</sub>
+
+See the complete [Original Project Workspace index](projects/README.md).
+
+| Original project | Focus |
+|---|---|
+| [Sentinel Audit](projects/01-claude-bughunter/README.md) | Permission-first security review |
+| [ForgeFlow](projects/02-superpowers/README.md) | Software engineering workflows |
+| [CommandFoundry](projects/03-cli-anything/README.md) | Consistent CLI design and validation |
+| [TinyMind Lab](projects/04-minimind/README.md) | Small language-model experimentation |
+| [AgentDock](projects/05-cursor-plugins/README.md) | Coding-agent extension management |
+| [WebSift](projects/06-firecrawl/README.md) | Web research and extraction |
+| [EdgePilot](projects/07-nginx/README.md) | Reverse-proxy configuration tooling |
+| [TensorBridge](projects/08-openvino/README.md) | AI inference benchmarking |
+| [GraphCraft](projects/09-diagram-design/README.md) | Technical diagram authoring |
+| [PulseResearch](projects/10-last30days-skill/README.md) | Time-bounded research workflows |
+| [InterfaceSmith](projects/11-stitch-skills/README.md) | UI/UX design assistance |
+| [ReleaseGuard](projects/12-app-store-compliance/README.md) | App release-readiness tracking |
+| [OpsCompass](projects/13-opensre/README.md) | Operations and reliability assistance |
+| [AtlasDesk](projects/14-affine/README.md) | Local-first knowledge workspace |
+| [FetchNest](projects/15-ghost-downloader-3/README.md) | Desktop download management |
+| [ClipSmith](projects/16-autoclip/README.md) | AI-assisted media workflows |
+
+Each project must earn its implementation status through working code, focused tests, documentation, and a separate license/provenance review. A project brief is not an integration, product release, or claim of feature completion.
 
 ## 🧩 How It Works
 
@@ -289,7 +321,7 @@ The audit command only checks for familiar license/notice filenames. It is not a
 
 ## 📌 Current Scope
 
-CHEEKU INFINITY is being developed transparently. The current release is a working **catalogue and source manager**, not yet an integrated AI operating environment.
+CHEEKU INFINITY is being developed transparently as two separate tracks: a working **catalogue and source manager**, and an **original project workspace** whose entries are currently specifications/scaffolds. The workspace is not yet a unified runtime or a suite of completed applications.
 
 | Capability | Status |
 |---|---|
@@ -300,6 +332,8 @@ CHEEKU INFINITY is being developed transparently. The current release is a worki
 | View local clone and modification status | Implemented |
 | Check common license/notice filenames | Implemented |
 | Check basic local prerequisites | Implemented |
+| Define 16 original project specifications | Implemented |
+| Implement and test the 16 original projects | Planned |
 | Automatic installation recipes for all upstreams | Planned |
 | One-command launch of all applications | Planned |
 | AI-agent adapters and integrations | Planned |
@@ -327,6 +361,12 @@ cheeku-infinity/
 ├── tests/
 │   ├── test_catalog.py
 │   └── test_cli.py
+├── projects/
+│   ├── README.md
+│   ├── 01-claude-bughunter/
+│   ├── 02-superpowers/
+│   ├── ...
+│   └── 16-autoclip/
 ├── assets/
 │   └── cheeku-infinity-banner.svg
 ├── .github/
@@ -382,6 +422,8 @@ The GitHub Actions workflow checks Python 3.10, 3.11, 3.12 and 3.13.
 
 - [x] **v0.1** — Initial repository bootstrap.
 - [x] **v0.2** — Catalogue, CLI, source cloning, updates, status, audit, documentation and CI.
+- [x] **Original workspace foundation** — Define 16 original project briefs and establish ownership, provenance, and implementation boundaries.
+- [ ] **Next workspace milestone** — Select the first project and deliver a tested, independently implemented release.
 - [ ] **v0.3** — Verified setup recipes and dependency preflight checks.
 - [ ] **v0.4** — Optional adapters for compatible AI-agent environments.
 - [ ] **v0.5** — Tested and permission-controlled workflows connecting selected tools.

@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-CHEEKU INFINITY is an independent catalogue and source manager. It references the upstream projects below but does not include their source code by default. The CLI fetches each project from its original public Git repository into local sources/.
+CHEEKU INFINITY contains an original project workspace as well as an independent catalogue and source manager. The upstream projects below are external references; their source code is not included by default. The CLI fetches them from their original public Git repositories into local `sources/` directories. The independently authored specifications under `projects/` do not copy or relicense these upstream works.
 
 | Project | Upstream repository | Rights and notices |
 |---|---|---|
