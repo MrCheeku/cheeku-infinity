@@ -35,6 +35,14 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual([p["id"] for p in data["projects"]],
                          [p["id"] for p in PROJECTS])
 
+    def test_repository_url_matches_catalog_repository(self):
+        for project in PROJECTS:
+            with self.subTest(project=project["id"]):
+                self.assertEqual(
+                    project["url"],
+                    f"https://github.com/{project['repository']}",
+                )
+
 
 if __name__ == "__main__":
     unittest.main()
