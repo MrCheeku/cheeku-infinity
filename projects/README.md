@@ -1,32 +1,35 @@
-# CHEEKU INFINITY — Original Project Workspace
+# CHEEKU INFINITY — First-Party Workspace
 
-This directory is the home for sixteen independently developed Mr.Cheeku projects. Each project will have its own implementation, tests, documentation, and release history inside this repository.
+All sixteen entries below are internal projects maintained in this repository. These folders are not external repository shortcuts, mirrors or submodules. Their source code, documentation and tests are developed as CHEEKU INFINITY workspaces.
 
-**Important:** These entries are project briefs and scaffolds, not completed software. The original third-party repositories that inspired the categories remain separate works owned by their respective authors. No upstream source code, branding, or assets are being claimed as original. Each implementation must be written independently and reviewed against applicable licenses before release.
+## Workspaces
 
-## Projects
+| ID | Project | Folder | Purpose |
+|---|---|---|---|
+| sentinel-audit | Sentinel Audit | 01-claude-bughunter | Authorized security review |
+| forgeflow | ForgeFlow | 02-superpowers | Software engineering workflows |
+| commandfoundry | CommandFoundry | 03-cli-anything | CLI design and generation |
+| tinymind-lab | TinyMind Lab | 04-minimind | Small-model experimentation |
+| agentdock | AgentDock | 05-cursor-plugins | Coding-agent extension management |
+| websift | WebSift | 06-firecrawl | Web extraction and source tracking |
+| edgepilot | EdgePilot | 07-nginx | Reverse-proxy configuration |
+| tensorbridge | TensorBridge | 08-openvino | Inference benchmarking |
+| graphcraft | GraphCraft | 09-diagram-design | Diagram authoring |
+| pulseresearch | PulseResearch | 10-last30days-skill | Research and evidence management |
+| interfacesmith | InterfaceSmith | 11-stitch-skills | UI/UX design workflows |
+| releaseguard | ReleaseGuard | 12-app-store-compliance | Release readiness |
+| opscompass | OpsCompass | 13-opensre | Operations and reliability |
+| atlasdesk | AtlasDesk | 14-affine | Notes and linked knowledge |
+| fetchnest | FetchNest | 15-ghost-downloader-3 | Download management |
+| clipsmith | ClipSmith | 16-autoclip | Media clipping workflows |
 
-- [Sentinel Audit](./01-claude-bughunter/README.md) — An original, permission-first security review toolkit. Planned modules: scope validation, passive checks, evidence capture, and report generation. It will not copy upstream code or automate intrusive testing by default.
-- [ForgeFlow](./02-superpowers/README.md) — An original software-engineering workflow toolkit covering planning, test-driven development, debugging, code review, and release checklists.
-- [CommandFoundry](./03-cli-anything/README.md) — An original framework for designing consistent command-line interfaces around developer tools, with schemas, validation, help generation, and tests.
-- [TinyMind Lab](./04-minimind/README.md) — An educational, small-language-model experimentation workspace with transparent training configuration, dataset checks, and evaluation utilities.
-- [AgentDock](./05-cursor-plugins/README.md) — An original, editor-agnostic registry and loader for locally managed coding-agent extensions, with explicit permissions and provenance.
-- [WebSift](./06-firecrawl/README.md) — An original web research and extraction toolkit with domain allowlists, respectful crawl limits, structured output, and source tracking.
-- [EdgePilot](./07-nginx/README.md) — An original reverse-proxy configuration laboratory with validated templates, local test harnesses, and deployment guidance; not a replacement web server.
-- [TensorBridge](./08-openvino/README.md) — An original inference benchmarking and model-conversion helper focused on documenting supported runtimes and reproducible measurements.
-- [GraphCraft](./09-diagram-design/README.md) — An original diagram-authoring toolkit for architecture, flow, sequence, and system maps with exportable source files.
-- [PulseResearch](./10-last30days-skill/README.md) — An original research workflow for time-bounded topic discovery, source quality checks, evidence summaries, and citations.
-- [InterfaceSmith](./11-stitch-skills/README.md) — An original UI/UX design assistant toolkit for design briefs, accessibility reviews, component inventories, and handoff documentation.
-- [ReleaseGuard](./12-app-store-compliance/README.md) — An original mobile-app release readiness checklist and evidence tracker for privacy, metadata, accessibility, and store-policy review.
-- [OpsCompass](./13-opensre/README.md) — An original operations assistant for incident triage, runbook lookup, deployment checks, and reliability reporting.
-- [AtlasDesk](./14-affine/README.md) — An original local-first knowledge workspace prototype for notes, linked pages, and graph-based navigation.
-- [FetchNest](./15-ghost-downloader-3/README.md) — An original desktop download manager prototype with queueing, pause/resume design, integrity checks, and safe destination handling.
-- [ClipSmith](./16-autoclip/README.md) — An original media workflow prototype for detecting candidate highlights, generating edit decision lists, and preparing short-form exports.
+## Implementation contract
 
-## Development standard
+A project may be described as implemented only when it has:
+1. Working first-party source code.
+2. Tests covering its important behavior.
+3. Installation and usage documentation.
+4. Clear limitations and security boundaries.
+5. A review of any third-party dependency or asset licenses.
 
-- Original implementation; no copying of upstream source.
-- Clear project-specific license and third-party notices where needed.
-- Tests for implemented behavior; no claims of completion without passing checks.
-- Security-sensitive features default to safe, authorized use.
-- Each project is independently documented and versioned.
+The current folders are individual project specifications. Their feature sets will be implemented independently; they do not claim to reproduce complete commercial or large-scale external products.

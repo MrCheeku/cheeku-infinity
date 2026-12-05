@@ -1,26 +1,24 @@
-# Integration Roadmap
+# First-Party Development Roadmap
 
-## v0.2 — Source manager (current)
-- Catalogue of 16 upstream projects.
-- CLI for listing, inspection, clone, update, status, audit and environment checks.
-- Upstream projects remain separate checkouts with their own licenses and install procedures.
+## v0.3 — First-party foundation
+- Replace external repository pointers with sixteen internal workspace records.
+- Route CLI commands to local project folders.
+- Remove external source cloning from the product workflow.
+- Establish explicit implementation and test requirements.
 
-## v0.3 — Verified setup recipes
-- Test upstream projects on documented operating systems.
-- Record release versions, prerequisites, setup commands and limitations.
-- Add configuration templates with placeholders only.
-- Add preflight checks without automatically running unreviewed scripts.
+## v0.4 — Functional project foundations
+- Implement each workspace's first useful end-to-end capability.
+- Add project-specific tests and usage examples.
+- Keep optional dependencies isolated by workspace.
 
-## v0.4 — Optional agent adapters
-- Add opt-in adapters for supported agent hosts.
-- Keep skills, MCP servers, APIs and applications clearly separated.
-- Require explicit configuration for credentials and tool permissions.
-- Add isolated integration tests.
+## v0.5 — Unified local experience
+- Add internal project detail navigation to the Android companion.
+- Add local settings, search and project launch/help actions.
+- Keep all navigation inside CHEEKU INFINITY.
 
-## v1.0 — Tested workflows
-- Compose verified tools into documented workflows.
-- Make steps inspectable, logged and cancellable.
-- Require confirmation for destructive or sensitive actions.
-- Consider a dashboard only after workflows are reliable.
+## v1.0 — Verified ecosystem
+- Complete and test the planned core capabilities.
+- Publish platform-specific builds only for workspaces that are ready.
+- Document limitations, permissions and dependency provenance.
 
-A source clone is not an integration. Do not label a tool integrated until setup, adapter, permissions and tests are verified.
+A workspace must not be marked complete based only on a README or catalogue entry.

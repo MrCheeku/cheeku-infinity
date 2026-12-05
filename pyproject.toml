@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cheeku-infinity"
-version = "0.2.0"
-description = "A curated source manager for AI skills, developer tools and open-source applications."
+version = "0.3.0"
+description = "A first-party software ecosystem with 16 original project workspaces."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }
 authors = [{ name = "Mr.Cheeku" }]
-keywords = ["ai", "agent-skills", "developer-tools", "open-source", "toolkit"]
+keywords = ["software", "ai", "developer-tools", "first-party", "workspace"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Environment :: Console",

@@ -1,10 +1,9 @@
 # Changelog
 
-## [0.2.0] - 2026-11-27
-- Expanded the CLI with list, info, clone, update, status, audit and doctor commands.
-- Added machine-readable catalogue, detailed docs, CI and automated tests.
-- Added fast-forward-only updates and protection against overwriting non-Git directories.
-- Documented upstream licensing and attribution boundaries.
+## 0.3.0 — First-party workspace transition
 
-## [0.1.0] - 2026-11-27
-- Initial repository bootstrap.
+- Replaced the upstream repository catalogue with 16 internal CHEEKU INFINITY workspaces.
+- Removed external repository URLs and source-cloning commands from the CLI.
+- Added local workspace resolution and internal documentation commands.
+- Added checks that registry entries resolve inside the repository.
+- Clarified that the 16 project folders are independently authored workspaces and that full product implementations are still in progress.
