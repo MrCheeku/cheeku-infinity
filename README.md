@@ -349,7 +349,8 @@ CHEEKU INFINITY is being developed transparently as two separate tracks: a worki
 | View local clone and modification status | Implemented |
 | Check common license/notice filenames | Implemented |
 | Check basic local prerequisites | Implemented |
-| Define 16 original project specifications | Implemented |\n| Native Android catalogue companion | Implemented |
+| Define 16 original project specifications | Implemented |
+| Native Android catalogue companion | Implemented |
 | Implement and test the 16 original projects | Planned |
 | Automatic installation recipes for all upstreams | Planned |
 | One-command launch of all applications | Planned |
