@@ -19,7 +19,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: cheeku-infinity-android-apk
+  group: cheeku-infinity-android-apk-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
