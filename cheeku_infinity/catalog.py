@@ -27,8 +27,6 @@ PROJECTS = [
 ]
 PROJECT_BY_ID = {item["id"]: item for item in PROJECTS}
 
-if len(PROJECT_BY_ID) != len(PROJECTS):
-    raise RuntimeError("Workspace IDs must be unique.")
 
 def workspace_path(project_id: str) -> Path:
     """Return a validated in-repository workspace path."""

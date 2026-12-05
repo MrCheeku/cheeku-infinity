@@ -1,8 +1,12 @@
 import contextlib
 import io
 import json
+import tempfile
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
+from cheeku_infinity.catalog import PROJECT_BY_ID, PROJECTS, workspace_path
 from cheeku_infinity.cli import main
 
 
@@ -41,10 +45,36 @@ class CliTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("ForgeFlow", output)
 
+    def test_open_unknown_and_missing_readme(self):
+        code, _, error = self.run_cli(["open", "missing"])
+        self.assertEqual(code, 2)
+        self.assertIn("Unknown workspace", error)
+        with tempfile.TemporaryDirectory() as folder:
+            fake = {"id":"temporary","path":folder,"kind":"tool","domain":"test",
+                    "name":"Temporary","description":"test","status":"workspace"}
+            with patch("cheeku_infinity.cli.PROJECT_BY_ID", {"temporary":fake}):
+                code, _, error = self.run_cli(["open", "temporary"])
+            self.assertEqual(code, 1)
+            self.assertIn("documentation missing", error)
+
     def test_doctor_checks_all_workspaces(self):
         code, output, _ = self.run_cli(["doctor"])
         self.assertEqual(code, 0)
         self.assertIn("16 first-party workspace folders", output)
+
+    def test_doctor_reports_invalid_and_missing_workspaces(self):
+        original = workspace_path
+        def resolve(project_id):
+            if project_id == PROJECTS[0]["id"]:
+                raise KeyError(project_id)
+            if project_id == PROJECTS[1]["id"]:
+                return Path("/definitely/missing/workspace")
+            return original(project_id)
+        with patch("cheeku_infinity.cli.workspace_path", side_effect=resolve):
+            code, _, error = self.run_cli(["doctor"])
+        self.assertEqual(code, 1)
+        self.assertIn(PROJECTS[0]["id"], error)
+        self.assertIn(PROJECTS[1]["id"], error)
 
 
 if __name__ == "__main__":

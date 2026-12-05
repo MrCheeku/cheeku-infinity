@@ -1,7 +1,10 @@
 import json
+import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
+from cheeku_infinity import catalog
 from cheeku_infinity.catalog import PROJECTS, PROJECT_BY_ID, workspace_path
 
 
@@ -24,6 +27,19 @@ class CatalogTests(unittest.TestCase):
                 path = workspace_path(item["id"])
                 self.assertIn(root, path.parents)
                 self.assertTrue(path.is_dir())
+
+    def test_unknown_workspace_path_is_rejected(self):
+        with self.assertRaises(KeyError):
+            workspace_path("not-a-workspace")
+
+    def test_path_traversal_is_rejected(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder) / "repo"
+            root.mkdir()
+            entry = {"id": "escape", "path": "../outside"}
+            with patch.object(catalog, "ROOT", root), patch.dict(catalog.PROJECT_BY_ID, {"escape": entry}):
+                with self.assertRaises(ValueError):
+                    workspace_path("escape")
 
     def test_json_manifest_matches_python_registry(self):
         root = Path(__file__).resolve().parents[1]
