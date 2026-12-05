@@ -60,20 +60,20 @@ The first-party registry, local workspace routing and CLI are implemented. The 1
 | CLI list, info, open and doctor commands | Implemented |
 | Individual project specifications | Present |
 | Complete functional implementation of all 16 products | In progress |
-| Python distribution | Built and publishable |
-| Independent package for each of the 16 workspaces | Not yet available; each needs its own working package |
+| Python wheel and source distribution build | Automated in CI |
+| Independent package for each of the 16 workspaces | Pending real installable implementations |
 
 ## GitHub Packages
 
-The repository is configured to build and publish its unified Python distribution from GitHub Actions. This is the `cheeku-infinity` CLI package. The 16 workspace folders are not falsely advertised as 16 independent published packages; each workspace will receive its own package only after it has an installable implementation, metadata, tests and a release pipeline.
+GitHub Packages supports selected ecosystems such as npm, RubyGems, Maven/Gradle, NuGet and container images. It does **not** currently provide a native Python/PyPI registry. Accordingly, this repository does not claim to publish Python packages to GitHub Packages.
 
-Install from a local source checkout:
+The `cheeku-infinity` Python distribution is built as a wheel and source archive by GitHub Actions. Download the validated build from the workflow's artifacts, or install from a source checkout:
 
 ```bash
 python -m pip install .
 ```
 
-GitHub Packages uses a PyPI-compatible registry endpoint for Python distributions. The workflow builds source and wheel distributions and validates them before publishing. Publishing may require enabling the package registry for the account and appropriate token permissions.
+The 16 workspace folders are not falsely advertised as 16 independently published packages. Each workspace will receive a package when it has a real installable implementation, package metadata, tests and a release pipeline. For supported package types, the relevant registry can then display those separate packages under this repository.
 
 ## Quick start
 
