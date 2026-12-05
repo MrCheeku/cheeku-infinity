@@ -1,12 +1,12 @@
-# Safe Integration Guide
+# Security Guide
 
-1. Review source code and installation scripts before execution.
-2. Use an isolated environment, container or disposable virtual machine for unfamiliar tools.
-3. Apply least privilege; do not run as administrator/root unless justified.
-4. Store credentials in a secrets manager or environment variables; never commit tokens or private keys.
-5. Only scan systems you own or have explicit permission to test.
-6. Review package lockfiles, model/dataset sources, container images and external services.
-7. Record the upstream URL, tag or commit SHA for source you redistribute.
-8. Re-check license, attribution and trademark terms before bundling code or assets.
+1. Use security tools only on systems you own or are explicitly authorized to assess.
+2. Keep passive checks as the default; require deliberate confirmation for active testing.
+3. Validate file paths and reject writes outside the selected workspace.
+4. Treat network responses, downloaded files and model outputs as untrusted input.
+5. Use least-privilege permissions and avoid unnecessary administrator/root execution.
+6. Never store passwords, API keys, tokens or private data in source control.
+7. Keep subprocess calls argument-based; do not pass untrusted input to a shell.
+8. Review dependency licenses and security advisories before adding packages.
 
-CHEEKU INFINITY fetches source without executing third-party setup scripts.
+Each workspace must document its own data access, network behavior, permissions and destructive operations.

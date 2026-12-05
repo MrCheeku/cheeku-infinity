@@ -1,12 +1,13 @@
 # CLI Reference
 
-Install with Python 3.10+ and Git:
+Install with Python 3.10+:
 
 ~~~bash
 python -m pip install .
 ~~~
 
 ## list
+
 ~~~bash
 cheeku-infinity list
 cheeku-infinity list --kind skill
@@ -16,44 +17,30 @@ cheeku-infinity list --domain research
 cheeku-infinity list --json
 ~~~
 
+Lists internal first-party workspaces only.
+
 ## info
+
 ~~~bash
-cheeku-infinity info firecrawl
+cheeku-infinity info forgeflow
 ~~~
 
-## clone
+Displays a workspace's type, purpose, internal path and implementation status.
+
+## open
+
 ~~~bash
-cheeku-infinity clone superpowers
-cheeku-infinity clone --all
-cheeku-infinity clone superpowers --destination ./my-sources
+cheeku-infinity open forgeflow
 ~~~
 
-Clones are shallow and placed inside the configured destination. The command never runs downloaded code. Existing Git checkouts are left untouched; a non-Git directory at the target path is never overwritten.
-
-## update
-~~~bash
-cheeku-infinity update superpowers
-cheeku-infinity update --all
-~~~
-
-Updates use fast-forward-only pulls. Local divergent changes are not force-overwritten.
-
-## status
-~~~bash
-cheeku-infinity status
-cheeku-infinity status --json
-~~~
-
-## audit
-~~~bash
-cheeku-infinity audit
-~~~
-
-Audit checks familiar license/notice filenames and local Git changes. It does not parse license terms or determine legal compatibility.
+Prints the selected workspace's own README. It does not open an external repository.
 
 ## doctor
+
 ~~~bash
 cheeku-infinity doctor
 ~~~
 
-Use cheeku-infinity --help for all options.
+Checks that all registry paths and workspace README files exist.
+
+The previous clone, update, status and upstream-audit commands were removed as part of the first-party transition.
