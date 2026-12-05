@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from cheeku_infinity.catalog import PROJECT_BY_ID, PROJECTS, workspace_path
+from cheeku_infinity.catalog import PROJECTS, workspace_path
 from cheeku_infinity.cli import main
 
 
@@ -52,7 +52,10 @@ class CliTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             fake = {"id":"temporary","path":folder,"kind":"tool","domain":"test",
                     "name":"Temporary","description":"test","status":"workspace"}
-            with patch("cheeku_infinity.cli.PROJECT_BY_ID", {"temporary":fake}):
+            with (
+                patch("cheeku_infinity.cli.PROJECT_BY_ID", {"temporary":fake}),
+                patch("cheeku_infinity.cli.workspace_path", return_value=Path(folder)),
+            ):
                 code, _, error = self.run_cli(["open", "temporary"])
             self.assertEqual(code, 1)
             self.assertIn("documentation missing", error)
