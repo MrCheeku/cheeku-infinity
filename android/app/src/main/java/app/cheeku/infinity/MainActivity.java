@@ -169,7 +169,7 @@ public class MainActivity extends Activity {
     private Button filterButton(String label, String filter) {
         Button button = new Button(this);
         button.setText(label);
-        button.setTextAllCaps(false);
+        button.setAllCaps(false);
         button.setTextSize(13);
         button.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         button.setTextColor(activeFilter.equals(filter) ? BG : TEXT);
