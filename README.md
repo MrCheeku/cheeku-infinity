@@ -47,7 +47,7 @@ The 16 workspaces cover security engineering, software-development workflows, CL
 | [FetchNest](projects/15-ghost-downloader-3/README.md) | Download queue and integrity management |
 | [ClipSmith](projects/16-autoclip/README.md) | Video highlight and short-form edit workflows |
 
-Each workspace has a stable internal ID, a local path, its own purpose and its own development lifecycle. The mobile companion will use these internal IDs and open internal project details.
+Each workspace has a stable internal ID, a local path, its own purpose and its own development lifecycle.
 
 ## Current implementation status
 
@@ -60,33 +60,46 @@ The first-party registry, local workspace routing and CLI are implemented. The 1
 | CLI list, info, open and doctor commands | Implemented |
 | Individual project specifications | Present |
 | Complete functional implementation of all 16 products | In progress |
-| Android first-party project browser | Next update, after repository work |
+| Python wheel and source distribution build | Automated in CI |
+| Independent package for each of the 16 workspaces | Pending real installable implementations |
+
+## GitHub Packages
+
+GitHub Packages supports selected ecosystems such as npm, RubyGems, Maven/Gradle, NuGet and container images. It does **not** currently provide a native Python/PyPI registry. Accordingly, this repository does not claim to publish Python packages to GitHub Packages.
+
+The `cheeku-infinity` Python distribution is built as a wheel and source archive by GitHub Actions. Download the validated build from the workflow's artifacts, or install from a source checkout:
+
+```bash
+python -m pip install .
+```
+
+The 16 workspace folders are not falsely advertised as 16 independently published packages. Each workspace will receive a package when it has a real installable implementation, package metadata, tests and a release pipeline. For supported package types, the relevant registry can then display those separate packages under this repository.
 
 ## Quick start
 
 Requirements: Python 3.10 or newer.
 
-~~~bash
+```bash
 git clone https://github.com/MrCheeku/cheeku-infinity.git
 cd cheeku-infinity
 python -m pip install .
-~~~
+```
 
 Browse the workspaces:
 
-~~~bash
+```bash
 cheeku-infinity list
 cheeku-infinity info forgeflow
 cheeku-infinity open forgeflow
 cheeku-infinity doctor
-~~~
+```
 
 For development:
 
-~~~bash
+```bash
 python -m pip install -e ".[dev]"
 python -m pytest -q
-~~~
+```
 
 ## CLI commands
 
@@ -104,7 +117,7 @@ The old external-source clone/update workflow has been removed. CHEEKU INFINITY 
 
 ## Project structure
 
-~~~text
+```text
 cheeku-infinity/
 ├── cheeku_infinity/
 │   ├── catalog.py
@@ -115,11 +128,14 @@ cheeku-infinity/
 │   ├── 03-cli-anything/        # CommandFoundry
 │   ├── ...                     # Remaining first-party workspaces
 │   └── 16-autoclip/            # ClipSmith
-├── android/                    # Android companion (next update)
+├── android/                    # Source-only project; APK publishing disabled
+├── .github/workflows/
+│   ├── ci.yml
+│   └── publish-python.yml
 ├── tests/
 ├── catalog.json
 └── README.md
-~~~
+```
 
 ## Development principles
 
