@@ -223,12 +223,13 @@ cheeku-infinity doctor
 
 ### 4. Set up a development environment
 
+Create the virtual environment:
+
 ```bash
 python -m venv .venv
-python -m pip install -e ".[dev]"
 ```
 
-Activate the virtual environment before running development commands.
+Activate it.
 
 **Windows PowerShell**
 
@@ -240,6 +241,12 @@ Activate the virtual environment before running development commands.
 
 ```bash
 source .venv/bin/activate
+```
+
+Install the development dependencies after activation:
+
+```bash
+python -m pip install -e ".[dev]"
 ```
 
 ---
