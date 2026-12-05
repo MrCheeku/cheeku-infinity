@@ -1,91 +1,218 @@
-# CHEEKU INFINITY
-
 <div align="center">
 
-<img src="assets/cheeku-infinity-banner.svg" alt="CHEEKU INFINITY" width="100%">
+<img src="assets/cheeku-infinity-banner.svg" alt="CHEEKU INFINITY — Beyond Tools. Beyond Limits." width="100%" />
 
-**An original software ecosystem by [Mr.Cheeku](https://github.com/MrCheeku)**
+<p>
+  <a href="https://github.com/MrCheeku/cheeku-infinity"><img src="https://img.shields.io/github/stars/MrCheeku/cheeku-infinity?style=for-the-badge&label=STARS" alt="GitHub stars" /></a>
+  <a href="https://github.com/MrCheeku/cheeku-infinity"><img src="https://img.shields.io/github/last-commit/MrCheeku/cheeku-infinity?style=for-the-badge&label=UPDATED" alt="Last commit" /></a>
+  <a href="https://github.com/MrCheeku/cheeku-infinity"><img src="https://img.shields.io/github/repo-size/MrCheeku/cheeku-infinity?style=for-the-badge&label=SIZE" alt="Repository size" /></a>
+  <a href="https://github.com/MrCheeku/cheeku-infinity/blob/main/LICENSE"><img src="https://img.shields.io/github/license/MrCheeku/cheeku-infinity?style=for-the-badge&label=LICENSE" alt="MIT License" /></a>
+  <a href="https://github.com/MrCheeku/cheeku-infinity/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/MrCheeku/cheeku-infinity/ci.yml?branch=main&style=for-the-badge&label=CI" alt="Continuous integration status" /></a>
+</p>
 
-*Sixteen first-party workspaces. One unified project.*
+<p><strong>Sixteen first-party workspaces • One unified developer ecosystem • Local-first project navigation</strong></p>
 
-[![CI](https://img.shields.io/github/actions/workflow/status/MrCheeku/cheeku-infinity/ci.yml?branch=main&label=CI)](https://github.com/MrCheeku/cheeku-infinity/actions/workflows/ci.yml)
-[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![License](https://img.shields.io/badge/License-MIT-2ea44f.svg)](LICENSE)
-
-**Engineered by Mr.Cheeku**
+<a href="https://github.com/MrCheeku"><img src="https://img.shields.io/badge/ENGINEERED%20BY-Mr.Cheeku-111827?style=for-the-badge&logo=github&logoColor=white" alt="Engineered by Mr.Cheeku — open GitHub profile" /></a>
 
 </div>
 
 ---
 
-## What is CHEEKU INFINITY?
+## ♾️ What is CHEEKU INFINITY?
 
-CHEEKU INFINITY is a first-party software ecosystem. Its catalogue points only to project folders maintained inside this repository. Selecting a project means opening its own workspace and documentation—not navigating to somebody else's repository.
+**CHEEKU INFINITY** is an original software ecosystem that brings sixteen project workspaces together under one repository. Each workspace has its own identity, purpose, internal folder, and development path. The central catalogue and command-line interface help you discover and open those local workspaces without sending you to unrelated external repositories.
 
-The 16 workspaces cover security engineering, software-development workflows, CLI tooling, machine learning, coding-agent extensions, web research, infrastructure, inference benchmarking, diagrams, UI/UX, release compliance, SRE, knowledge management, downloads and media workflows.
+The ecosystem spans developer tooling, engineering workflows, AI and machine learning, security, research, infrastructure, design, productivity, and media tooling.
 
-**Ownership principle:** the code in this repository is authored for CHEEKU INFINITY. We do not mirror or rebrand third-party repositories, and the project catalogue contains no external repository URLs. Ideas are implemented independently; feature parity with large external products is not claimed.
+> **First-party principle:** these workspaces are being developed independently for CHEEKU INFINITY. They are not copied or rebranded upstream repositories. A workspace is only considered a finished product when its own implementation, tests, documentation, and release process are ready.
 
-## The 16 first-party workspaces
+## ✨ Highlights
 
-| Workspace | Focus |
+| Capability | What it does |
 |---|---|
-| [Sentinel Audit](projects/01-claude-bughunter/README.md) | Permission-first security review and evidence reports |
-| [ForgeFlow](projects/02-superpowers/README.md) | Planning, TDD, debugging, code review and release workflows |
-| [CommandFoundry](projects/03-cli-anything/README.md) | Schema-driven command-line tooling |
-| [TinyMind Lab](projects/04-minimind/README.md) | Small-model experimentation and evaluation |
-| [AgentDock](projects/05-cursor-plugins/README.md) | Local coding-agent extension registry |
-| [WebSift](projects/06-firecrawl/README.md) | Respectful web extraction and source tracking |
-| [EdgePilot](projects/07-nginx/README.md) | Reverse-proxy configuration tooling |
-| [TensorBridge](projects/08-openvino/README.md) | Model-inference benchmarking utilities |
-| [GraphCraft](projects/09-diagram-design/README.md) | Technical diagram authoring |
-| [PulseResearch](projects/10-last30days-skill/README.md) | Time-bounded research and evidence summaries |
-| [InterfaceSmith](projects/11-stitch-skills/README.md) | UI/UX design and accessibility workflows |
-| [ReleaseGuard](projects/12-app-store-compliance/README.md) | Application release-readiness checks |
-| [OpsCompass](projects/13-opensre/README.md) | Incident triage and reliability reporting |
-| [AtlasDesk](projects/14-affine/README.md) | Local-first notes and linked knowledge |
-| [FetchNest](projects/15-ghost-downloader-3/README.md) | Download queue and integrity management |
-| [ClipSmith](projects/16-autoclip/README.md) | Video highlight and short-form edit workflows |
+| **Unified project catalogue** | Keeps all 16 workspace IDs, names, categories, descriptions, and internal paths in one registry. |
+| **Local project navigation** | Resolves a selected workspace to a folder inside this repository. |
+| **CLI workspace browser** | Lists, filters, describes, and opens project documentation from the terminal. |
+| **Path validation** | Checks that workspace paths remain inside the repository root. |
+| **Independent project lifecycles** | Gives each workspace its own requirements, implementation, tests, and documentation milestones. |
+| **Cross-version CI** | Runs the Python test suite across supported Python versions. |
+| **Source-first Android folder** | Keeps Android source in the repository; APK building and release publishing are disabled. |
 
-Each workspace has a stable internal ID, a local path, its own purpose and its own development lifecycle.
+---
 
-## Current implementation status
+## ⚙️ Core Experience
 
-The first-party registry, local workspace routing and CLI are implemented. The 16 project folders currently contain their individual specifications and development boundaries. A workspace is not considered a finished product until its own functional code, tests and documentation have been delivered.
+```text
+Discover a Workspace
+        │
+        ▼
+Browse the First-Party Catalogue
+        │
+        ▼
+Select a Project ID
+        │
+        ▼
+Resolve Its Internal Folder
+        │
+        ▼
+Read Its Documentation / Work on Its Code
+```
+
+CHEEKU INFINITY is designed to be a home for the projects themselves—not an external repository launcher.
+
+---
+
+## 🧭 Project Architecture
+
+> 🎨 **Interactive Mermaid architecture:** this diagram shows how the CLI, catalogue, and internal workspaces connect. It is real Mermaid source, not a screenshot.
+
+```mermaid
+flowchart TB
+    A[♾️ CHEEKU INFINITY] --> B[🖥️ CLI]
+    A --> C[📚 First-Party Catalogue]
+    B --> C
+    C --> D[🛡️ Sentinel Audit]
+    C --> E[🧰 ForgeFlow]
+    C --> F[⌨️ CommandFoundry]
+    C --> G[🧠 TinyMind Lab]
+    C --> H[🤖 AgentDock]
+    C --> I[🌐 WebSift]
+    C --> J[⚙️ EdgePilot]
+    C --> K[📊 TensorBridge]
+    C --> L[🗺️ GraphCraft]
+    C --> M[🔎 PulseResearch]
+    C --> N[🎨 InterfaceSmith]
+    C --> O[📦 ReleaseGuard]
+    C --> P[🚦 OpsCompass]
+    C --> Q[🗂️ AtlasDesk]
+    C --> R[⬇️ FetchNest]
+    C --> S[🎬 ClipSmith]
+
+    classDef root fill:#263c78,stroke:#93c5fd,color:#ffffff,stroke-width:3px;
+    classDef interface fill:#075985,stroke:#7dd3fc,color:#ffffff,stroke-width:2px;
+    classDef catalogue fill:#6d28d9,stroke:#c4b5fd,color:#ffffff,stroke-width:2px;
+    classDef workspace fill:#0f766e,stroke:#5eead4,color:#ffffff,stroke-width:1.5px;
+
+    class A root;
+    class B interface;
+    class C catalogue;
+    class D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S workspace;
+    linkStyle default stroke:#94a3b8,stroke-width:2px;
+```
+
+### 🔄 How the pieces connect
+
+```text
+👨‍💻 Developer
+     │
+     ▼
+🖥️ CHEEKU INFINITY CLI
+     │
+     ▼
+📚 Internal Catalogue
+     │
+     ▼
+🗂️ Validated Workspace Path
+     │
+     ▼
+📖 Project README / Source / Tests
+```
+
+The registry is responsible for discovery and safe local path resolution. Each workspace is responsible for its own features and quality checks.
+
+---
+
+## 🧩 The 16 First-Party Workspaces
+
+| # | Workspace | Domain | Current focus |
+|---:|---|---|---|
+| 01 | [Sentinel Audit](projects/01-claude-bughunter/README.md) | Cybersecurity | Permission-first security review and evidence reporting |
+| 02 | [ForgeFlow](projects/02-superpowers/README.md) | Software Engineering | Planning, TDD, debugging, code review, and release workflows |
+| 03 | [CommandFoundry](projects/03-cli-anything/README.md) | Developer Tools | Schema-driven command-line tooling |
+| 04 | [TinyMind Lab](projects/04-minimind/README.md) | AI & Machine Learning | Small-model experimentation and evaluation |
+| 05 | [AgentDock](projects/05-cursor-plugins/README.md) | AI Coding Agents | Local coding-agent extension registry |
+| 06 | [WebSift](projects/06-firecrawl/README.md) | Research & Web Data | Respectful web extraction and source tracking |
+| 07 | [EdgePilot](projects/07-nginx/README.md) | Infrastructure | Reverse-proxy configuration tooling |
+| 08 | [TensorBridge](projects/08-openvino/README.md) | AI & Machine Learning | Model-inference benchmarking utilities |
+| 09 | [GraphCraft](projects/09-diagram-design/README.md) | Design & Documentation | Technical diagram authoring |
+| 10 | [PulseResearch](projects/10-last30days-skill/README.md) | Research Intelligence | Time-bounded research and evidence summaries |
+| 11 | [InterfaceSmith](projects/11-stitch-skills/README.md) | Design & Documentation | UI/UX design and accessibility workflows |
+| 12 | [ReleaseGuard](projects/12-app-store-compliance/README.md) | App Compliance | Application release-readiness checks |
+| 13 | [OpsCompass](projects/13-opensre/README.md) | DevOps & Reliability | Incident triage and reliability reporting |
+| 14 | [AtlasDesk](projects/14-affine/README.md) | Productivity | Local-first notes and linked knowledge |
+| 15 | [FetchNest](projects/15-ghost-downloader-3/README.md) | Productivity | Download queue and integrity management |
+| 16 | [ClipSmith](projects/16-autoclip/README.md) | Media & Video | Video highlight and short-form edit workflows |
+
+Every workspace currently has its own specification and development boundary. See its README for its purpose, ownership notes, current status, and planned milestones.
+
+---
+
+## 🧰 Technology Stack
+
+<div align="center">
+
+### Core Language & Tooling
+<img src="https://skillicons.dev/icons?i=python,git,github,linux&theme=dark" alt="Python, Git, GitHub, Linux" />
+
+### Quality & Automation
+<img src="https://img.shields.io/badge/Pytest-Automated%20Tests-0A9EDC?style=flat-square&logo=pytest&logoColor=white" alt="Pytest" />
+<img src="https://img.shields.io/badge/Setuptools-Python%20Packaging-3776AB?style=flat-square&logo=python&logoColor=white" alt="Setuptools" />
+<img src="https://img.shields.io/badge/GitHub%20Actions-CI%2FCD-2088FF?style=flat-square&logo=githubactions&logoColor=white" alt="GitHub Actions" />
+
+</div>
+
+The current unified CLI is built with Python 3.10+ and uses the Python standard library for its runtime. Pytest and pytest-cov are used for development checks.
+
+---
+
+## 📊 Implementation Status
+
+The catalogue and CLI foundation are implemented. The individual project workspaces are still at the specification/scaffold stage; their complete product functionality is not being claimed as finished.
 
 | Area | Status |
 |---|---|
-| First-party registry for all 16 workspaces | Implemented |
-| Internal project paths (no external repo destinations) | Implemented |
-| CLI list, info, open and doctor commands | Implemented |
-| Individual project specifications | Present |
-| Complete functional implementation of all 16 products | In progress |
-| Python wheel and source distribution build | Automated in CI |
-| Independent package for each of the 16 workspaces | Pending real installable implementations |
+| First-party catalogue with 16 workspace entries | ✅ Implemented |
+| Internal workspace path resolution | ✅ Implemented |
+| CLI list, info, open, and doctor commands | ✅ Implemented |
+| Workspace specifications and ownership boundaries | ✅ Added |
+| Individual production-ready project implementations | 🚧 In progress |
+| Project-specific tests and release processes | 🚧 Planned per workspace |
+| Python wheel and source distribution build | ✅ Automated in GitHub Actions |
+| APK build and APK release publishing | ❌ Disabled |
 
-## GitHub Packages
+---
 
-GitHub Packages supports selected ecosystems such as npm, RubyGems, Maven/Gradle, NuGet and container images. It does **not** currently provide a native Python/PyPI registry. Accordingly, this repository does not claim to publish Python packages to GitHub Packages.
+## 🚀 Getting Started
 
-The `cheeku-infinity` Python distribution is built as a wheel and source archive by GitHub Actions. Download the validated build from the workflow's artifacts, or install from a source checkout:
+### Requirements
 
-```bash
-python -m pip install .
-```
+- Python 3.10 or later
+- Git
+- Internet access only for cloning the repository and installing development dependencies
 
-The 16 workspace folders are not falsely advertised as 16 independently published packages. Each workspace will receive a package when it has a real installable implementation, package metadata, tests and a release pipeline. For supported package types, the relevant registry can then display those separate packages under this repository.
+### 1. Clone the repository
 
-## Quick start
-
-Requirements: Python 3.10 or newer.
+**HTTPS**
 
 ```bash
 git clone https://github.com/MrCheeku/cheeku-infinity.git
 cd cheeku-infinity
+```
+
+**SSH**
+
+```bash
+git clone git@github.com:MrCheeku/cheeku-infinity.git
+cd cheeku-infinity
+```
+
+### 2. Install CHEEKU INFINITY
+
+```bash
 python -m pip install .
 ```
 
-Browse the workspaces:
+### 3. Browse the workspaces
 
 ```bash
 cheeku-infinity list
@@ -94,68 +221,202 @@ cheeku-infinity open forgeflow
 cheeku-infinity doctor
 ```
 
-For development:
+### 4. Set up a development environment
 
 ```bash
+python -m venv .venv
 python -m pip install -e ".[dev]"
-python -m pytest -q
 ```
 
-## CLI commands
+Activate the virtual environment before running development commands.
+
+**Windows PowerShell**
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+**macOS / Linux**
+
+```bash
+source .venv/bin/activate
+```
+
+---
+
+## ⌨️ CLI Reference
 
 | Command | Purpose |
 |---|---|
 | `cheeku-infinity list` | List all first-party workspaces |
 | `cheeku-infinity list --kind tool` | Filter by workspace type |
 | `cheeku-infinity list --domain research` | Filter by domain |
-| `cheeku-infinity list --json` | Print the internal registry |
+| `cheeku-infinity list --json` | Print the internal catalogue as JSON |
 | `cheeku-infinity info <id>` | Show details for a workspace |
-| `cheeku-infinity open <id>` | Print its own README |
-| `cheeku-infinity doctor` | Verify all workspace folders exist |
+| `cheeku-infinity open <id>` | Print the selected workspace's own README |
+| `cheeku-infinity doctor` | Verify registered workspace folders and documentation |
 
-The old external-source clone/update workflow has been removed. CHEEKU INFINITY is no longer a launcher or catalogue of other people's repositories.
+Example:
 
-## Project structure
+```bash
+cheeku-infinity info sentinel-audit
+cheeku-infinity open sentinel-audit
+```
+
+The `open` command prints the internal project's documentation. It does not clone or open an upstream repository.
+
+---
+
+## 🧪 Testing & Quality
+
+Run the test suite from the repository root:
+
+```bash
+python -m pytest -q
+```
+
+Run tests with coverage:
+
+```bash
+python -m pytest -q --cov=cheeku_infinity --cov-report=term-missing
+```
+
+Run the CLI health check:
+
+```bash
+cheeku-infinity doctor
+```
+
+GitHub Actions runs the test suite against Python 3.10, 3.11, 3.12, and 3.13. See the [CI workflow](.github/workflows/ci.yml) for the exact checks.
+
+---
+
+## 📦 Package & Distribution
+
+The repository currently contains one unified Python distribution: `cheeku-infinity`. GitHub Actions builds a wheel and source archive and uploads them as workflow artifacts.
+
+GitHub Packages does not currently provide a native PyPI-compatible Python registry. Therefore, this project does not claim that the Python distribution or the 16 workspace folders have been published as GitHub Packages.
+
+The 16 workspaces will be packaged independently only when each has a real installable implementation, package metadata, tests, and a release workflow. This avoids listing specification-only folders as finished packages.
+
+---
+
+## 🗂️ Project Structure
+
+<details>
+<summary>📂 View repository structure</summary>
 
 ```text
 cheeku-infinity/
+│
 ├── cheeku_infinity/
+│   ├── __init__.py
 │   ├── catalog.py
 │   └── cli.py
+│
 ├── projects/
-│   ├── 01-claude-bughunter/     # Sentinel Audit
-│   ├── 02-superpowers/         # ForgeFlow
-│   ├── 03-cli-anything/        # CommandFoundry
-│   ├── ...                     # Remaining first-party workspaces
-│   └── 16-autoclip/            # ClipSmith
-├── android/                    # Source-only project; APK publishing disabled
+│   ├── 01-claude-bughunter/      # Sentinel Audit
+│   ├── 02-superpowers/          # ForgeFlow
+│   ├── 03-cli-anything/         # CommandFoundry
+│   ├── 04-minimind/             # TinyMind Lab
+│   ├── 05-cursor-plugins/       # AgentDock
+│   ├── 06-firecrawl/            # WebSift
+│   ├── 07-nginx/                # EdgePilot
+│   ├── 08-openvino/             # TensorBridge
+│   ├── 09-diagram-design/       # GraphCraft
+│   ├── 10-last30days-skill/     # PulseResearch
+│   ├── 11-stitch-skills/        # InterfaceSmith
+│   ├── 12-app-store-compliance/ # ReleaseGuard
+│   ├── 13-opensre/              # OpsCompass
+│   ├── 14-affine/               # AtlasDesk
+│   ├── 15-ghost-downloader-3/   # FetchNest
+│   └── 16-autoclip/             # ClipSmith
+│
+├── docs/
+├── tests/
+├── android/                     # Source only; no APK publishing
+├── assets/
 ├── .github/workflows/
 │   ├── ci.yml
 │   └── publish-python.yml
-├── tests/
 ├── catalog.json
+├── pyproject.toml
+├── LICENSE
 └── README.md
 ```
 
-## Development principles
+</details>
 
-- Build original implementations inside this repository.
-- Do not copy third-party source code, branding, icons, datasets or assets.
-- Do not claim feature parity without implementation and tests.
-- Keep security-sensitive operations permission-first and least-privilege.
-- Keep each workspace independently testable and documented.
-- Add dependencies only when needed and review their licenses.
+---
 
-## License
+## 🔐 Development Principles
 
-The original code in this repository is distributed under the MIT License unless a file states otherwise. Third-party dependencies, if introduced later, retain their own licenses and notices.
+- Build original implementations inside their respective workspace folders.
+- Do not copy third-party source code, branding, icons, datasets, or assets.
+- Review dependency licenses and preserve required notices.
+- Keep security-sensitive features permission-first and least-privilege.
+- Keep every project independently testable and documented.
+- Do not describe a workspace as complete until its implementation and tests support that claim.
+- Keep the catalogue paths internal to this repository.
+
+---
+
+## 🗺️ Roadmap
+
+- [x] Establish the first-party repository structure.
+- [x] Add the unified catalogue for all 16 workspaces.
+- [x] Implement local project navigation through the CLI.
+- [x] Add automated tests and multi-version CI.
+- [x] Disable APK building and release publishing.
+- [ ] Implement the first working version of each workspace.
+- [ ] Add project-specific test suites and dependency manifests.
+- [ ] Publish installable packages for projects when their implementations are ready.
+- [ ] Expand documentation, examples, and contribution guidelines across all workspaces.
+
+---
+
+## 🌐 Official Links
+
+<div align="center">
+
+<a href="https://techwithcheeku.lovable.app/"><img src="https://img.shields.io/badge/WEBSITE-TECH%20WITH%20CHEEKU-60A5FA?style=for-the-badge&logo=google-chrome&logoColor=white" alt="Visit Tech with Cheeku website" /></a>
+
+<a href="https://discord.gg/c9Ce54dw96"><img src="https://img.shields.io/badge/DISCORD-JOIN%20THE%20COMMUNITY-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Join the Discord community" /></a>
+
+<a href="https://whatsapp.com/channel/0029Vb9OpwgD8SDvISwrn73Y"><img src="https://img.shields.io/badge/WHATSAPP-FOLLOW%20THE%20CHANNEL-25D366?style=for-the-badge&logo=whatsapp&logoColor=white" alt="Follow the WhatsApp channel" /></a>
+
+</div>
+
+---
+
+## 👨‍💻 Engineered By
+
+<div align="center">
+
+<a href="https://github.com/MrCheeku"><img src="https://avatars.githubusercontent.com/u/235286067?v=4" width="96" height="96" alt="Mr.Cheeku GitHub avatar" /></a>
+
+### **Mr.Cheeku**
+
+**BSSE Student · Software Developer · AI Enthusiast**
+
+<a href="https://github.com/MrCheeku"><img src="https://img.shields.io/badge/VISIT%20DEVELOPER%20PROFILE-↗-111827?style=for-the-badge&logo=github&logoColor=white" alt="Visit Mr.Cheeku's GitHub profile" /></a>
+
+</div>
 
 ---
 
 <div align="center">
 
+<a href="https://github.com/MrCheeku/cheeku-infinity/issues">Report an issue</a>
+&nbsp;•&nbsp;
+<a href="https://github.com/MrCheeku/cheeku-infinity">View source</a>
+&nbsp;•&nbsp;
+<a href="https://github.com/MrCheeku">Developer profile</a>
+
+<br /><br />
+
 **CHEEKU INFINITY — Beyond Tools. Beyond Limits.**
 
-*Engineered by [Mr.Cheeku](https://github.com/MrCheeku)*
+*Engineered by Mr.Cheeku*
 
 </div>
