@@ -264,6 +264,23 @@ cheeku-infinity clone --all
 
 > **Note:** Cloning the full collection may use substantial bandwidth and disk space. The clone command downloads source code only. It does not run third-party installation scripts, install all dependencies or launch the downloaded software.
 
+## 📱 Android Companion App
+
+CHEEKU INFINITY also includes a lightweight native Android companion for browsing the project catalogue on a phone.
+
+<a href="https://github.com/MrCheeku/cheeku-infinity/releases/latest/download/Cheeku-Infinity.apk"><img src="https://img.shields.io/badge/Download-Android%20APK-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Download CHEEKU INFINITY Android APK" /></a>
+
+The Android app provides:
+- Offline browsing of all 16 catalogue entries.
+- Search by project name, domain, repository or description.
+- Filters for skills, developer tools and applications.
+- Project descriptions, repository details, default branches and setup guidance.
+- Shortcuts to open an upstream GitHub repository or copy its URL.
+
+**Scope:** This is a mobile catalogue companion, not a port of the Python source manager. It does not clone repositories, install upstream software, or run the 16 upstream projects on Android. Use the Python CLI on a supported desktop environment for source-management commands.
+
+The APK is built by GitHub Actions and debug-signed for direct installation and testing. It is not a Play Store production-signed build. On Android, download the APK and follow the installation prompts; Android may ask you to allow installs from your browser or file manager.
+
 ## ⌨️ Command Reference
 
 | Command | Description |
@@ -333,6 +350,7 @@ CHEEKU INFINITY is being developed transparently as two separate tracks: a worki
 | Check common license/notice filenames | Implemented |
 | Check basic local prerequisites | Implemented |
 | Define 16 original project specifications | Implemented |
+| Native Android catalogue companion | Implemented |
 | Implement and test the 16 original projects | Planned |
 | Automatic installation recipes for all upstreams | Planned |
 | One-command launch of all applications | Planned |
