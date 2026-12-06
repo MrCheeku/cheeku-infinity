@@ -41,12 +41,15 @@ class CatalogTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     workspace_path("escape")
 
-    def test_json_manifest_matches_python_registry(self):
+    def test_json_manifests_match_python_registry(self):
         root = Path(__file__).resolve().parents[1]
-        data = json.loads((root / "catalog.json").read_text(encoding="utf-8"))
-        self.assertEqual([x["id"] for x in data["projects"]],
-                         [x["id"] for x in PROJECTS])
-        self.assertEqual(data["ownership"], "first-party")
+        canonical = json.loads((root / "catalog.json").read_text(encoding="utf-8"))
+        android = json.loads(
+            (root / "android/app/src/main/assets/catalog.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(canonical["ownership"], "first-party")
+        self.assertEqual(canonical["projects"], PROJECTS)
+        self.assertEqual(android, canonical)
 
 
 if __name__ == "__main__":
