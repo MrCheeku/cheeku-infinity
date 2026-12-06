@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cheeku-infinity"
-version = "0.3.2"
-description = "A first-party software ecosystem with 16 original project workspaces."
+version = "0.4.0"
+description = "A first-party software ecosystem with 16 functional workspace MVPs."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }

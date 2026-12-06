@@ -1,31 +1,36 @@
 # Architecture
 
-CHEEKU INFINITY is a first-party workspace. Its registry resolves project IDs to folders inside this repository; it does not fetch, clone, proxy or redirect to external project repositories.
+CHEEKU INFINITY is a first-party Python workspace suite. The catalogue maps stable project IDs to internal workspace folders. The installed Python distribution contains independent MVP modules under cheeku_infinity/workspaces/.
 
 ## Components
 
-1. **Registry** — stable IDs, names, internal paths, types and domain metadata.
-2. **CLI** — list, filter, inspect and open local workspace documentation.
-3. **Project workspaces** — sixteen independent folders. AgentDock has a working metadata-registry MVP; the other fifteen are still specifications/scaffolds.
-4. **AgentDock** — validates local extension manifests and records user consent separately from manifest metadata. It does not execute extension code.
-5. **Validation** — path containment checks ensure workspace paths remain inside the repository, and tests require the Python and Android catalogue copies to match.
+1. **Registry** — stable IDs, names, internal paths, types, domains, and lifecycle status.
+2. **CLI** — list, filter, inspect, and open local workspace documentation.
+3. **Workspace modules** — fifteen new first-party MVP modules plus the AgentDock registry, each with a narrow responsibility.
+4. **Focused tests** — one test module per workspace under tests/workspaces/, in addition to the AgentDock tests.
+5. **Release workflow** — a manual, workspace-scoped source bundle after focused tests pass.
+6. **Validation** — the root JSON catalogue, Python registry, and Android asset catalogue are kept synchronized.
 
 ## Data flow
 
 ~~~text
-User
- |
-CHEEKU INFINITY CLI / Android offline catalogue
- |
-First-party workspace registry
- |
-Internal project folder
- |
-Project implementation and documentation
+User / Developer
+    |
+Python API or CLI
+    |
+Independent workspace module
+    |
+Project-focused automated tests
+    |
+Reviewed source bundle / unified package
 ~~~
 
-A workspace entry does not imply that all planned functionality is complete. Each project must pass its own tests before being described as implemented or stable.
+## Security boundaries
 
-## Security design
-
-Future project integrations must be opt-in, permission-scoped, inspectable and cancellable. Network access, file writes, subprocess execution and destructive operations must have explicit boundaries. Security tooling must default to authorized, non-invasive use.
+- Sentinel Audit is read-only and scans local files only.
+- WebSift parses HTML supplied by the caller; it makes no network requests.
+- FetchNest tracks HTTPS jobs and verifies a locally transferred file; downloading is delegated to a separate transfer client.
+- AgentDock stores extension metadata and consent; it does not execute extension code.
+- ReleaseGuard validates metadata and local artifact paths; it does not sign or publish applications.
+- File-backed workspaces restrict writes to their configured storage roots.
+- These MVPs are not a substitute for production security review or operational testing.

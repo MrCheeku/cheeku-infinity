@@ -1,29 +1,45 @@
 # ClipSmith
 
-**Part of [CHEEKU INFINITY](../README.md)** · Created by Mr.Cheeku
+**Part of [CHEEKU INFINITY](../../README.md)** · First-party workspace
 
 ## Purpose
 
-An original media workflow prototype for detecting candidate highlights, generating edit decision lists, and preparing short-form exports.
+Manage timestamped video highlight candidates and export edit-decision lists as JSON and CSV.
 
-## Ownership and provenance
+## Functional MVP
 
-This is a new, independently authored project within CHEEKU INFINITY. It is not a fork or copy of the similarly categorized third-party project previously listed in the catalogue. Names and descriptions here are working titles and will be reviewed before public release.
+The first working implementation is available in [clip_smith.py](../../cheeku_infinity/workspaces/clip_smith.py). Its isolated regression tests are available in [test_clip_smith.py](../../tests/workspaces/test_clip_smith.py).
 
-## Current status
+**Python API:** cheeku_infinity.workspaces.clip_smith.EditDecisionList
 
-<badge>Specification / scaffold</badge>
+## Requirements
 
-No production functionality is claimed yet. Implementation, tests, documentation, and a project-specific license review are pending.
+- Python 3.10+
+- Install the repository with python -m pip install -e ".[dev]"
+- No additional runtime dependencies.
 
-## Planned milestones
+## Usage
 
-- [ ] Define requirements and threat/safety boundaries.
-- [ ] Implement a minimal original working version.
-- [ ] Add automated tests and CI coverage.
-- [ ] Document installation, usage, limitations, and attribution.
-- [ ] Verify the release before marking it stable.
+Create Clip records and call EditDecisionList(source, clips).to_json() or to_csv().
 
-## Contributing
+## Limitations
 
-Keep changes scoped to this project. Do not import third-party code or assets without checking the license and preserving required notices.
+The MVP manages edit metadata; it does not decode, render, transcode, or publish video files.
+
+## Tests
+
+Run this workspace's focused tests:
+
+~~~bash
+python -m pytest -q tests/workspaces/test_clip_smith.py
+~~~
+
+Run all workspace-focused tests:
+
+~~~bash
+python -m pytest -q tests/workspaces
+~~~
+
+## Release
+
+Changes pass through the repository CI. Use Actions → Release Workspace to run this workspace's focused tests and prepare a versioned source bundle. The workspace is currently shipped as part of the unified CHEEKU INFINITY Python distribution, not as a separate package.
