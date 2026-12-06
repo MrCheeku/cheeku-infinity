@@ -1,0 +1,65 @@
+name: Build Independent Workspace Packages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "packages/**"
+      - "scripts/build_workspace_package.py"
+      - "cheeku_infinity/**"
+      - "tests/**"
+      - ".github/workflows/build-workspace-packages.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "packages/**"
+      - "scripts/build_workspace_package.py"
+      - "cheeku_infinity/**"
+      - "tests/**"
+      - ".github/workflows/build-workspace-packages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-workspace-package:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        workspace:
+          - sentinel-audit
+          - forgeflow
+          - commandfoundry
+          - tinymind-lab
+          - agentdock
+          - websift
+          - edgepilot
+          - tensorbridge
+          - graphcraft
+          - pulseresearch
+          - interfacesmith
+          - releaseguard
+          - opscompass
+          - atlasdesk
+          - fetchnest
+          - clipsmith
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install test and package tooling
+        run: python -m pip install -e ".[dev]" build twine
+      - name: Build independent wheel and source distribution
+        run: python scripts/build_workspace_package.py --workspace "\${{ matrix.workspace }}" --version 0.1.0 --output-dir "dist/\${{ matrix.workspace }}" --run-tests
+      - name: Validate package metadata
+        run: python -m twine check "dist/\${{ matrix.workspace }}"/*
+      - name: Upload package artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: workspace-\${{ matrix.workspace }}-python-package
+          path: dist/\${{ matrix.workspace }}/*
+          if-no-files-found: error
+          retention-days: 30
