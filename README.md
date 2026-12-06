@@ -180,7 +180,13 @@ The catalogue and CLI foundation are implemented. All 16 workspaces now have fun
 | Other 15 first functional workspace implementations | ✅ MVP implemented |
 | Project-specific tests | ✅ Added for all 16 workspaces |
 | Workspace-specific source-bundle release workflow | ✅ Added |
-| Production hardening, platform integrations, and independent package releases | 🚧 In progress |
+| Bounded-input and filesystem hardening across workspace APIs | ✅ First pass added; further review ongoing |
+| Android companion links to first-party workspace source | ✅ Added |
+| Independent workspace wheel and source-distribution builds | ✅ Added for all 16 workspaces |
+| Workspace package build/test matrix | ✅ Added in GitHub Actions |
+| Independent GitHub Release workflow | ✅ Added |
+| Full production deployment, external-service adapters, and runtime monitoring | 🚧 In progress |
+| PyPI publishing with Trusted Publisher | ⏳ Awaiting account-side publisher configuration |
 | Python wheel and source distribution build | ✅ Automated in GitHub Actions |
 | APK build and APK release publishing | ❌ Disabled |
 
@@ -316,11 +322,20 @@ GitHub Actions runs the full test suite against Python 3.10, 3.11, 3.12, and 3.1
 
 ## 📦 Package & Distribution
 
-The repository currently contains one unified Python distribution: `cheeku-infinity`. GitHub Actions builds a wheel and source archive and uploads them as workflow artifacts.
+The repository keeps one unified Python distribution, `cheeku-infinity`, and can also build **16 separate installable workspace distributions**. Each workspace wheel and source archive is generated from its canonical source module; no second source copy is maintained.
 
-GitHub Packages does not currently provide a native PyPI-compatible Python registry. Therefore, this project does not claim that the Python distribution or the 16 workspace folders have been published as GitHub Packages.
+Build one workspace package locally:
 
-The 16 workspaces will be packaged independently only when each has a real installable implementation, package metadata, tests, and a release workflow. This avoids listing specification-only folders as finished packages.
+```bash
+python -m pip install build twine
+python scripts/build_workspace_package.py --list
+python scripts/build_workspace_package.py --workspace sentinel-audit --version 0.1.0 --output-dir dist/sentinel-audit --run-tests
+python -m twine check dist/sentinel-audit/*
+```
+
+GitHub Actions builds each of the 16 packages in its own matrix job, runs its focused tests, validates the wheel and source archive, and uploads the artifacts. The manual **Publish Workspace GitHub Release** workflow can attach a selected workspace's distributions to a separately tagged GitHub Release.
+
+GitHub Releases are the supported initial distribution channel. PyPI publishing is not enabled: each package must first be created or claimed on PyPI and configured with a Trusted Publisher for this repository. No long-lived PyPI API token is stored in the project.
 
 ---
 
@@ -358,17 +373,27 @@ cheeku-infinity/
 │   └── 16-autoclip/             # ClipSmith
 │
 ├── docs/
-│   └── AGENTDOCK.md
+│   ├── AGENTDOCK.md
+│   ├── PRODUCTION_RELEASES.md
+│   └── WORKSPACE_RELEASES.md
+├── packages/
+│   └── workspaces.json
+├── scripts/
+│   └── build_workspace_package.py
 ├── tests/
 │   ├── workspaces/              # Focused tests for the 15 additional MVPs
 │   ├── test_agentdock.py
+│   ├── test_package_builder.py
+│   ├── test_production_hardening.py
 │   ├── test_catalog.py
 │   └── test_cli.py
 ├── android/                     # Source only; no APK publishing
 ├── assets/
 ├── .github/workflows/
 │   ├── ci.yml
-│   └── publish-python.yml
+│   ├── publish-python.yml
+│   ├── build-workspace-packages.yml
+│   └── publish-workspace-release.yml
 ├── catalog.json
 ├── pyproject.toml
 ├── LICENSE
@@ -401,9 +426,12 @@ cheeku-infinity/
 - [x] Deliver the first AgentDock local-registry MVP with tests and permission-consent records.
 - [x] Add functional MVP implementations and focused tests for the other 15 workspaces.
 - [x] Add a manual workspace-specific source-bundle workflow.
-- [ ] Harden MVPs with broader integration tests and production deployment targets.
-- [ ] Add project-specific test suites and dependency manifests.
-- [ ] Publish installable packages for projects when their implementations are ready.
+- [x] Add bounded-input, path, symlink, and local-storage hardening to workspace APIs.
+- [x] Add Android-to-GitHub source navigation for first-party workspace folders.
+- [x] Build independent wheel and source distributions for all 16 workspace packages.
+- [x] Add automated package build/test matrix and per-workspace GitHub Release workflow.
+- [ ] Complete broader production reviews, external platform adapters, monitoring, and rollback plans.
+- [ ] Enable PyPI trusted publishing after account-side project and publisher configuration.
 - [ ] Expand documentation, examples, and contribution guidelines across all workspaces.
 
 ---

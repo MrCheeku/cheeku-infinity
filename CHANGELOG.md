@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.0 — Hardening and independent workspace distributions
+
+- Add bounded input and filesystem hardening across the workspace APIs and AgentDock registry.
+- Add a reproducible builder for 16 independent Python wheel and source distributions from canonical source modules.
+- Add a 16-workspace package build/test matrix and a manual GitHub Release publishing workflow.
+- Add Android companion links to each first-party workspace source folder on GitHub.
+- Document GitHub Release distribution and PyPI Trusted Publisher prerequisites; PyPI publication remains disabled.
+- Keep the Android APK build and publishing path disabled.
+
 ## 0.4.0 — Functional workspace MVPs
 
 - Implemented functional Python MVP modules for the fifteen workspaces beyond AgentDock.
