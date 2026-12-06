@@ -1,6 +1,6 @@
 # CHEEKU INFINITY — First-Party Workspace
 
-All sixteen entries below are internal projects maintained in this repository. These folders are not external repository shortcuts, mirrors or submodules. Their source code, documentation and tests are developed as CHEEKU INFINITY workspaces.
+All sixteen entries below are internal projects maintained in this repository. These folders are not external repository shortcuts, mirrors or submodules. AgentDock has a working local-registry MVP; the other fifteen workspaces remain in the specification/scaffold stage.
 
 ## Workspaces
 
@@ -23,6 +23,11 @@ All sixteen entries below are internal projects maintained in this repository. T
 | fetchnest | FetchNest | 15-ghost-downloader-3 | Download management |
 | clipsmith | ClipSmith | 16-autoclip | Media clipping workflows |
 
+## Current implementation status
+
+- **AgentDock:** working manifest registry MVP, explicit permission grants/revocations, audit log, CLI, and automated tests. See [AgentDock documentation](../docs/AGENTDOCK.md).
+- **Other 15 workspaces:** specifications/scaffolds; their feature implementations and project-specific tests remain pending.
+
 ## Implementation contract
 
 A project may be described as implemented only when it has:
@@ -32,4 +37,4 @@ A project may be described as implemented only when it has:
 4. Clear limitations and security boundaries.
 5. A review of any third-party dependency or asset licenses.
 
-The current folders are individual project specifications. Their feature sets will be implemented independently; they do not claim to reproduce complete commercial or large-scale external products.
+Except for the AgentDock MVP noted above, the current folders are individual project specifications. Feature sets will be implemented independently; no workspace claims to reproduce complete commercial or large-scale external products.
