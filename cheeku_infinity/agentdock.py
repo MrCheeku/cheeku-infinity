@@ -117,8 +117,10 @@ def load_manifest(path: str | Path) -> ExtensionManifest:
     """Load and validate a UTF-8 JSON manifest with a bounded file size."""
     source = Path(path).expanduser()
     try:
-        if source.is_symlink() or not source.is_file():
-            raise ManifestError("Manifest path must be a regular non-symlink file.")
+        if source.is_symlink():
+            raise ManifestError("Cannot read manifest: symbolic links are not allowed.")
+        if not source.exists() or not source.is_file():
+            raise ManifestError(f"Cannot read manifest: {source} is not a regular file.")
         size = source.stat().st_size
         if size > MAX_MANIFEST_BYTES:
             raise ManifestError(f"Manifest exceeds the {MAX_MANIFEST_BYTES}-byte size limit.")

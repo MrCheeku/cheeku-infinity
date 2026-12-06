@@ -74,7 +74,7 @@ class EvidenceLedger:
         if any(old.get("claim", "").casefold() == row["claim"].casefold()
                and old.get("source_url") == source_url for old in rows):
             raise ValueError("Duplicate claim/source pair.")
-        row["id"] = f"E{len(rows)+1:06d}"
+        row["id"] = f"E{len(rows)+1:04d}"
         rows.append(row)
         self.path.parent.mkdir(parents=True, exist_ok=True)
         temporary = None
