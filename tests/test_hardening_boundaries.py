@@ -155,7 +155,7 @@ def test_fetch_nest_rejects_invalid_queue_data_paths_and_existing_targets(tmp_pa
         queue.verify_local_file(item["id"], source)
     (queue.downloads / "file.bin").unlink()
     monkeypatch.setattr(fetch_nest, "MAX_BYTES", 1)
-    with pytest.raises(ValueError, match="oversized"):
+    with pytest.raises(ValueError, match="regular file smaller"):
         queue.verify_local_file(item["id"], source)
     monkeypatch.setattr(fetch_nest, "MAX_BYTES", 100)
     monkeypatch.setattr(fetch_nest, "MAX_JOBS", 1)
@@ -273,7 +273,7 @@ def test_websift_rejects_malformed_and_nonprintable_urls():
             normalize_link(base, "/x")
     assert normalize_link("https://example.com", "//user:pass@example.net/path") is None
     assert normalize_link("https://example.com", "mailto:test@example.com") is None
-    with pytest.raises(ValueError):
+    with pytest.raises(TypeError, match="string"):
         extract_html(123, "https://example.com")
 
 
