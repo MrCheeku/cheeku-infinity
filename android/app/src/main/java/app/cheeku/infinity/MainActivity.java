@@ -5,6 +5,8 @@ import android.app.AlertDialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -292,10 +294,38 @@ public class MainActivity extends Activity {
         new AlertDialog.Builder(this)
                 .setTitle(project.optString("name", "Workspace details"))
                 .setView(details)
-                .setPositiveButton("Copy workspace ID", (dialog, which) -> copyText("Workspace ID", id))
-                .setNeutralButton("Copy local path", (dialog, which) -> copyText("Workspace path", path))
+                .setItems(new String[]{"Open source on GitHub", "Copy workspace ID", "Copy local path"},
+                        (dialog, which) -> {
+                            if (which == 0) {
+                                openWorkspaceSource(path);
+                            } else if (which == 1) {
+                                copyText("Workspace ID", id);
+                            } else if (which == 2) {
+                                copyText("Workspace path", path);
+                            }
+                        })
                 .setNegativeButton("Close", null)
                 .show();
+    }
+
+    private void openWorkspaceSource(String path) {
+        if (path == null || !path.matches("projects/[A-Za-z0-9._/-]+")) {
+            Toast.makeText(this, "Workspace path is invalid.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        for (String segment : path.split("/")) {
+            if (segment.equals(".") || segment.equals("..")) {
+                Toast.makeText(this, "Workspace path is invalid.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+        }
+        Uri sourceUri = Uri.parse("https://github.com/MrCheeku/cheeku-infinity/tree/main/" + path);
+        Intent browserIntent = new Intent(Intent.ACTION_VIEW, sourceUri);
+        try {
+            startActivity(browserIntent);
+        } catch (android.content.ActivityNotFoundException error) {
+            Toast.makeText(this, "No browser is available to open the workspace.", Toast.LENGTH_LONG).show();
+        }
     }
 
     private void copyText(String label, String value) {

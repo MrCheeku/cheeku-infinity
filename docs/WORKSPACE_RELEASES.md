@@ -1,22 +1,52 @@
 # Workspace Test and Release Process
 
-The workspaces ship as part of the unified CHEEKU INFINITY Python distribution. They are not advertised as sixteen independently published packages.
+CHEEKU INFINITY maintains a unified Python distribution and sixteen separately buildable workspace distributions. Each workspace package is generated from its canonical module; maintainers do not edit a duplicate source copy.
 
-## Quality gates
+## Local package build
 
-1. Each workspace has a focused test module under tests/workspaces/.
-2. Run python -m pytest -q tests/workspaces during local development.
-3. Run python -m pytest -q for the full repository suite.
-4. CI runs the full coverage gate on Python 3.10, 3.11, 3.12, and 3.13.
-5. Update the workspace README and changelog before preparing a release candidate.
+Install build tooling and list the package registry:
 
-## Manual source bundle
+~~~bash
+python -m pip install build twine
+python scripts/build_workspace_package.py --list
+~~~
 
-Open Actions, select Release Workspace, choose a workspace ID, and provide a bundle version. The workflow runs the selected workspace's focused tests and then creates a ZIP containing that module, its README, its focused test, and a manifest.json file. Download the artifact from the completed workflow run.
+Build one distribution after its focused tests pass:
 
-## Release policy
+~~~bash
+python scripts/build_workspace_package.py --workspace sentinel-audit --version 0.1.0 --output-dir dist/sentinel-audit --run-tests
+python -m twine check dist/sentinel-audit/*
+~~~
 
-- The main CHEEKU INFINITY release remains the source of truth for the unified Python package.
-- Workspace source bundles are traceable source artifacts, not independent binary products.
-- Do not publish an independent package until it has stable APIs, isolated dependency metadata, license review, and a compatibility policy.
-- Do not mark an MVP production-ready solely because unit tests pass.
+Each package includes:
+- a distinct cheeku-infinity-<workspace-id> distribution name
+- a distinct cheeku_infinity_<workspace> import package
+- its own semantic version
+- the canonical implementation module copied into the wheel/sdist at build time
+- a focused README and the repository MIT license
+
+## CI package matrix
+
+The Build Independent Workspace Packages GitHub Actions workflow creates one job per workspace. Each job runs the workspace tests, builds a wheel and source archive, checks package metadata with Twine, and uploads its artifacts.
+
+The main CI matrix continues to run the complete repository tests and coverage gate on Python 3.10, 3.11, 3.12, and 3.13.
+
+## Independent GitHub Releases
+
+Use Actions → Publish Workspace GitHub Release. Select a workspace, enter its package version, and keep prerelease enabled for initial releases. The workflow reruns focused tests, rebuilds and validates the package, then attaches the wheel and source archive to a GitHub Release.
+
+Tag format: workspace-<workspace-id>-v<major>.<minor>.<patch>
+
+The workflow requires Contents write permission and cannot publish if a tag/release of the same name already exists.
+
+## PyPI
+
+PyPI publishing is deliberately not enabled by this repository change. Before adding an OIDC publishing job, the owner must create or claim every PyPI project and configure a PyPI Trusted Publisher matching the repository and workflow. Do not create or commit long-lived API tokens.
+
+## Quality policy
+
+- Tests are necessary but do not certify production readiness.
+- Maintain workspace-specific tests, documented APIs, and versioned changelogs.
+- Review dependency and license changes before adding third-party runtime dependencies.
+- Document platform and integration prerequisites before enabling credentials or network actions.
+- Do not mark a workspace production-ready until its operational, security, privacy, and rollback requirements have been reviewed.
