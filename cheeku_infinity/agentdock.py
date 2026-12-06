@@ -17,6 +17,9 @@ from typing import Any
 
 SCHEMA_VERSION = 1
 MAX_MANIFEST_BYTES = 256 * 1024
+MAX_APPROVALS_BYTES = 4 * 1024 * 1024
+MAX_AUDIT_BYTES = 25 * 1024 * 1024
+MAX_EXTENSIONS = 100_000
 ALLOWED_PERMISSIONS = frozenset(
     {
         "workspace.read",
@@ -71,7 +74,7 @@ def validate_manifest(data: Any) -> ExtensionManifest:
     if unknown:
         raise ManifestError("Unknown fields: " + ", ".join(sorted(unknown)))
 
-    if data["schema_version"] != SCHEMA_VERSION:
+    if type(data["schema_version"]) is not int or data["schema_version"] != SCHEMA_VERSION:
         raise ManifestError(f"Unsupported schema_version; expected {SCHEMA_VERSION}.")
 
     extension_id = data["id"]
@@ -80,16 +83,17 @@ def validate_manifest(data: Any) -> ExtensionManifest:
 
     for field, maximum in (("name", 80), ("description", 500), ("author", 120)):
         value = data[field]
-        if not isinstance(value, str) or not value.strip() or len(value) > maximum:
-            raise ManifestError(f"{field} must be a non-empty string of at most {maximum} characters.")
+        if (not isinstance(value, str) or not value.strip() or len(value) > maximum
+                or any(ord(character) < 32 and character not in "\t" for character in value)):
+            raise ManifestError(f"{field} must be a printable non-empty string of at most {maximum} characters.")
 
     version = data["version"]
     if not isinstance(version, str) or not _VERSION_PATTERN.fullmatch(version):
         raise ManifestError("version must use MAJOR.MINOR.PATCH numeric format.")
 
     permissions = data["permissions"]
-    if not isinstance(permissions, list):
-        raise ManifestError("permissions must be a JSON array.")
+    if not isinstance(permissions, list) or len(permissions) > len(ALLOWED_PERMISSIONS):
+        raise ManifestError("permissions must be a JSON array with at most four entries.")
     if any(not isinstance(item, str) for item in permissions):
         raise ManifestError("Every permission must be a string.")
     if len(permissions) != len(set(permissions)):
@@ -111,8 +115,10 @@ def validate_manifest(data: Any) -> ExtensionManifest:
 
 def load_manifest(path: str | Path) -> ExtensionManifest:
     """Load and validate a UTF-8 JSON manifest with a bounded file size."""
-    source = Path(path)
+    source = Path(path).expanduser()
     try:
+        if source.is_symlink() or not source.is_file():
+            raise ManifestError("Manifest path must be a regular non-symlink file.")
         size = source.stat().st_size
         if size > MAX_MANIFEST_BYTES:
             raise ManifestError(f"Manifest exceeds the {MAX_MANIFEST_BYTES}-byte size limit.")
@@ -134,9 +140,9 @@ class Registry:
 
     def __init__(self, root: str | Path | None = None) -> None:
         configured = root or os.environ.get("CHEEKU_INFINITY_AGENTDOCK_HOME")
-        self.root = Path(configured).expanduser() if configured else (
+        self.root = (Path(configured).expanduser() if configured else (
             Path.home() / ".cheeku-infinity" / "agentdock"
-        )
+        )).resolve()
         self.extensions_dir = self.root / "extensions"
         self.approvals_file = self.root / "approvals.json"
         self.audit_file = self.root / "audit.jsonl"
@@ -144,9 +150,18 @@ class Registry:
     def _extension_path(self, extension_id: str) -> Path:
         if not isinstance(extension_id, str) or not _ID_PATTERN.fullmatch(extension_id):
             raise ValueError("Invalid extension ID.")
+        self.root.mkdir(parents=True, exist_ok=True)
         self.extensions_dir.mkdir(parents=True, exist_ok=True)
+        root = self.root.resolve()
         directory = self.extensions_dir.resolve()
-        target = (self.extensions_dir / f"{extension_id}.json").resolve()
+        try:
+            directory.relative_to(root)
+        except ValueError as exc:
+            raise ValueError("Extension directory escapes the registry root.") from exc
+        candidate = self.extensions_dir / f"{extension_id}.json"
+        if candidate.is_symlink():
+            raise ValueError("Extension manifests cannot be symbolic links.")
+        target = candidate.resolve()
         if target.parent != directory:
             raise ValueError("Extension path escapes the registry.")
         return target
@@ -175,15 +190,22 @@ class Registry:
     def _read_approvals(self) -> dict[str, list[str]]:
         if not self.approvals_file.exists():
             return {}
+        if self.approvals_file.is_symlink() or not self.approvals_file.is_file():
+            raise ManifestError("Permission ledger must be a regular non-symlink file.")
+        if self.approvals_file.stat().st_size > MAX_APPROVALS_BYTES:
+            raise ManifestError("Permission ledger exceeds the configured size limit.")
         try:
             data = json.loads(self.approvals_file.read_text(encoding="utf-8"))
         except (OSError, UnicodeError, json.JSONDecodeError) as exc:
             raise ManifestError(f"Cannot read permission ledger: {exc}") from exc
-        if not isinstance(data, dict) or data.get("schema_version") != SCHEMA_VERSION:
+        if (not isinstance(data, dict) or type(data.get("schema_version")) is not int
+                or data.get("schema_version") != SCHEMA_VERSION):
             raise ManifestError("Permission ledger has an unsupported or invalid schema.")
         grants = data.get("grants")
         if not isinstance(grants, dict):
             raise ManifestError("Permission ledger grants must be an object.")
+        if len(grants) > MAX_EXTENSIONS:
+            raise ManifestError(f"Permission ledger exceeds {MAX_EXTENSIONS} extension entries.")
         result: dict[str, list[str]] = {}
         for extension_id, permissions in grants.items():
             if not isinstance(extension_id, str) or not _ID_PATTERN.fullmatch(extension_id):
@@ -193,7 +215,9 @@ class Registry:
                 for permission in permissions
             ):
                 raise ManifestError(f"Permission ledger entry for {extension_id} is invalid.")
-            result[extension_id] = sorted(set(permissions))
+            if len(permissions) != len(set(permissions)):
+                raise ManifestError(f"Permission ledger entry for {extension_id} contains duplicates.")
+            result[extension_id] = sorted(permissions)
         return result
 
     def _write_approvals(self, grants: dict[str, list[str]]) -> None:
@@ -211,6 +235,10 @@ class Registry:
         if permission is not None:
             record["permission"] = permission
         self.root.mkdir(parents=True, exist_ok=True)
+        if self.audit_file.is_symlink():
+            raise ManifestError("Audit log cannot be a symbolic link.")
+        if self.audit_file.exists() and self.audit_file.stat().st_size > MAX_AUDIT_BYTES:
+            raise ManifestError("Audit log reached its configured size limit.")
         with self.audit_file.open("a", encoding="utf-8") as stream:
             stream.write(json.dumps(record, sort_keys=True) + "\n")
 
@@ -218,7 +246,7 @@ class Registry:
         """Validate and register a manifest; does not install or run code."""
         manifest = load_manifest(manifest_path)
         target = self._extension_path(manifest.id)
-        if target.exists():
+        if target.exists() or target.is_symlink():
             raise FileExistsError(f"Extension {manifest.id} is already registered.")
         self._atomic_json(target, manifest.to_dict())
         self._append_audit("registered", manifest.id)
@@ -226,7 +254,7 @@ class Registry:
 
     def get(self, extension_id: str) -> ExtensionManifest:
         target = self._extension_path(extension_id)
-        if not target.is_file():
+        if target.is_symlink() or not target.is_file():
             raise KeyError(extension_id)
         return load_manifest(target)
 
@@ -236,6 +264,8 @@ class Registry:
             return []
         items: list[dict[str, Any]] = []
         for path in sorted(self.extensions_dir.glob("*.json")):
+            if path.is_symlink() or not path.is_file():
+                raise ManifestError(f"Invalid manifest entry in registry: {path.name}")
             manifest = load_manifest(path)
             items.append(
                 {
@@ -287,7 +317,7 @@ class Registry:
     def remove(self, extension_id: str) -> None:
         """Remove a manifest and its grants while retaining the audit history."""
         target = self._extension_path(extension_id)
-        if not target.is_file():
+        if target.is_symlink() or not target.is_file():
             raise KeyError(extension_id)
         grants = self._read_approvals()
         target.unlink()
