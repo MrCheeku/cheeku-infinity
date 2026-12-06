@@ -48,16 +48,16 @@ jobs:
       - name: Install project, tests, and package tooling
         run: python -m pip install -e ".[dev]" build twine
       - name: Run workspace tests and build isolated package
-        run: python scripts/build_workspace_package.py --workspace "\${{ inputs.workspace }}" --version "\${{ inputs.version }}" --output-dir dist --run-tests
+        run: python scripts/build_workspace_package.py --workspace "${{ inputs.workspace }}" --version "${{ inputs.version }}" --output-dir dist --run-tests
       - name: Validate distribution files
         run: python -m twine check dist/*
       - name: Publish independent GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: workspace-\${{ inputs.workspace }}-v\${{ inputs.version }}
-          name: \${{ inputs.workspace }} v\${{ inputs.version }}
-          target_commitish: \${{ github.sha }}
-          prerelease: \${{ inputs.prerelease }}
+          tag_name: workspace-${{ inputs.workspace }}-v${{ inputs.version }}
+          name: ${{ inputs.workspace }} v${{ inputs.version }}
+          target_commitish: ${{ github.sha }}
+          prerelease: ${{ inputs.prerelease }}
           make_latest: false
           generate_release_notes: true
           fail_on_unmatched_files: true
