@@ -22,7 +22,7 @@ class Vault:
             raise ValueError("Invalid note ID.")
         path = self.root / f"{note_id}.md"
         if path.is_symlink():
-            raise ValueError("Symbolic link notes are unsupported.")
+            raise ValueError("symbolic link notes are unsupported.")
         return path
 
     def create(self, note_id, title, content, tags=()):
