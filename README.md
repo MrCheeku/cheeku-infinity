@@ -35,7 +35,7 @@ The ecosystem spans developer tooling, engineering workflows, AI and machine lea
 | **CLI workspace browser** | Lists, filters, describes, and opens project documentation from the terminal. |
 | **AgentDock MVP** | Validates extension manifests, keeps a local registry, and records explicit permission grants without executing extension code. |
 | **Path validation** | Checks that workspace paths remain inside the repository root. |
-| **Independent project lifecycles** | Gives each workspace its own requirements, implementation, tests, and documentation milestones. |
+| **Independent project lifecycles** | Gives each workspace its own implementation module, focused tests, documentation, and source-bundle release path. |
 | **Cross-version CI** | Runs the Python test suite across supported Python versions. |
 | **Source-first Android folder** | Keeps Android source in the repository; APK building and release publishing are disabled. |
 
@@ -144,7 +144,7 @@ The registry is responsible for discovery and safe local path resolution. Each w
 | 15 | [FetchNest](projects/15-ghost-downloader-3/README.md) | Productivity | Download queue and integrity management |
 | 16 | [ClipSmith](projects/16-autoclip/README.md) | Media & Video | Video highlight and short-form edit workflows |
 
-AgentDock now has a working local-registry MVP with tests and usage documentation. The other 15 workspaces retain their own specifications and development boundaries; see each README for its current status and milestones.
+All 16 workspaces now have first functional MVPs, isolated tests, and individual usage guides. See each README for its current scope, limitations, and remaining production milestones.
 
 ---
 
@@ -168,7 +168,7 @@ The current unified CLI is built with Python 3.10+ and uses the Python standard 
 
 ## 📊 Implementation Status
 
-The catalogue and CLI foundation are implemented. AgentDock now has a working local-registry MVP. The other 15 project workspaces remain at the specification/scaffold stage; their complete product functionality is not being claimed as finished.
+The catalogue and CLI foundation are implemented. All 16 workspaces now have functional, dependency-light MVP implementations, focused automated tests, and individual usage guides. These are first working versions, not claims of production readiness.
 
 | Area | Status |
 |---|---|
@@ -177,8 +177,10 @@ The catalogue and CLI foundation are implemented. AgentDock now has a working lo
 | CLI list, info, open, and doctor commands | ✅ Implemented |
 | Workspace specifications and ownership boundaries | ✅ Added |
 | AgentDock manifest registry, permission ledger, audit log, and CLI | ✅ MVP implemented and tested |
-| Other 15 production-ready project implementations | 🚧 In progress |
-| Project-specific tests and release processes | 🚧 Planned per workspace |
+| Other 15 first functional workspace implementations | ✅ MVP implemented |
+| Project-specific tests | ✅ Added for all 16 workspaces |
+| Workspace-specific source-bundle release workflow | ✅ Added |
+| Production hardening, platform integrations, and independent package releases | 🚧 In progress |
 | Python wheel and source distribution build | ✅ Automated in GitHub Actions |
 | APK build and APK release publishing | ❌ Disabled |
 
@@ -295,7 +297,10 @@ Run tests with coverage:
 
 ```bash
 python -m pytest -q --cov=cheeku_infinity --cov-report=term-missing
+python -m pytest -q tests/workspaces
 ```
+
+See [workspace test and release guidance](docs/WORKSPACE_RELEASES.md).
 
 Run the CLI health check and inspect the AgentDock registry:
 
@@ -305,7 +310,7 @@ cheeku-infinity agentdock list
 cheeku-infinity agentdock validate projects/05-cursor-plugins/examples/hello-world.json
 ```
 
-GitHub Actions runs the test suite against Python 3.10, 3.11, 3.12, and 3.13. See the [CI workflow](.github/workflows/ci.yml) for the exact checks.
+GitHub Actions runs the full test suite against Python 3.10, 3.11, 3.12, and 3.13. Focused workspace tests run in the [Workspace Quality workflow](.github/workflows/workspace-quality.yml); project source bundles use the manual [Release Workspace workflow](.github/workflows/release-workspace.yml).
 
 ---
 
@@ -330,6 +335,7 @@ cheeku-infinity/
 ├── cheeku_infinity/
 │   ├── __init__.py
 │   ├── agentdock.py
+│   ├── workspaces/              # 15 additional isolated MVP modules
 │   ├── catalog.py
 │   └── cli.py
 │
@@ -354,6 +360,7 @@ cheeku-infinity/
 ├── docs/
 │   └── AGENTDOCK.md
 ├── tests/
+│   ├── workspaces/              # Focused tests for the 15 additional MVPs
 │   ├── test_agentdock.py
 │   ├── test_catalog.py
 │   └── test_cli.py
@@ -392,7 +399,9 @@ cheeku-infinity/
 - [x] Add automated tests and multi-version CI.
 - [x] Disable APK building and release publishing.
 - [x] Deliver the first AgentDock local-registry MVP with tests and permission-consent records.
-- [ ] Implement the remaining 15 workspaces as independent, tested products.
+- [x] Add functional MVP implementations and focused tests for the other 15 workspaces.
+- [x] Add a manual workspace-specific source-bundle workflow.
+- [ ] Harden MVPs with broader integration tests and production deployment targets.
 - [ ] Add project-specific test suites and dependency manifests.
 - [ ] Publish installable packages for projects when their implementations are ready.
 - [ ] Expand documentation, examples, and contribution guidelines across all workspaces.

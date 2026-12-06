@@ -1,0 +1,109 @@
+name: Release Workspace
+
+on:
+  workflow_dispatch:
+    inputs:
+      workspace:
+        description: Workspace ID to bundle
+        required: true
+        type: choice
+        options:
+          - sentinel-audit
+          - forgeflow
+          - commandfoundry
+          - tinymind-lab
+          - websift
+          - edgepilot
+          - tensorbridge
+          - graphcraft
+          - pulseresearch
+          - interfacesmith
+          - releaseguard
+          - opscompass
+          - atlasdesk
+          - fetchnest
+          - clipsmith
+          - agentdock
+      version:
+        description: Source bundle version (example 0.1.0)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: python -m pip install -e ".[dev]"
+      - name: Run focused tests
+        shell: bash
+        run: |
+          case "${{ inputs.workspace }}" in
+            sentinel-audit) test_file=sentinel_audit ;;
+            forgeflow) test_file=forgeflow ;;
+            commandfoundry) test_file=commandfoundry ;;
+            tinymind-lab) test_file=tinymind_lab ;;
+            websift) test_file=websift ;;
+            edgepilot) test_file=edgepilot ;;
+            tensorbridge) test_file=tensorbridge ;;
+            graphcraft) test_file=graphcraft ;;
+            pulseresearch) test_file=pulse_research ;;
+            interfacesmith) test_file=interface_smith ;;
+            releaseguard) test_file=release_guard ;;
+            opscompass) test_file=ops_compass ;;
+            atlasdesk) test_file=atlas_desk ;;
+            fetchnest) test_file=fetch_nest ;;
+            clipsmith) test_file=clip_smith ;;
+            agentdock) test_file=agentdock ;;
+            *) echo "Unsupported workspace"; exit 1 ;;
+          esac
+          if [ "${{ inputs.workspace }}" = "agentdock" ]; then
+            python -m pytest -q tests/test_agentdock.py
+          else
+            python -m pytest -q "tests/workspaces/test_${test_file}.py"
+          fi
+      - name: Prepare source bundle
+        shell: bash
+        run: |
+          case "${{ inputs.workspace }}" in
+            sentinel-audit) module=sentinel_audit; project=01-claude-bughunter ;;
+            forgeflow) module=forgeflow; project=02-superpowers ;;
+            commandfoundry) module=commandfoundry; project=03-cli-anything ;;
+            tinymind-lab) module=tinymind_lab; project=04-minimind ;;
+            websift) module=websift; project=06-firecrawl ;;
+            edgepilot) module=edgepilot; project=07-nginx ;;
+            tensorbridge) module=tensorbridge; project=08-openvino ;;
+            graphcraft) module=graphcraft; project=09-diagram-design ;;
+            pulseresearch) module=pulse_research; project=10-last30days-skill ;;
+            interfacesmith) module=interface_smith; project=11-stitch-skills ;;
+            releaseguard) module=release_guard; project=12-app-store-compliance ;;
+            opscompass) module=ops_compass; project=13-opensre ;;
+            atlasdesk) module=atlas_desk; project=14-affine ;;
+            fetchnest) module=fetch_nest; project=15-ghost-downloader-3 ;;
+            clipsmith) module=clip_smith; project=16-autoclip ;;
+            agentdock) module=agentdock; project=05-cursor-plugins ;;
+          esac
+          mkdir -p bundle
+          if [ "${{ inputs.workspace }}" = "agentdock" ]; then
+            cp cheeku_infinity/agentdock.py bundle/
+            cp tests/test_agentdock.py bundle/
+          else
+            cp "cheeku_infinity/workspaces/${module}.py" bundle/
+            cp "tests/workspaces/test_${module}.py" bundle/
+          fi
+          cp "projects/${project}/README.md" bundle/
+          printf '{"workspace":"%s","version":"%s","distribution":"cheeku-infinity unified source"}\n'             "${{ inputs.workspace }}" "${{ inputs.version }}" > bundle/manifest.json
+          cd bundle && zip -r "../${{ inputs.workspace }}-${{ inputs.version }}-source.zip" .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.workspace }}-${{ inputs.version }}-source
+          path: ${{ inputs.workspace }}-${{ inputs.version }}-source.zip
+          if-no-files-found: error
+          retention-days: 90

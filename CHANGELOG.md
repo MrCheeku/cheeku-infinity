@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0 — Functional workspace MVPs
+
+- Implemented functional Python MVP modules for the fifteen workspaces beyond AgentDock.
+- Added focused project-specific tests and a workspace quality workflow.
+- Added individual usage guides and a manual workspace source-bundle release process.
+- Synchronized Android, Python, and JSON catalogues and aligned the package version to 0.4.0.
+
 ## 0.3.0 — First-party workspace transition
 
 - Replaced the upstream repository catalogue with 16 internal CHEEKU INFINITY workspaces.
