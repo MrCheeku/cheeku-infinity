@@ -5,10 +5,6 @@ import android.app.AlertDialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
-import android.content.Intent;
-import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
-import android.net.Uri;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -58,16 +54,26 @@ public class MainActivity extends Activity {
     }
 
     private void loadCatalogue() {
+        projects.clear();
         try (InputStream input = getAssets().open("catalog.json");
              BufferedReader reader = new BufferedReader(
                      new InputStreamReader(input, StandardCharsets.UTF_8))) {
             StringBuilder json = new StringBuilder();
             String line;
-            while ((line = reader.readLine()) != null) json.append(line);
-            JSONArray items = new JSONObject(json.toString()).getJSONArray("projects");
-            for (int i = 0; i < items.length(); i++) projects.add(items.getJSONObject(i));
+            while ((line = reader.readLine()) != null) {
+                json.append(line);
+            }
+            JSONObject catalogue = new JSONObject(json.toString());
+            if (!"first-party".equals(catalogue.optString("ownership"))) {
+                throw new IllegalStateException("Catalogue is not marked first-party.");
+            }
+            JSONArray items = catalogue.getJSONArray("projects");
+            for (int i = 0; i < items.length(); i++) {
+                projects.add(items.getJSONObject(i));
+            }
         } catch (Exception error) {
-            Toast.makeText(this, "Could not load the offline project catalogue.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Could not load the first-party workspace catalogue.",
+                    Toast.LENGTH_LONG).show();
         }
     }
 
@@ -84,16 +90,15 @@ public class MainActivity extends Activity {
         scroll.addView(content);
         page.addView(scroll, new LinearLayout.LayoutParams(-1, -1));
 
-        TextView brand = text("∞  CHEEKU INFINITY", 13, BLUE, true);
-        content.addView(brand);
+        content.addView(text("∞  CHEEKU INFINITY", 13, BLUE, true));
 
-        TextView title = text("Your open-source universe.", 29, TEXT, true);
+        TextView title = text("Your first-party universe.", 29, TEXT, true);
         LinearLayout.LayoutParams titleParams = params(-1, -2);
         titleParams.topMargin = dp(12);
         content.addView(title, titleParams);
 
         TextView subtitle = text(
-                "Explore the curated collection of tools, skills and applications — wherever you are.",
+                "Explore original project workspaces developed inside CHEEKU INFINITY.",
                 14, MUTED, false);
         LinearLayout.LayoutParams subtitleParams = params(-1, -2);
         subtitleParams.topMargin = dp(8);
@@ -102,12 +107,8 @@ public class MainActivity extends Activity {
         LinearLayout stats = new LinearLayout(this);
         stats.setOrientation(LinearLayout.HORIZONTAL);
         stats.setGravity(Gravity.CENTER_VERTICAL);
-        TextView stat = text("16 PROJECTS", 11, BLUE, true);
-        TextView offline = text("OFFLINE CATALOGUE", 11, MUTED, true);
-        stats.addView(stat);
-        TextView spacer = text("   •   ", 11, MUTED, false);
-        stats.addView(spacer);
-        stats.addView(offline);
+        stats.addView(text(projects.size() + " FIRST-PARTY WORKSPACES", 11, BLUE, true));
+        stats.addView(text("   •   OFFLINE CATALOGUE", 11, MUTED, true));
         LinearLayout.LayoutParams statsParams = params(-1, -2);
         statsParams.topMargin = dp(18);
         content.addView(stats, statsParams);
@@ -117,7 +118,7 @@ public class MainActivity extends Activity {
         search.setTextSize(15);
         search.setTextColor(TEXT);
         search.setHintTextColor(MUTED);
-        search.setHint("Search projects, domains or tools");
+        search.setHint("Search workspaces, domains or IDs");
         search.setPadding(dp(16), 0, dp(16), 0);
         search.setBackground(rounded(PANEL_ALT, BORDER, 14));
         LinearLayout.LayoutParams searchParams = params(-1, dp(52));
@@ -136,7 +137,7 @@ public class MainActivity extends Activity {
         filterScroll.addView(filters);
         content.addView(filterScroll);
 
-        resultCount = text("Showing 16 projects", 12, MUTED, true);
+        resultCount = text("Showing " + projects.size() + " workspaces", 12, MUTED, true);
         LinearLayout.LayoutParams countParams = params(-1, -2);
         countParams.topMargin = dp(4);
         content.addView(resultCount, countParams);
@@ -148,7 +149,8 @@ public class MainActivity extends Activity {
         content.addView(projectList, listParams);
 
         TextView footer = text(
-                "Built by Mr.Cheeku  •  Catalogue works offline\nProject code remains with its original maintainers.",
+                "Built by Mr.Cheeku  •  Catalogue works offline\n" +
+                "Workspace source is maintained inside the CHEEKU INFINITY repository.",
                 11, MUTED, false);
         footer.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams footerParams = params(-1, -2);
@@ -171,7 +173,6 @@ public class MainActivity extends Activity {
         button.setText(label);
         button.setAllCaps(false);
         button.setTextSize(13);
-        button.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         button.setTextColor(activeFilter.equals(filter) ? BG : TEXT);
         button.setBackground(rounded(activeFilter.equals(filter) ? BLUE : PANEL, BORDER, 40));
         LinearLayout.LayoutParams buttonParams = params(-2, dp(40));
@@ -204,20 +205,22 @@ public class MainActivity extends Activity {
             String kind = project.optString("kind", "");
             if (!"all".equals(activeFilter) && !activeFilter.equals(kind)) continue;
 
+            String id = project.optString("id", "");
             String name = project.optString("name", "");
             String domain = project.optString("domain", "");
-            String repository = project.optString("repository", "");
+            String path = project.optString("path", "");
             String description = project.optString("description", "");
-            String searchable = (name + " " + domain + " " + repository + " " + description + " " + kind)
-                    .toLowerCase(Locale.ROOT);
+            String searchable = (id + " " + name + " " + domain + " " + path + " " +
+                    description + " " + kind).toLowerCase(Locale.ROOT);
             if (!searchable.contains(searchQuery)) continue;
 
             projectList.addView(projectCard(project));
             shown++;
         }
-        resultCount.setText("Showing " + shown + " of " + projects.size() + " projects");
+        resultCount.setText("Showing " + shown + " of " + projects.size() + " workspaces");
         if (shown == 0) {
-            TextView empty = text("No projects match that search. Try another term.", 14, MUTED, false);
+            TextView empty = text("No workspaces match that search. Try another term.",
+                    14, MUTED, false);
             empty.setPadding(dp(4), dp(22), dp(4), dp(22));
             projectList.addView(empty);
         }
@@ -238,7 +241,7 @@ public class MainActivity extends Activity {
         TextView name = text(project.optString("name", "Untitled"), 17, TEXT, true);
         heading.addView(name, new LinearLayout.LayoutParams(0, -2, 1));
 
-        String kind = project.optString("kind", "project");
+        String kind = project.optString("kind", "workspace");
         TextView type = text(kind.toUpperCase(Locale.ROOT), 9, BLUE, true);
         type.setPadding(dp(9), dp(5), dp(9), dp(5));
         type.setBackground(rounded(PANEL_ALT, BORDER, 30));
@@ -255,10 +258,13 @@ public class MainActivity extends Activity {
         descriptionParams.topMargin = dp(7);
         card.addView(description, descriptionParams);
 
-        TextView repository = text(project.optString("repository", ""), 11, MUTED, false);
-        LinearLayout.LayoutParams repoParams = params(-1, -2);
-        repoParams.topMargin = dp(11);
-        card.addView(repository, repoParams);
+        String metadata = project.optString("id", "") + "  •  " +
+                project.optString("path", "") + "  •  " +
+                project.optString("status", "workspace");
+        TextView details = text(metadata, 10, MUTED, false);
+        LinearLayout.LayoutParams metadataParams = params(-1, -2);
+        metadataParams.topMargin = dp(11);
+        card.addView(details, metadataParams);
 
         LinearLayout.LayoutParams cardParams = params(-1, -2);
         cardParams.bottomMargin = dp(12);
@@ -268,62 +274,36 @@ public class MainActivity extends Activity {
     }
 
     private void showProjectDetails(JSONObject project) {
-        LinearLayout details = new LinearLayout(this);
-        details.setOrientation(LinearLayout.VERTICAL);
-        details.setPadding(dp(22), dp(14), dp(22), dp(8));
+        String id = project.optString("id", "");
+        String path = project.optString("path", "");
+        String detailsText =
+                project.optString("domain", "") + "\n\n" +
+                project.optString("description", "") + "\n\n" +
+                "Workspace ID: " + id + "\n" +
+                "Repository path: " + path + "\n" +
+                "Status: " + project.optString("status", "workspace") + "\n\n" +
+                "Use the Python CLI from the repository root:\n" +
+                "cheeku-infinity open " + id;
+
+        TextView details = text(detailsText, 14, TEXT, false);
+        details.setPadding(dp(22), dp(14), dp(22), dp(14));
         details.setBackgroundColor(BG);
 
-        TextView domain = text(project.optString("domain", ""), 12, BLUE, true);
-        details.addView(domain);
-
-        TextView description = text(project.optString("description", ""), 15, TEXT, false);
-        LinearLayout.LayoutParams descParams = params(-1, -2);
-        descParams.topMargin = dp(12);
-        details.addView(description, descParams);
-
-        TextView repository = text("Repository\n" + project.optString("repository", ""), 13, MUTED, true);
-        LinearLayout.LayoutParams repoParams = params(-1, -2);
-        repoParams.topMargin = dp(18);
-        details.addView(repository, repoParams);
-
-        TextView branch = text("Default branch: " + project.optString("branch", "main"), 12, MUTED, false);
-        LinearLayout.LayoutParams branchParams = params(-1, -2);
-        branchParams.topMargin = dp(12);
-        details.addView(branch, branchParams);
-
-        TextView setupTitle = text("Getting started", 14, BLUE, true);
-        LinearLayout.LayoutParams setupTitleParams = params(-1, -2);
-        setupTitleParams.topMargin = dp(18);
-        details.addView(setupTitle, setupTitleParams);
-
-        TextView setup = text(project.optString("setup", "Read the upstream README for instructions."), 13, TEXT, false);
-        LinearLayout.LayoutParams setupParams = params(-1, -2);
-        setupParams.topMargin = dp(7);
-        details.addView(setup, setupParams);
-
         new AlertDialog.Builder(this)
-                .setTitle(project.optString("name", "Project details"))
+                .setTitle(project.optString("name", "Workspace details"))
                 .setView(details)
-                .setPositiveButton("Open GitHub", (dialog, which) -> openRepository(project.optString("url", "")))
-                .setNeutralButton("Copy URL", (dialog, which) -> copyRepository(project.optString("url", "")))
+                .setPositiveButton("Copy workspace ID", (dialog, which) -> copyText("Workspace ID", id))
+                .setNeutralButton("Copy local path", (dialog, which) -> copyText("Workspace path", path))
                 .setNegativeButton("Close", null)
                 .show();
     }
 
-    private void openRepository(String url) {
-        try {
-            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
-            startActivity(intent);
-        } catch (Exception error) {
-            Toast.makeText(this, "No browser is available to open this link.", Toast.LENGTH_SHORT).show();
-        }
-    }
-
-    private void copyRepository(String url) {
-        ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+    private void copyText(String label, String value) {
+        ClipboardManager clipboard =
+                (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
         if (clipboard != null) {
-            clipboard.setPrimaryClip(ClipData.newPlainText("Repository URL", url));
-            Toast.makeText(this, "Repository URL copied.", Toast.LENGTH_SHORT).show();
+            clipboard.setPrimaryClip(ClipData.newPlainText(label, value));
+            Toast.makeText(this, label + " copied.", Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -333,12 +313,13 @@ public class MainActivity extends Activity {
         view.setTextSize(sp);
         view.setTextColor(color);
         view.setGravity(Gravity.CENTER_VERTICAL);
-        if (bold) view.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        if (bold) view.setTypeface(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD);
         return view;
     }
 
-    private GradientDrawable rounded(int fill, int stroke, int radiusDp) {
-        GradientDrawable drawable = new GradientDrawable();
+    private android.graphics.drawable.GradientDrawable rounded(int fill, int stroke, int radiusDp) {
+        android.graphics.drawable.GradientDrawable drawable =
+                new android.graphics.drawable.GradientDrawable();
         drawable.setColor(fill);
         drawable.setCornerRadius(dp(radiusDp));
         drawable.setStroke(dp(1), stroke);
