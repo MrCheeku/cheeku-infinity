@@ -7,6 +7,7 @@ import sys
 
 from . import __version__
 from .catalog import PROJECTS, PROJECT_BY_ID, workspace_path
+from .agentdock import Registry, ManifestError, load_manifest
 
 
 def cmd_list(args: argparse.Namespace) -> int:
@@ -55,6 +56,54 @@ def cmd_open(args: argparse.Namespace) -> int:
     return 0
 
 
+
+def cmd_agentdock(args: argparse.Namespace) -> int:
+    """Manage local extension manifests and explicit permission grants."""
+    try:
+        registry = Registry(args.store)
+        operation = args.agentdock_command
+        if operation == "validate":
+            manifest = load_manifest(args.manifest)
+            print(f"Valid manifest: {manifest.id} ({manifest.version})")
+            print("No extension code was installed or executed.")
+        elif operation == "add":
+            manifest = registry.add(args.manifest)
+            print(f"Registered {manifest.id} ({manifest.version}).")
+            print("Only its manifest was stored; no extension code was installed or executed.")
+        elif operation == "list":
+            items = registry.list_extensions()
+            if args.json:
+                print(json.dumps(items, indent=2))
+            elif not items:
+                print("No AgentDock extensions are registered.")
+            else:
+                print(f"{'ID':<24} {'VERSION':<12} NAME")
+                print("-" * 70)
+                for item in items:
+                    print(f"{item['id']:<24} {item['version']:<12} {item['name']}")
+        elif operation == "inspect":
+            item = registry.inspect(args.extension_id)
+            print(f"{item['name']} ({item['id']})")
+            print(f"Version: {item['version']}")
+            print(f"Author: {item['author']}")
+            print(f"Description: {item['description']}")
+            print("Declared permissions: " + (", ".join(item["permissions"]) or "none"))
+            print("Granted permissions: " + (", ".join(item["granted_permissions"]) or "none"))
+        elif operation == "grant":
+            registry.grant(args.extension_id, args.permission)
+            print(f"Recorded consent: {args.extension_id} -> {args.permission}")
+        elif operation == "revoke":
+            registry.revoke(args.extension_id, args.permission)
+            print(f"Revoked consent: {args.extension_id} -> {args.permission}")
+        elif operation == "remove":
+            registry.remove(args.extension_id)
+            print(f"Removed {args.extension_id} and its permission grants.")
+        return 0
+    except (ManifestError, ValueError, OSError, KeyError) as exc:
+        print(f"AgentDock error: {exc}", file=sys.stderr)
+        return 2
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="cheeku-infinity",
@@ -79,6 +128,38 @@ def build_parser() -> argparse.ArgumentParser:
 
     doctor = sub.add_parser("doctor", help="Check the local workspace registry")
     doctor.set_defaults(handler=lambda _args: doctor_check())
+
+    agentdock = sub.add_parser("agentdock", help="Manage local coding-agent extension manifests")
+    agentdock.add_argument("--store", help="Optional AgentDock data directory")
+    agent_sub = agentdock.add_subparsers(dest="agentdock_command", required=True)
+
+    validate = agent_sub.add_parser("validate", help="Validate an extension manifest")
+    validate.add_argument("manifest")
+    validate.set_defaults(handler=cmd_agentdock)
+
+    add = agent_sub.add_parser("add", help="Register a manifest without running extension code")
+    add.add_argument("manifest")
+    add.set_defaults(handler=cmd_agentdock)
+
+    listing = agent_sub.add_parser("list", help="List registered extension manifests")
+    listing.add_argument("--json", action="store_true")
+    listing.set_defaults(handler=cmd_agentdock)
+
+    inspect = agent_sub.add_parser("inspect", help="Inspect an extension and its permission grants")
+    inspect.add_argument("extension_id")
+    inspect.set_defaults(handler=cmd_agentdock)
+
+    for action in ("grant", "revoke"):
+        permission_action = agent_sub.add_parser(action, help=f"{action.title()} a declared permission")
+        permission_action.add_argument("extension_id")
+        permission_action.add_argument("permission", choices=(
+            "workspace.read", "workspace.write", "network.access", "process.execute"
+        ))
+        permission_action.set_defaults(handler=cmd_agentdock)
+
+    remove = agent_sub.add_parser("remove", help="Remove a manifest and its grants")
+    remove.add_argument("extension_id")
+    remove.set_defaults(handler=cmd_agentdock)
 
     return parser
 
