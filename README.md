@@ -33,6 +33,7 @@ The ecosystem spans developer tooling, engineering workflows, AI and machine lea
 | **Unified project catalogue** | Keeps all 16 workspace IDs, names, categories, descriptions, and internal paths in one registry. |
 | **Local project navigation** | Resolves a selected workspace to a folder inside this repository. |
 | **CLI workspace browser** | Lists, filters, describes, and opens project documentation from the terminal. |
+| **AgentDock MVP** | Validates extension manifests, keeps a local registry, and records explicit permission grants without executing extension code. |
 | **Path validation** | Checks that workspace paths remain inside the repository root. |
 | **Independent project lifecycles** | Gives each workspace its own requirements, implementation, tests, and documentation milestones. |
 | **Cross-version CI** | Runs the Python test suite across supported Python versions. |
@@ -130,7 +131,7 @@ The registry is responsible for discovery and safe local path resolution. Each w
 | 02 | [ForgeFlow](projects/02-superpowers/README.md) | Software Engineering | Planning, TDD, debugging, code review, and release workflows |
 | 03 | [CommandFoundry](projects/03-cli-anything/README.md) | Developer Tools | Schema-driven command-line tooling |
 | 04 | [TinyMind Lab](projects/04-minimind/README.md) | AI & Machine Learning | Small-model experimentation and evaluation |
-| 05 | [AgentDock](projects/05-cursor-plugins/README.md) | AI Coding Agents | Local coding-agent extension registry |
+| 05 | [AgentDock](projects/05-cursor-plugins/README.md) | AI Coding Agents | Working local extension registry and permission-consent ledger |
 | 06 | [WebSift](projects/06-firecrawl/README.md) | Research & Web Data | Respectful web extraction and source tracking |
 | 07 | [EdgePilot](projects/07-nginx/README.md) | Infrastructure | Reverse-proxy configuration tooling |
 | 08 | [TensorBridge](projects/08-openvino/README.md) | AI & Machine Learning | Model-inference benchmarking utilities |
@@ -143,7 +144,7 @@ The registry is responsible for discovery and safe local path resolution. Each w
 | 15 | [FetchNest](projects/15-ghost-downloader-3/README.md) | Productivity | Download queue and integrity management |
 | 16 | [ClipSmith](projects/16-autoclip/README.md) | Media & Video | Video highlight and short-form edit workflows |
 
-Every workspace currently has its own specification and development boundary. See its README for its purpose, ownership notes, current status, and planned milestones.
+AgentDock now has a working local-registry MVP with tests and usage documentation. The other 15 workspaces retain their own specifications and development boundaries; see each README for its current status and milestones.
 
 ---
 
@@ -167,7 +168,7 @@ The current unified CLI is built with Python 3.10+ and uses the Python standard 
 
 ## 📊 Implementation Status
 
-The catalogue and CLI foundation are implemented. The individual project workspaces are still at the specification/scaffold stage; their complete product functionality is not being claimed as finished.
+The catalogue and CLI foundation are implemented. AgentDock now has a working local-registry MVP. The other 15 project workspaces remain at the specification/scaffold stage; their complete product functionality is not being claimed as finished.
 
 | Area | Status |
 |---|---|
@@ -175,7 +176,8 @@ The catalogue and CLI foundation are implemented. The individual project workspa
 | Internal workspace path resolution | ✅ Implemented |
 | CLI list, info, open, and doctor commands | ✅ Implemented |
 | Workspace specifications and ownership boundaries | ✅ Added |
-| Individual production-ready project implementations | 🚧 In progress |
+| AgentDock manifest registry, permission ledger, audit log, and CLI | ✅ MVP implemented and tested |
+| Other 15 production-ready project implementations | 🚧 In progress |
 | Project-specific tests and release processes | 🚧 Planned per workspace |
 | Python wheel and source distribution build | ✅ Automated in GitHub Actions |
 | APK build and APK release publishing | ❌ Disabled |
@@ -262,6 +264,13 @@ python -m pip install -e ".[dev]"
 | `cheeku-infinity info <id>` | Show details for a workspace |
 | `cheeku-infinity open <id>` | Print the selected workspace's own README |
 | `cheeku-infinity doctor` | Verify registered workspace folders and documentation |
+| `cheeku-infinity agentdock validate <manifest>` | Validate an extension manifest |
+| `cheeku-infinity agentdock add <manifest>` | Register manifest metadata without running code |
+| `cheeku-infinity agentdock list` | List registered extensions |
+| `cheeku-infinity agentdock inspect <id>` | Inspect declared and granted permissions |
+| `cheeku-infinity agentdock grant <id> <permission>` | Record explicit permission consent |
+| `cheeku-infinity agentdock revoke <id> <permission>` | Revoke permission consent |
+| `cheeku-infinity agentdock remove <id>` | Remove an extension manifest and grants |
 
 Example:
 
@@ -288,10 +297,12 @@ Run tests with coverage:
 python -m pytest -q --cov=cheeku_infinity --cov-report=term-missing
 ```
 
-Run the CLI health check:
+Run the CLI health check and inspect the AgentDock registry:
 
 ```bash
 cheeku-infinity doctor
+cheeku-infinity agentdock list
+cheeku-infinity agentdock validate projects/05-cursor-plugins/examples/hello-world.json
 ```
 
 GitHub Actions runs the test suite against Python 3.10, 3.11, 3.12, and 3.13. See the [CI workflow](.github/workflows/ci.yml) for the exact checks.
@@ -318,6 +329,7 @@ cheeku-infinity/
 │
 ├── cheeku_infinity/
 │   ├── __init__.py
+│   ├── agentdock.py
 │   ├── catalog.py
 │   └── cli.py
 │
@@ -340,7 +352,11 @@ cheeku-infinity/
 │   └── 16-autoclip/             # ClipSmith
 │
 ├── docs/
+│   └── AGENTDOCK.md
 ├── tests/
+│   ├── test_agentdock.py
+│   ├── test_catalog.py
+│   └── test_cli.py
 ├── android/                     # Source only; no APK publishing
 ├── assets/
 ├── .github/workflows/
@@ -375,7 +391,8 @@ cheeku-infinity/
 - [x] Implement local project navigation through the CLI.
 - [x] Add automated tests and multi-version CI.
 - [x] Disable APK building and release publishing.
-- [ ] Implement the first working version of each workspace.
+- [x] Deliver the first AgentDock local-registry MVP with tests and permission-consent records.
+- [ ] Implement the remaining 15 workspaces as independent, tested products.
 - [ ] Add project-specific test suites and dependency manifests.
 - [ ] Publish installable packages for projects when their implementations are ready.
 - [ ] Expand documentation, examples, and contribution guidelines across all workspaces.
