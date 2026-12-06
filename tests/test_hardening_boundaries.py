@@ -158,7 +158,7 @@ def test_fetch_nest_rejects_invalid_queue_data_paths_and_existing_targets(tmp_pa
     with pytest.raises(ValueError, match="regular file smaller"):
         queue.verify_local_file(item["id"], source)
     monkeypatch.setattr(fetch_nest, "MAX_BYTES", 100)
-    monkeypatch.setattr(fetch_nest, "MAX_JOBS", 1)
+    monkeypatch.setattr(fetch_nest, "MAX_JOBS", 2)
     queue.enqueue("https://example.com/other", "other.bin")
     with pytest.raises(ValueError, match="limited"):
         queue.enqueue("https://example.com/third", "third.bin")
