@@ -5,13 +5,16 @@ on:
     branches: [main]
     paths:
       - "android/**"
-      - ".github/workflows/android-apk.yml"
+      - ".github/workflows/android-source-validation.yml"
   push:
     branches: [main]
     paths:
       - "android/**"
-      - ".github/workflows/android-apk.yml"
+      - ".github/workflows/android-source-validation.yml"
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   source-check:
@@ -24,4 +27,4 @@ jobs:
           test -f android/settings.gradle.kts
           test -f android/app/build.gradle.kts
           test -f android/app/src/main/AndroidManifest.xml
-          echo "Source files verified. No APK is built, uploaded, or released."
+          echo "Source files verified. No APK is built, uploaded, signed, or released."
