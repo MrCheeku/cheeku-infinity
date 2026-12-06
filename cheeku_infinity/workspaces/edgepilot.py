@@ -18,20 +18,22 @@ def _host(value, *, allow_ip=True):
         raise ValueError("Invalid host.")
     try:
         address = ipaddress.ip_address(value)
+    except ValueError:
+        address = None
+    if address is not None:
         if not allow_ip:
             raise ValueError("Server name must be a DNS hostname.")
         if address.is_unspecified or address.is_multicast:
             raise ValueError("Unspecified and multicast upstreams are not allowed.")
         return str(address)
-    except ValueError as exc:
-        if str(exc).startswith("Server name"):
-            raise
-        labels = value.rstrip(".").split(".")
-        if not labels or any(not _LABEL.fullmatch(label) for label in labels):
-            raise ValueError("Host must be a valid IP address or DNS name.") from exc
-        if len(labels) == 1 and labels[0].lower() in {"localhost", "local"}:
-            raise ValueError("Local-only DNS names are not accepted.")
-        return ".".join(labels).lower()
+    if value.endswith(".."):
+        raise ValueError("Host cannot contain repeated trailing dots.")
+    labels = value.rstrip(".").split(".")
+    if not labels or any(not _LABEL.fullmatch(label) for label in labels):
+        raise ValueError("Host must be a valid IP address or DNS name.")
+    if len(labels) == 1 and labels[0].lower() in {"localhost", "local"}:
+        raise ValueError("Local-only DNS names are not accepted.")
+    return ".".join(labels).lower()
 
 
 def generate_config(server_name, upstreams, listen_port=80, body_limit="10m"):

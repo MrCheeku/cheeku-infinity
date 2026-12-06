@@ -25,7 +25,7 @@ def validate_spec(spec):
             raise ValueError(f"Duplicate option: {name}")
         seen.add(name)
         kind = arg.get("type", "string")
-        if kind not in _TYPES:
+        if not isinstance(kind, str) or kind not in _TYPES:
             raise ValueError(f"Unsupported type for {name}.")
         if "help" in arg and not isinstance(arg["help"], str):
             raise ValueError(f"Help text for {name} must be a string.")

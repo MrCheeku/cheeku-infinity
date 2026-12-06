@@ -40,7 +40,9 @@ def render_flowchart(nodes, edges, direction="TB"):
         identifiers.add(node.id)
         lines.append(f"    {node.id}[{json.dumps(node.label, ensure_ascii=True)}]")
     for edge in edges:
-        if not isinstance(edge, Edge) or edge.source not in identifiers or edge.target not in identifiers:
+        if (not isinstance(edge, Edge) or not isinstance(edge.source, str)
+                or not isinstance(edge.target, str)
+                or edge.source not in identifiers or edge.target not in identifiers):
             raise ValueError("Every edge must reference declared nodes.")
         if not isinstance(edge.label, str) or len(edge.label) > MAX_LABEL:
             raise ValueError("Edge labels must be strings of at most 1000 characters.")

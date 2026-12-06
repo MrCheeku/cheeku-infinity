@@ -262,6 +262,10 @@ class Registry:
         grants = self._read_approvals()
         if not self.extensions_dir.exists():
             return []
+        try:
+            self.extensions_dir.resolve().relative_to(self.root.resolve())
+        except ValueError as exc:
+            raise ManifestError("Extension directory escapes the registry root.") from exc
         items: list[dict[str, Any]] = []
         for path in sorted(self.extensions_dir.glob("*.json")):
             if path.is_symlink() or not path.is_file():
