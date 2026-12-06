@@ -1,29 +1,124 @@
 # AgentDock
 
-**Part of [CHEEKU INFINITY](../README.md)** · Created by Mr.Cheeku
+**Part of [CHEEKU INFINITY](../../README.md)** · Created by Mr.Cheeku
 
-## Purpose
+AgentDock is a first-party, editor-agnostic registry for coding-agent extension manifests. It gives each extension a stable identity and records explicit user consent for declared permissions.
 
-An original, editor-agnostic registry and loader for locally managed coding-agent extensions, with explicit permissions and provenance.
+## Current implementation
 
-## Ownership and provenance
+**Working MVP**
 
-This is a new, independently authored project within CHEEKU INFINITY. It is not a fork or copy of the similarly categorized third-party project previously listed in the catalogue. Names and descriptions here are working titles and will be reviewed before public release.
+- Validate versioned JSON manifests against a strict schema.
+- Register and list local extension metadata.
+- Inspect declared and granted permissions.
+- Grant and revoke only permissions declared by an extension.
+- Keep an append-only JSON Lines audit trail of registry and consent changes.
+- Store data locally under ~/.cheeku-infinity/agentdock by default.
+- Support a custom data directory for testing or isolated use.
 
-## Current status
+**Important boundary:** AgentDock currently stores metadata and consent records only. It does not download, install, import, or execute extension code. A permission grant is a record of user consent, not a security certification or sandbox.
 
-<badge>Specification / scaffold</badge>
+## Requirements
 
-No production functionality is claimed yet. Implementation, tests, documentation, and a project-specific license review are pending.
+- Python 3.10+
+- No third-party runtime dependencies
 
-## Planned milestones
+## Manifest format
 
-- [ ] Define requirements and threat/safety boundaries.
-- [ ] Implement a minimal original working version.
-- [ ] Add automated tests and CI coverage.
-- [ ] Document installation, usage, limitations, and attribution.
-- [ ] Verify the release before marking it stable.
+See [the example manifest](examples/hello-world.json).
 
-## Contributing
+Required fields:
 
-Keep changes scoped to this project. Do not import third-party code or assets without checking the license and preserving required notices.
+| Field | Meaning |
+|---|---|
+| schema_version | Manifest schema version; currently 1 |
+| id | Stable lowercase extension ID |
+| name | Human-readable extension name |
+| version | Numeric MAJOR.MINOR.PATCH version |
+| description | Short purpose statement |
+| author | Publisher or maintainer |
+| permissions | Explicit list of requested capabilities |
+
+Supported permission identifiers are workspace.read, workspace.write, network.access, and process.execute. Unknown or duplicate permissions are rejected.
+
+## Usage
+
+Run these commands from the CHEEKU INFINITY repository root.
+
+Validate a manifest without registering it:
+
+~~~bash
+cheeku-infinity agentdock validate projects/05-cursor-plugins/examples/hello-world.json
+~~~
+
+Register a manifest:
+
+~~~bash
+cheeku-infinity agentdock add projects/05-cursor-plugins/examples/hello-world.json
+~~~
+
+List and inspect extensions:
+
+~~~bash
+cheeku-infinity agentdock list
+cheeku-infinity agentdock list --json
+cheeku-infinity agentdock inspect hello-world
+~~~
+
+Record or revoke permission consent:
+
+~~~bash
+cheeku-infinity agentdock grant hello-world workspace.read
+cheeku-infinity agentdock revoke hello-world workspace.read
+~~~
+
+Remove a manifest and its grants:
+
+~~~bash
+cheeku-infinity agentdock remove hello-world
+~~~
+
+Use an isolated data directory:
+
+~~~bash
+cheeku-infinity agentdock --store ./agentdock-data list
+~~~
+
+## Data files
+
+- extensions/<id>.json — validated extension manifests.
+- approvals.json — explicit permission grants.
+- audit.jsonl — registry, grant, revoke, and removal events.
+
+Writes to JSON state files use temporary files and atomic replacement. The audit file intentionally remains after an extension is removed.
+
+## Security and limitations
+
+- No extension code is executed by this MVP.
+- No remote URL fetching, automatic updates, or plugin installation is performed.
+- Grants are local consent records only. They do not enforce runtime isolation.
+- process.execute, network.access, and workspace.write should be treated as high-impact requests.
+- Review an extension's source, publisher, dependencies, and requested permissions before granting consent.
+- Do not store API keys, passwords, tokens, or other secrets in extension manifests.
+- The registry is intended for a single local user; multi-process locking and shared-user coordination are not included yet.
+
+## Tests
+
+Run the complete repository test suite:
+
+~~~bash
+python -m pytest -q
+~~~
+
+AgentDock-specific tests are in tests/test_agentdock.py.
+
+## Roadmap
+
+- [x] Strict manifest validation.
+- [x] Local manifest registry.
+- [x] Explicit grant and revoke records.
+- [x] Append-only audit events.
+- [x] Automated tests and CI smoke check.
+- [ ] Runtime permission enforcement and isolated execution (separate, security-reviewed milestone).
+- [ ] Signed manifests and verified publisher identities.
+- [ ] Extension update and rollback workflow.

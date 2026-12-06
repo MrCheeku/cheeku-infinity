@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "hello-world",
+  "name": "Hello World Extension",
+  "version": "1.0.0",
+  "description": "An example metadata-only coding-agent extension.",
+  "author": "Mr.Cheeku",
+  "permissions": [
+    "workspace.read"
+  ]
+}

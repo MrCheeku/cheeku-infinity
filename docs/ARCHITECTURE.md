@@ -6,15 +6,16 @@ CHEEKU INFINITY is a first-party workspace. Its registry resolves project IDs to
 
 1. **Registry** — stable IDs, names, internal paths, types and domain metadata.
 2. **CLI** — list, filter, inspect and open local workspace documentation.
-3. **Project workspaces** — sixteen independent folders with their own specifications, implementation, tests and documentation.
-4. **Validation** — path containment checks ensure registry paths remain inside the repository.
+3. **Project workspaces** — sixteen independent folders. AgentDock has a working metadata-registry MVP; the other fifteen are still specifications/scaffolds.
+4. **AgentDock** — validates local extension manifests and records user consent separately from manifest metadata. It does not execute extension code.
+5. **Validation** — path containment checks ensure workspace paths remain inside the repository, and tests require the Python and Android catalogue copies to match.
 
 ## Data flow
 
 ~~~text
 User
  |
-CHEEKU INFINITY CLI / Android browser
+CHEEKU INFINITY CLI / Android offline catalogue
  |
 First-party workspace registry
  |

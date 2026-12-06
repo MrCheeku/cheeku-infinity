@@ -41,3 +41,4 @@ jobs:
           cheeku-infinity --version
           cheeku-infinity list --json
           cheeku-infinity doctor
+          cheeku-infinity agentdock list --json

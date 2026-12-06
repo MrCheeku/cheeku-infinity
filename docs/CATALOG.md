@@ -32,4 +32,4 @@ The registry contains sixteen internal CHEEKU INFINITY projects. Each entry has 
 - **FetchNest** — download queue and integrity management.
 - **ClipSmith** — video highlight and edit-decision workflows.
 
-The registry describes intended scope. A project is considered implemented only after functional source code, tests and usage documentation are present.
+The registry describes intended scope and current status. AgentDock has a working local-registry MVP with tests and usage documentation. The other fifteen projects remain specifications/scaffolds and are not described as finished products.
