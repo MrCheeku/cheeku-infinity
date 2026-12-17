@@ -2,6 +2,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from cheeku_infinity.agentdock import (
     ALLOWED_PERMISSIONS,
@@ -142,6 +143,89 @@ class RegistryTests(unittest.TestCase):
         )
         with self.assertRaises(KeyError):
             self.registry.remove("sample-agent")
+
+    def test_registration_is_rejected_before_manifest_write_when_audit_is_full(self):
+        with patch("cheeku_infinity.agentdock.MAX_AUDIT_BYTES", 0):
+            with self.assertRaisesRegex(ManifestError, "not have enough capacity"):
+                self.registry.add(self.source)
+
+        manifest_file = self.registry.extensions_dir / "sample-agent.json"
+        self.assertFalse(manifest_file.exists())
+        self.assertFalse(self.registry.audit_file.exists())
+
+    def test_grant_reserves_the_complete_audit_record_before_ledger_write(self):
+        self.registry.add(self.source)
+        current_size = self.registry.audit_file.stat().st_size
+        # One byte of free capacity is not enough for a complete JSONL event.
+        with patch("cheeku_infinity.agentdock.MAX_AUDIT_BYTES", current_size + 1):
+            with self.assertRaisesRegex(ManifestError, "not have enough capacity"):
+                self.registry.grant("sample-agent", "workspace.read")
+
+        self.assertFalse(self.registry.approvals_file.exists())
+        self.assertEqual(self.registry.inspect("sample-agent")["granted_permissions"], [])
+
+    def test_revoke_is_rejected_before_ledger_write_when_audit_is_full(self):
+        self.registry.add(self.source)
+        self.registry.grant("sample-agent", "workspace.read")
+        current_size = self.registry.audit_file.stat().st_size
+
+        with patch("cheeku_infinity.agentdock.MAX_AUDIT_BYTES", current_size):
+            with self.assertRaisesRegex(ManifestError, "not have enough capacity"):
+                self.registry.revoke("sample-agent", "workspace.read")
+
+        self.assertEqual(
+            self.registry.inspect("sample-agent")["granted_permissions"],
+            ["workspace.read"],
+        )
+
+    def test_remove_is_rejected_before_manifest_or_grant_changes_when_audit_is_full(self):
+        self.registry.add(self.source)
+        self.registry.grant("sample-agent", "workspace.read")
+        current_size = self.registry.audit_file.stat().st_size
+
+        with patch("cheeku_infinity.agentdock.MAX_AUDIT_BYTES", current_size):
+            with self.assertRaisesRegex(ManifestError, "not have enough capacity"):
+                self.registry.remove("sample-agent")
+
+        self.assertEqual(self.registry.get("sample-agent").id, "sample-agent")
+        self.assertEqual(
+            self.registry.inspect("sample-agent")["granted_permissions"],
+            ["workspace.read"],
+        )
+
+    def test_non_file_audit_path_blocks_registration(self):
+        self.registry.root.mkdir(parents=True, exist_ok=True)
+        self.registry.audit_file.mkdir()
+
+        with self.assertRaisesRegex(ManifestError, "regular file"):
+            self.registry.add(self.source)
+
+        self.assertFalse((self.registry.extensions_dir / "sample-agent.json").exists())
+
+    def test_symlink_audit_path_blocks_registration(self):
+        self.registry.root.mkdir(parents=True, exist_ok=True)
+        external_log = Path(self.temporary.name) / "external-audit.jsonl"
+        external_log.write_text("", encoding="utf-8")
+        try:
+            self.registry.audit_file.symlink_to(external_log)
+        except (OSError, NotImplementedError):
+            self.skipTest("Symlinks are not available on this platform.")
+
+        with self.assertRaisesRegex(ManifestError, "symbolic link"):
+            self.registry.add(self.source)
+        self.assertFalse((self.registry.extensions_dir / "sample-agent.json").exists())
+        self.assertEqual(external_log.read_text(encoding="utf-8"), "")
+
+    def test_oversized_audit_log_blocks_grant_before_state_change(self):
+        self.registry.add(self.source)
+        current_size = self.registry.audit_file.stat().st_size
+
+        with patch("cheeku_infinity.agentdock.MAX_AUDIT_BYTES", current_size - 1):
+            with self.assertRaisesRegex(ManifestError, "reached its configured size limit"):
+                self.registry.grant("sample-agent", "workspace.read")
+
+        self.assertFalse(self.registry.approvals_file.exists())
+        self.assertEqual(self.registry.inspect("sample-agent")["granted_permissions"], [])
 
     def test_unknown_extension_and_invalid_id_are_rejected(self):
         with self.assertRaises(KeyError):

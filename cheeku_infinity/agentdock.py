@@ -228,21 +228,47 @@ class Registry:
             {"schema_version": SCHEMA_VERSION, "grants": grants},
         )
 
-    def _append_audit(self, action: str, extension_id: str, permission: str | None = None) -> None:
+    def _ensure_audit_capacity(self, line: str) -> None:
+        """Ensure one complete audit record fits before changing registry state."""
+        self.root.mkdir(parents=True, exist_ok=True)
+        if self.audit_file.is_symlink():
+            raise ManifestError("Audit log cannot be a symbolic link.")
+        if self.audit_file.exists():
+            if not self.audit_file.is_file():
+                raise ManifestError("Audit log must be a regular file.")
+            current_size = self.audit_file.stat().st_size
+        else:
+            current_size = 0
+
+        if current_size > MAX_AUDIT_BYTES:
+            raise ManifestError("Audit log reached its configured size limit.")
+        record_size = len(line.encode("utf-8"))
+        if current_size + record_size > MAX_AUDIT_BYTES:
+            raise ManifestError(
+                "Audit log does not have enough capacity for this operation; "
+                "registry state was not changed."
+            )
+
+    def _prepare_audit_record(
+        self, action: str, extension_id: str, permission: str | None = None
+    ) -> str:
+        """Create an audit line and reserve its required capacity before mutation."""
         record = {
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(timezone.utc).isoformat(timespec="microseconds"),
             "action": action,
             "extension_id": extension_id,
         }
         if permission is not None:
             record["permission"] = permission
-        self.root.mkdir(parents=True, exist_ok=True)
-        if self.audit_file.is_symlink():
-            raise ManifestError("Audit log cannot be a symbolic link.")
-        if self.audit_file.exists() and self.audit_file.stat().st_size > MAX_AUDIT_BYTES:
-            raise ManifestError("Audit log reached its configured size limit.")
+        line = json.dumps(record, sort_keys=True) + "\n"
+        self._ensure_audit_capacity(line)
+        return line
+
+    def _append_audit(self, line: str) -> None:
+        """Append a previously prepared audit record after rechecking capacity."""
+        self._ensure_audit_capacity(line)
         with self.audit_file.open("a", encoding="utf-8") as stream:
-            stream.write(json.dumps(record, sort_keys=True) + "\n")
+            stream.write(line)
 
     def add(self, manifest_path: str | Path) -> ExtensionManifest:
         """Validate and register a manifest; does not install or run code."""
@@ -250,8 +276,9 @@ class Registry:
         target = self._extension_path(manifest.id)
         if target.exists() or target.is_symlink():
             raise FileExistsError(f"Extension {manifest.id} is already registered.")
+        audit_line = self._prepare_audit_record("registered", manifest.id)
         self._atomic_json(target, manifest.to_dict())
-        self._append_audit("registered", manifest.id)
+        self._append_audit(audit_line)
         return manifest
 
     def get(self, extension_id: str) -> ExtensionManifest:
@@ -300,10 +327,11 @@ class Registry:
         current = set(grants.get(extension_id, []))
         if permission in current:
             return
+        audit_line = self._prepare_audit_record("granted", extension_id, permission)
         current.add(permission)
         grants[extension_id] = sorted(current)
         self._write_approvals(grants)
-        self._append_audit("granted", extension_id, permission)
+        self._append_audit(audit_line)
 
     def revoke(self, extension_id: str, permission: str) -> None:
         """Revoke a previously recorded permission grant."""
@@ -312,13 +340,14 @@ class Registry:
         current = set(grants.get(extension_id, []))
         if permission not in current:
             raise KeyError(f"No grant exists for {extension_id}: {permission}")
+        audit_line = self._prepare_audit_record("revoked", extension_id, permission)
         current.remove(permission)
         if current:
             grants[extension_id] = sorted(current)
         else:
             grants.pop(extension_id, None)
         self._write_approvals(grants)
-        self._append_audit("revoked", extension_id, permission)
+        self._append_audit(audit_line)
 
     def remove(self, extension_id: str) -> None:
         """Remove a manifest and its grants while retaining the audit history."""
@@ -326,7 +355,8 @@ class Registry:
         if target.is_symlink() or not target.is_file():
             raise KeyError(extension_id)
         grants = self._read_approvals()
+        audit_line = self._prepare_audit_record("removed", extension_id)
         target.unlink()
         grants.pop(extension_id, None)
         self._write_approvals(grants)
-        self._append_audit("removed", extension_id)
+        self._append_audit(audit_line)
