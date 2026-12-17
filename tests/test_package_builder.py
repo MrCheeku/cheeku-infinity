@@ -55,6 +55,44 @@ def test_registry_rejects_symlinked_workspace_files(tmp_path, field):
         MODULE.load_registry(repository)
 
 
+def test_registry_rejects_symlinked_parent_directory(tmp_path):
+    repository, _ = _isolated_registry(tmp_path)
+    workspace_dir = repository / "cheeku_infinity" / "workspaces"
+    shutil.rmtree(workspace_dir)
+    outside_dir = tmp_path / "external-workspaces"
+    outside_dir.mkdir()
+    (outside_dir / "sentinel_audit.py").write_text("external source", encoding="utf-8")
+    try:
+        workspace_dir.symlink_to(outside_dir, target_is_directory=True)
+    except (OSError, NotImplementedError):
+        pytest.skip("Directory symlinks are not available on this platform.")
+
+    with pytest.raises(ValueError, match="symbolic links"):
+        MODULE.load_registry(repository)
+
+
+def test_builder_rejects_symlinked_license_before_creating_artifacts(tmp_path):
+    repository, registry_data = _isolated_registry(tmp_path)
+    license_path = repository / "LICENSE"
+    external_license = tmp_path / "external-license"
+    external_license.write_text("External license content", encoding="utf-8")
+    license_path.unlink()
+    try:
+        license_path.symlink_to(external_license)
+    except (OSError, NotImplementedError):
+        pytest.skip("Symlinks are not available on this platform.")
+
+    output = tmp_path / "artifacts"
+    with pytest.raises(ValueError, match="symbolic links"):
+        MODULE.build_workspace(
+            registry_data["workspaces"][0]["id"],
+            "1.0.0",
+            output,
+            root=repository,
+        )
+    assert not output.exists()
+
+
 @pytest.mark.parametrize(
     "bad_path",
     [
