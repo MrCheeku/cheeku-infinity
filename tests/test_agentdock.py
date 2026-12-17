@@ -211,7 +211,7 @@ class RegistryTests(unittest.TestCase):
         except (OSError, NotImplementedError):
             self.skipTest("Symlinks are not available on this platform.")
 
-        with self.assertRaisesRegex(ManifestError, "symbolic links"):
+        with self.assertRaisesRegex(ManifestError, "symbolic link"):
             self.registry.add(self.source)
         self.assertFalse((self.registry.extensions_dir / "sample-agent.json").exists())
         self.assertEqual(external_log.read_text(encoding="utf-8"), "")
