@@ -129,6 +129,9 @@ def build_workspace(workspace: str, version: str, output_dir: Path, *,
     _resolve_repository_file(
         repository_root, entry["readme"], label=f"readme path for workspace {workspace}"
     )
+    license_path = _resolve_repository_file(
+        repository_root, "LICENSE", label="repository license"
+    )
 
     if run_tests:
         subprocess.run(
@@ -146,7 +149,7 @@ def build_workspace(workspace: str, version: str, output_dir: Path, *,
         package_dir = stage / "src" / import_name
         package_dir.mkdir(parents=True)
         shutil.copy2(source_path, package_dir / "__init__.py")
-        shutil.copy2(root / "LICENSE", stage / "LICENSE")
+        shutil.copy2(license_path, stage / "LICENSE")
 
         readme = f"""# {package_name}
 
