@@ -19,7 +19,7 @@ python scripts/build_workspace_package.py --workspace sentinel-audit --version 0
 
 The preflight checks the workspace ID against `packages/workspaces.json` and accepts only numeric `MAJOR.MINOR.PATCH` versions. Workflow dispatch values are passed through environment variables rather than interpolated into shell source.
 
-The package registry itself and each registered source, test, and README path must resolve to a regular file inside the checked-out repository. Paths must use canonical repository-relative forward-slash notation. Absolute paths, traversal segments, Windows-style paths, and symbolic links in any path component are rejected. The builder repeats the selected workspace path checks immediately before running its tests or copying its source into a distribution.
+The package registry itself, the copied repository license, and each registered source, test, and README path must resolve to a regular file inside the checked-out repository. Paths must use canonical repository-relative forward-slash notation. Absolute paths, traversal segments, Windows-style paths, and symbolic links in any path component are rejected. The builder repeats the selected workspace path checks immediately before running its tests or copying its source into a distribution.
 
 Build one distribution after its focused tests pass:
 
