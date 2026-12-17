@@ -53,7 +53,7 @@ def test_release_input_validation_accepts_registered_workspace_and_version(versi
         "01.0.0",
         "1.0.0-beta",
         "",
-        "1.0.0\\n",
+        "1.0.0\n",
         "1.0.0; echo unsafe",
         "$(touch /tmp/cheeku-release-input-injection)",
         "1.0.0/../../artifact",
