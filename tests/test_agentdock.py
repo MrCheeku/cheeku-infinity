@@ -202,6 +202,31 @@ class RegistryTests(unittest.TestCase):
 
         self.assertFalse((self.registry.extensions_dir / "sample-agent.json").exists())
 
+    def test_symlink_audit_path_blocks_registration(self):
+        self.registry.root.mkdir(parents=True, exist_ok=True)
+        external_log = Path(self.temporary.name) / "external-audit.jsonl"
+        external_log.write_text("", encoding="utf-8")
+        try:
+            self.registry.audit_file.symlink_to(external_log)
+        except (OSError, NotImplementedError):
+            self.skipTest("Symlinks are not available on this platform.")
+
+        with self.assertRaisesRegex(ManifestError, "symbolic links"):
+            self.registry.add(self.source)
+        self.assertFalse((self.registry.extensions_dir / "sample-agent.json").exists())
+        self.assertEqual(external_log.read_text(encoding="utf-8"), "")
+
+    def test_oversized_audit_log_blocks_grant_before_state_change(self):
+        self.registry.add(self.source)
+        current_size = self.registry.audit_file.stat().st_size
+
+        with patch("cheeku_infinity.agentdock.MAX_AUDIT_BYTES", current_size - 1):
+            with self.assertRaisesRegex(ManifestError, "reached its configured size limit"):
+                self.registry.grant("sample-agent", "workspace.read")
+
+        self.assertFalse(self.registry.approvals_file.exists())
+        self.assertEqual(self.registry.inspect("sample-agent")["granted_permissions"], [])
+
     def test_unknown_extension_and_invalid_id_are_rejected(self):
         with self.assertRaises(KeyError):
             self.registry.get("not-installed")
