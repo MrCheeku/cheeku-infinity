@@ -35,8 +35,13 @@ permissions:
 jobs:
   bundle:
     runs-on: ubuntu-latest
+    env:
+      WORKSPACE_ID: ${{ inputs.workspace }}
+      RELEASE_VERSION: ${{ inputs.version }}
     steps:
       - uses: actions/checkout@v4
+      - name: Validate release inputs
+        run: python scripts/build_workspace_package.py --workspace "$WORKSPACE_ID" --version "$RELEASE_VERSION" --validate-only
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -45,7 +50,7 @@ jobs:
       - name: Run focused tests
         shell: bash
         run: |
-          case "${{ inputs.workspace }}" in
+          case "$WORKSPACE_ID" in
             sentinel-audit) test_file=sentinel_audit ;;
             forgeflow) test_file=forgeflow ;;
             commandfoundry) test_file=commandfoundry ;;
@@ -64,7 +69,7 @@ jobs:
             agentdock) test_file=agentdock ;;
             *) echo "Unsupported workspace"; exit 1 ;;
           esac
-          if [ "${{ inputs.workspace }}" = "agentdock" ]; then
+          if [ "$WORKSPACE_ID" = "agentdock" ]; then
             python -m pytest -q tests/test_agentdock.py
           else
             python -m pytest -q "tests/workspaces/test_${test_file}.py"
@@ -72,7 +77,7 @@ jobs:
       - name: Prepare source bundle
         shell: bash
         run: |
-          case "${{ inputs.workspace }}" in
+          case "$WORKSPACE_ID" in
             sentinel-audit) module=sentinel_audit; project=01-claude-bughunter ;;
             forgeflow) module=forgeflow; project=02-superpowers ;;
             commandfoundry) module=commandfoundry; project=03-cli-anything ;;
@@ -91,7 +96,7 @@ jobs:
             agentdock) module=agentdock; project=05-cursor-plugins ;;
           esac
           mkdir -p bundle
-          if [ "${{ inputs.workspace }}" = "agentdock" ]; then
+          if [ "$WORKSPACE_ID" = "agentdock" ]; then
             cp cheeku_infinity/agentdock.py bundle/
             cp tests/test_agentdock.py bundle/
           else
@@ -99,8 +104,8 @@ jobs:
             cp "tests/workspaces/test_${module}.py" bundle/
           fi
           cp "projects/${project}/README.md" bundle/
-          printf '{"workspace":"%s","version":"%s","distribution":"cheeku-infinity unified source"}\n'             "${{ inputs.workspace }}" "${{ inputs.version }}" > bundle/manifest.json
-          cd bundle && zip -r "../${{ inputs.workspace }}-${{ inputs.version }}-source.zip" .
+          printf '{"workspace":"%s","version":"%s","distribution":"cheeku-infinity unified source"}\n'             "$WORKSPACE_ID" "$RELEASE_VERSION" > bundle/manifest.json
+          cd bundle && zip -r "../${WORKSPACE_ID}-${RELEASE_VERSION}-source.zip" .
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ inputs.workspace }}-${{ inputs.version }}-source

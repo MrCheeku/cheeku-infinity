@@ -11,6 +11,14 @@ python -m pip install build twine
 python scripts/build_workspace_package.py --list
 ~~~
 
+Validate a workspace/version pair before starting a release. The same preflight runs automatically at the start of both manual release workflows:
+
+~~~bash
+python scripts/build_workspace_package.py --workspace sentinel-audit --version 0.1.0 --validate-only
+~~~
+
+The preflight checks the workspace ID against `packages/workspaces.json` and accepts only numeric `MAJOR.MINOR.PATCH` versions. Workflow dispatch values are passed through environment variables rather than interpolated into shell source.
+
 Build one distribution after its focused tests pass:
 
 ~~~bash

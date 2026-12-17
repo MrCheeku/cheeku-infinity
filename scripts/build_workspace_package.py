@@ -57,17 +57,25 @@ def validate_version(version: str) -> str:
     return version
 
 
+def validate_release_inputs(workspace: str, version: str, root: Path = ROOT) -> tuple[str, dict[str, str]]:
+    """Validate a workspace/version pair using the canonical package registry."""
+    validated_version = validate_version(version)
+    if not isinstance(workspace, str):
+        raise ValueError("Workspace ID must be a string.")
+    registry = load_registry(root)
+    entry = registry.get(workspace)
+    if entry is None:
+        raise ValueError(f"Unknown workspace ID: {workspace}")
+    return validated_version, entry
+
+
 def _toml_string(value: str) -> str:
     return json.dumps(value, ensure_ascii=True)
 
 
 def build_workspace(workspace: str, version: str, output_dir: Path, *,
                     run_tests: bool = False, root: Path = ROOT) -> list[Path]:
-    version = validate_version(version)
-    registry = load_registry(root)
-    if workspace not in registry:
-        raise ValueError(f"Unknown workspace ID: {workspace}")
-    entry = registry[workspace]
+    version, entry = validate_release_inputs(workspace, version, root)
 
     if run_tests:
         subprocess.run([sys.executable, "-m", "pytest", "-q", entry["test"]], cwd=root, check=True)
@@ -150,13 +158,24 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--output-dir", type=Path, default=ROOT / "dist" / "workspaces")
     parser.add_argument("--run-tests", action="store_true")
     parser.add_argument("--list", action="store_true")
+    parser.add_argument("--validate-only", action="store_true", help="Validate release inputs without building artifacts")
     args = parser.parse_args(argv)
+    if args.list and args.validate_only:
+        parser.error("--list and --validate-only cannot be used together")
     if args.list:
         for workspace, entry in sorted(load_registry().items()):
             print(f"{workspace}\t{entry['distribution_name']}\t{entry['import_name']}")
         return 0
     if not args.workspace or not args.version:
         parser.error("--workspace and --version are required unless --list is used")
+    if args.validate_only:
+        try:
+            version, entry = validate_release_inputs(args.workspace, args.version)
+        except (OSError, ValueError) as exc:
+            print(f"Release input validation failed: {exc}", file=sys.stderr)
+            return 2
+        print(f"Validated release inputs: {entry['id']} v{version}")
+        return 0
     try:
         artifacts = build_workspace(args.workspace, args.version, args.output_dir, run_tests=args.run_tests)
         for artifact in artifacts:
