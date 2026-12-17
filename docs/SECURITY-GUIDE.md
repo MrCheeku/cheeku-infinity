@@ -10,3 +10,10 @@
 8. Review dependency licenses and security advisories before adding packages.
 
 Each workspace must document its own data access, network behavior, permissions and destructive operations.
+
+## GitHub Actions supply-chain controls
+
+- Pin every external GitHub Action to its full 40-character commit SHA. Keep the corresponding release tag in a same-line comment for readability and Dependabot updates.
+- Review action changes as code changes. Confirm the upstream repository, release notes, permissions, and relevant security fixes before merging an update.
+- Dependabot checks GitHub Actions dependencies weekly and opens update pull requests. Do not merge an action update solely because it is automated; review the new commit and release tag first.
+- Keep workflow permissions scoped to the minimum required by each job. SHA pinning protects action code from a moved tag, but does not replace least-privilege permissions or review of action inputs.
