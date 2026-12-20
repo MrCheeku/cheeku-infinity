@@ -49,6 +49,9 @@ def cmd_open(args: argparse.Namespace) -> int:
         return 2
     path = workspace_path(item["id"])
     readme = path / "README.md"
+    if readme.is_symlink():
+        print(f"Workspace documentation cannot be a symbolic link: {readme}", file=sys.stderr)
+        return 1
     if not readme.is_file():
         print(f"Workspace documentation missing: {readme}", file=sys.stderr)
         return 1
@@ -177,7 +180,8 @@ def doctor_check() -> int:
         except (KeyError, ValueError):
             missing.append(item["id"])
             continue
-        if not path.is_dir() or not (path / "README.md").is_file():
+        readme = path / "README.md"
+        if not path.is_dir() or readme.is_symlink() or not readme.is_file():
             missing.append(item["id"])
     if missing:
         print("Incomplete workspaces: " + ", ".join(missing), file=sys.stderr)
