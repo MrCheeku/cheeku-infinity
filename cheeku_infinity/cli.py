@@ -52,7 +52,12 @@ def cmd_open(args: argparse.Namespace) -> int:
     if not readme.is_file():
         print(f"Workspace documentation missing: {readme}", file=sys.stderr)
         return 1
-    print(readme.read_text(encoding="utf-8"))
+    try:
+        documentation = readme.read_text(encoding="utf-8")
+    except (OSError, UnicodeError) as exc:
+        print(f"Unable to read workspace documentation: {exc}", file=sys.stderr)
+        return 1
+    print(documentation)
     return 0
 
 
