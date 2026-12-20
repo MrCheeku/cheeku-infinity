@@ -52,5 +52,49 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(android, canonical)
 
 
+    def test_workspace_path_rejects_symlinked_directories(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder) / "repo"
+            root.mkdir()
+            external = Path(folder) / "external"
+            external.mkdir()
+            (external / "README.md").write_text("# Outside\\n", encoding="utf-8")
+            (root / "projects").mkdir()
+            link = root / "projects" / "linked"
+            try:
+                link.symlink_to(external, target_is_directory=True)
+            except (OSError, NotImplementedError):
+                self.skipTest("Symlinks are not available on this platform.")
+
+            entry = {"id": "linked", "path": "projects/linked"}
+            with patch.object(catalog, "ROOT", root), patch.dict(
+                catalog.PROJECT_BY_ID, {"linked": entry}
+            ):
+                with self.assertRaisesRegex(ValueError, "symbolic links"):
+                    workspace_path("linked")
+
+    def test_workspace_path_rejects_symlinked_parent_component(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder) / "repo"
+            root.mkdir()
+            external_projects = Path(folder) / "external-projects"
+            external_projects.mkdir()
+            (external_projects / "workspace").mkdir()
+            (external_projects / "workspace" / "README.md").write_text(
+                "# Test\\n", encoding="utf-8"
+            )
+            try:
+                (root / "projects").symlink_to(external_projects, target_is_directory=True)
+            except (OSError, NotImplementedError):
+                self.skipTest("Symlinks are not available on this platform.")
+
+            entry = {"id": "linked-parent", "path": "projects/workspace"}
+            with patch.object(catalog, "ROOT", root), patch.dict(
+                catalog.PROJECT_BY_ID, {"linked-parent": entry}
+            ):
+                with self.assertRaisesRegex(ValueError, "symbolic links"):
+                    workspace_path("linked-parent")
+
+
 if __name__ == "__main__":
     unittest.main()
