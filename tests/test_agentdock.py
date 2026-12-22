@@ -239,12 +239,12 @@ class RegistryTests(unittest.TestCase):
             encoding="utf-8",
         )
         self.registry.add(self.source)
-        script = (
-            "import sys
-"
-            "from cheeku_infinity.agentdock import Registry
-"
-            "Registry(sys.argv[1]).grant('sample-agent', sys.argv[2])"
+        script = "\n".join(
+            [
+                "import sys",
+                "from cheeku_infinity.agentdock import Registry",
+                "Registry(sys.argv[1]).grant('sample-agent', sys.argv[2])",
+            ]
         )
         permissions = ["workspace.read", "workspace.write"]
 
