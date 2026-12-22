@@ -174,7 +174,7 @@ The catalogue and CLI foundation are implemented. All 16 workspaces now have fun
 |---|---|
 | First-party catalogue with 16 workspace entries | ✅ Implemented |
 | Internal workspace path resolution | ✅ Implemented |
-| CLI list, info, open, and doctor commands | ✅ Implemented |
+| Direct commands for all 16 workspaces, plus list/info/open/doctor | ✅ Implemented |
 | Workspace specifications and ownership boundaries | ✅ Added |
 | AgentDock manifest registry, permission ledger, audit log, and CLI | ✅ MVP implemented and tested |
 | Other 15 first functional workspace implementations | ✅ MVP implemented |
@@ -222,7 +222,7 @@ cd cheeku-infinity
 python -m pip install .
 ```
 
-### 3. Browse the workspaces
+### 3. Browse and run the workspaces
 
 ```bash
 cheeku-infinity list
@@ -230,6 +230,8 @@ cheeku-infinity info forgeflow
 cheeku-infinity open forgeflow
 cheeku-infinity doctor
 ```
+
+The installed wheel includes the 16 internal workspace guides. A clean `pip install .` installation can run `doctor` without access to the repository checkout.
 
 ### 4. Set up a development environment
 
@@ -271,23 +273,50 @@ python -m pip install -e ".[dev]"
 | `cheeku-infinity list --json` | Print the internal catalogue as JSON |
 | `cheeku-infinity info <id>` | Show details for a workspace |
 | `cheeku-infinity open <id>` | Print the selected workspace's own README |
-| `cheeku-infinity doctor` | Verify registered workspace folders and documentation |
+| `cheeku-infinity doctor` | Verify all registered workspace folders and documentation |
+| `cheeku-infinity sentinel scan <folder> --json` | Scan local files for exposed secrets; redact every match |
+| `cheeku-infinity forgeflow create <file> --project <name> --task <title>` | Create a task plan |
+| `cheeku-infinity forgeflow progress <file>` | Summarize task progress |
+| `cheeku-infinity forgeflow transition <file> <task-id> <state>` | Update a task state |
+| `cheeku-infinity commandfoundry validate <spec.json>` | Validate a declarative CLI specification |
+| `cheeku-infinity commandfoundry generate <spec.json>` | Generate parser help from a specification |
+| `cheeku-infinity commandfoundry parse <spec.json> -- <args>` | Parse arguments with the generated parser |
+| `cheeku-infinity tinymind validate <dataset.jsonl>` | Validate a JSONL dataset and report its statistics |
 | `cheeku-infinity agentdock validate <manifest>` | Validate an extension manifest |
 | `cheeku-infinity agentdock add <manifest>` | Register manifest metadata without running code |
-| `cheeku-infinity agentdock list` | List registered extensions |
+| `cheeku-infinity agentdock list --json` | List registered extensions as JSON |
 | `cheeku-infinity agentdock inspect <id>` | Inspect declared and granted permissions |
 | `cheeku-infinity agentdock grant <id> <permission>` | Record explicit permission consent |
 | `cheeku-infinity agentdock revoke <id> <permission>` | Revoke permission consent |
 | `cheeku-infinity agentdock remove <id>` | Remove an extension manifest and grants |
+| `cheeku-infinity websift extract <html> --base-url <url>` | Extract title, visible text and links from saved HTML |
+| `cheeku-infinity edgepilot generate --server-name <host> --upstream <host:port>` | Generate a validated NGINX reverse-proxy config |
+| `cheeku-infinity tensorbridge benchmark --operation sha256` | Benchmark a bounded built-in operation |
+| `cheeku-infinity tensorbridge rank <results.json>` | Rank saved benchmark results by median latency |
+| `cheeku-infinity graphcraft generate <spec.json>` | Generate a Mermaid flowchart |
+| `cheeku-infinity pulseresearch --ledger <file> add --claim <text> --source-url <url>` | Add a claim and its source to a local evidence ledger |
+| `cheeku-infinity pulseresearch --ledger <file> list` | List evidence records |
+| `cheeku-infinity interfacesmith audit <html>` | Run accessibility heuristics on saved HTML |
+| `cheeku-infinity releaseguard check <manifest.json> --root <folder>` | Validate release metadata and a local artifact |
+| `cheeku-infinity opscompass report <incident.json>` | Generate a timezone-aware incident report |
+| `cheeku-infinity atlasdesk --vault <folder> list` | List local Markdown notes |
+| `cheeku-infinity atlasdesk --vault <folder> create <id> <title> --content <text>` | Create a Markdown note |
+| `cheeku-infinity atlasdesk --vault <folder> search <text>` | Search note contents |
+| `cheeku-infinity fetchnest --queue <folder> enqueue <https-url> <filename>` | Queue a download job for an external transfer client |
+| `cheeku-infinity fetchnest --queue <folder> verify-file <job-id> <file>` | Verify and import a transferred file using SHA-256 |
+| `cheeku-infinity clipsmith export <spec.json> --format csv` | Export highlight candidates as CSV or JSON |
 
-Example:
+Examples:
 
 ```bash
-cheeku-infinity info sentinel-audit
-cheeku-infinity open sentinel-audit
+cheeku-infinity sentinel scan ./project --json
+cheeku-infinity tinymind validate dataset.jsonl
+cheeku-infinity graphcraft generate diagram.json
+cheeku-infinity clipsmith export highlights.json --format csv
+cheeku-infinity opscompass report incident.json
 ```
 
-The `open` command prints the internal project's documentation. It does not clone or open an upstream repository.
+Workspace commands use the functionality already provided by each module. WebSift extracts from a local HTML file and makes no network requests; FetchNest queues metadata and verifies a file supplied by a separate transfer client. Use `--help` after any command for its complete options.
 
 ---
 
