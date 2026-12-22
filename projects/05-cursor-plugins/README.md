@@ -101,7 +101,7 @@ Before a registry or permission-state change, AgentDock checks that the complete
 - process.execute, network.access, and workspace.write should be treated as high-impact requests.
 - Review an extension's source, publisher, dependencies, and requested permissions before granting consent.
 - Do not store API keys, passwords, tokens, or other secrets in extension manifests.
-- The registry is intended for a single local user; multi-process locking and shared-user coordination are not included yet.
+- Registry reads and mutations are serialized through a process-local lock and an operating-system file lock, so concurrent cooperating processes do not overwrite permission updates. Manual edits outside AgentDock are not coordinated.
 
 ## Tests
 
