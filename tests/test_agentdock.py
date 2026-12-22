@@ -8,7 +8,6 @@ from pathlib import Path
 from unittest.mock import patch
 
 from cheeku_infinity.agentdock import (
-    ALLOWED_PERMISSIONS,
     ExtensionManifest,
     ManifestError,
     Registry,
@@ -241,8 +240,10 @@ class RegistryTests(unittest.TestCase):
         )
         self.registry.add(self.source)
         script = (
-            "import sys; "
-            "from cheeku_infinity.agentdock import Registry; "
+            "import sys
+"
+            "from cheeku_infinity.agentdock import Registry
+"
             "Registry(sys.argv[1]).grant('sample-agent', sys.argv[2])"
         )
         permissions = ["workspace.read", "workspace.write"]
