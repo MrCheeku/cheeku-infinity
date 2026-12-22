@@ -16,7 +16,7 @@ PermitDock does not currently execute, import, download, or install extension co
 
 ## Storage
 
-The default location is ~/.cheeku-infinity/agentdock. Set CHEEKU_INFINITY_PERMITDOCK_HOME or pass --store to use another local directory.
+The default location is ~/.cheeku-infinity/permitdock. Set CHEEKU_INFINITY_PERMITDOCK_HOME or pass --store to use another local directory.
 
 - extensions/<id>.json
 - approvals.json
