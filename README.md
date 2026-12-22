@@ -33,7 +33,7 @@ The ecosystem spans developer tooling, engineering workflows, AI and machine lea
 | **Unified project catalogue** | Keeps all 16 workspace IDs, names, categories, descriptions, and internal paths in one registry. |
 | **Local project navigation** | Resolves a selected workspace to a folder inside this repository. |
 | **CLI workspace browser** | Lists, filters, describes, and opens project documentation from the terminal. |
-| **AgentDock MVP** | Validates extension manifests, keeps a local registry, and records explicit permission grants without executing extension code. |
+| **PermitDock MVP** | Validates extension manifests, keeps a local registry, and records explicit permission grants without executing extension code. |
 | **Path validation** | Checks that workspace paths remain inside the repository root. |
 | **Independent project lifecycles** | Gives each workspace its own implementation module, focused tests, documentation, and source-bundle release path. |
 | **Cross-version CI** | Runs the Python test suite across supported Python versions. |
@@ -72,22 +72,22 @@ flowchart TB
     A[♾️ CHEEKU INFINITY] --> B[🖥️ CLI]
     A --> C[📚 First-Party Catalogue]
     B --> C
-    C --> D[🛡️ Sentinel Audit]
-    C --> E[🧰 ForgeFlow]
-    C --> F[⌨️ CommandFoundry]
-    C --> G[🧠 TinyMind Lab]
-    C --> H[🤖 AgentDock]
-    C --> I[🌐 WebSift]
-    C --> J[⚙️ EdgePilot]
-    C --> K[📊 TensorBridge]
-    C --> L[🗺️ GraphCraft]
-    C --> M[🔎 PulseResearch]
-    C --> N[🎨 InterfaceSmith]
-    C --> O[📦 ReleaseGuard]
-    C --> P[🚦 OpsCompass]
-    C --> Q[🗂️ AtlasDesk]
-    C --> R[⬇️ FetchNest]
-    C --> S[🎬 ClipSmith]
+    C --> D[🛡️ KeySweep]
+    C --> E[🧰 PlanSmith]
+    C --> F[⌨️ ArgCraft]
+    C --> G[🧠 RowCheck]
+    C --> H[🤖 PermitDock]
+    C --> I[🌐 PageLens]
+    C --> J[⚙️ ProxyPilot]
+    C --> K[📊 TimeBench]
+    C --> L[🗺️ NodeWeave]
+    C --> M[🔎 CiteLedger]
+    C --> N[🎨 AccessLens]
+    C --> O[📦 PreShipCheck]
+    C --> P[🚦 IncidentFlow]
+    C --> Q[🗂️ NoteHarbor]
+    C --> R[⬇️ HashFetch]
+    C --> S[🎬 CueSmith]
 
     classDef root fill:#263c78,stroke:#93c5fd,color:#ffffff,stroke-width:3px;
     classDef interface fill:#075985,stroke:#7dd3fc,color:#ffffff,stroke-width:2px;
@@ -127,22 +127,22 @@ The registry is responsible for discovery and safe local path resolution. Each w
 
 | # | Workspace | Domain | Current focus |
 |---:|---|---|---|
-| 01 | [Sentinel Audit](projects/01-claude-bughunter/README.md) | Cybersecurity | Permission-first security review and evidence reporting |
-| 02 | [ForgeFlow](projects/02-superpowers/README.md) | Software Engineering | Planning, TDD, debugging, code review, and release workflows |
-| 03 | [CommandFoundry](projects/03-cli-anything/README.md) | Developer Tools | Schema-driven command-line tooling |
-| 04 | [TinyMind Lab](projects/04-minimind/README.md) | AI & Machine Learning | Small-model experimentation and evaluation |
-| 05 | [AgentDock](projects/05-cursor-plugins/README.md) | AI Coding Agents | Working local extension registry and permission-consent ledger |
-| 06 | [WebSift](projects/06-websift/README.md) | Research & Web Data | Respectful web extraction and source tracking |
-| 07 | [EdgePilot](projects/07-edgepilot/README.md) | Infrastructure | Reverse-proxy configuration tooling |
-| 08 | [TensorBridge](projects/08-openvino/README.md) | AI & Machine Learning | Model-inference benchmarking utilities |
-| 09 | [GraphCraft](projects/09-diagram-design/README.md) | Design & Documentation | Technical diagram authoring |
-| 10 | [PulseResearch](projects/10-last30days-skill/README.md) | Research Intelligence | Time-bounded research and evidence summaries |
-| 11 | [InterfaceSmith](projects/11-stitch-skills/README.md) | Design & Documentation | UI/UX design and accessibility workflows |
-| 12 | [ReleaseGuard](projects/12-app-store-compliance/README.md) | App Compliance | Application release-readiness checks |
-| 13 | [OpsCompass](projects/13-opensre/README.md) | DevOps & Reliability | Incident triage and reliability reporting |
-| 14 | [AtlasDesk](projects/14-atlasdesk/README.md) | Productivity | Local-first notes and linked knowledge |
-| 15 | [FetchNest](projects/15-ghost-downloader-3/README.md) | Productivity | Download queue and integrity management |
-| 16 | [ClipSmith](projects/16-autoclip/README.md) | Media & Video | Video highlight and short-form edit workflows |
+| 01 | [KeySweep](projects/01-keysweep/README.md) | Cybersecurity | Permission-first security review and evidence reporting |
+| 02 | [PlanSmith](projects/02-plansmith/README.md) | Software Engineering | Planning, TDD, debugging, code review, and release workflows |
+| 03 | [ArgCraft](projects/03-argcraft/README.md) | Developer Tools | Schema-driven command-line tooling |
+| 04 | [RowCheck](projects/04-rowcheck/README.md) | AI & Machine Learning | Small-model experimentation and evaluation |
+| 05 | [PermitDock](projects/05-permitdock/README.md) | AI Coding Agents | Working local extension registry and permission-consent ledger |
+| 06 | [PageLens](projects/06-pagelens/README.md) | Research & Web Data | Respectful web extraction and source tracking |
+| 07 | [ProxyPilot](projects/07-proxypilot/README.md) | Infrastructure | Reverse-proxy configuration tooling |
+| 08 | [TimeBench](projects/08-timebench/README.md) | AI & Machine Learning | Model-inference benchmarking utilities |
+| 09 | [NodeWeave](projects/09-nodeweave/README.md) | Design & Documentation | Technical diagram authoring |
+| 10 | [CiteLedger](projects/10-citeledger/README.md) | Research Intelligence | Time-bounded research and evidence summaries |
+| 11 | [AccessLens](projects/11-accesslens/README.md) | Design & Documentation | UI/UX design and accessibility workflows |
+| 12 | [PreShipCheck](projects/12-preshipcheck/README.md) | App Compliance | Application release-readiness checks |
+| 13 | [IncidentFlow](projects/13-incidentflow/README.md) | DevOps & Reliability | Incident triage and reliability reporting |
+| 14 | [NoteHarbor](projects/14-noteharbor/README.md) | Productivity | Local-first notes and linked knowledge |
+| 15 | [HashFetch](projects/15-hashfetch/README.md) | Productivity | Download queue and integrity management |
+| 16 | [CueSmith](projects/16-cuesmith/README.md) | Media & Video | Video highlight and short-form edit workflows |
 
 All 16 workspaces now have first functional MVPs, isolated tests, and individual usage guides. See each README for its current scope, limitations, and remaining production milestones.
 
@@ -176,7 +176,7 @@ The catalogue and CLI foundation are implemented. All 16 workspaces now have fun
 | Internal workspace path resolution | ✅ Implemented |
 | Direct commands for all 16 workspaces, plus list/info/open/doctor | ✅ Implemented |
 | Workspace specifications and ownership boundaries | ✅ Added |
-| AgentDock manifest registry, permission ledger, audit log, and CLI | ✅ MVP implemented and tested |
+| PermitDock manifest registry, permission ledger, audit log, and CLI | ✅ MVP implemented and tested |
 | Other 15 first functional workspace implementations | ✅ MVP implemented |
 | Project-specific tests | ✅ Added for all 16 workspaces |
 | Workspace-specific source-bundle release workflow | ✅ Added |
@@ -316,7 +316,7 @@ cheeku-infinity clipsmith export highlights.json --format csv
 cheeku-infinity opscompass report incident.json
 ```
 
-Workspace commands use the functionality already provided by each module. WebSift extracts from a local HTML file and makes no network requests; FetchNest queues metadata and verifies a file supplied by a separate transfer client. Use `--help` after any command for its complete options.
+Workspace commands use the functionality already provided by each module. PageLens extracts from a local HTML file and makes no network requests; HashFetch queues metadata and verifies a file supplied by a separate transfer client. Use `--help` after any command for its complete options.
 
 ---
 
@@ -337,12 +337,12 @@ python -m pytest -q tests/workspaces
 
 See [workspace test and release guidance](docs/WORKSPACE_RELEASES.md).
 
-Run the CLI health check and inspect the AgentDock registry:
+Run the CLI health check and inspect the PermitDock registry:
 
 ```bash
 cheeku-infinity doctor
 cheeku-infinity agentdock list
-cheeku-infinity agentdock validate projects/05-cursor-plugins/examples/hello-world.json
+cheeku-infinity agentdock validate projects/05-permitdock/examples/hello-world.json
 ```
 
 GitHub Actions runs the full test suite against Python 3.10, 3.11, 3.12, and 3.13. Focused workspace tests run in the [Workspace Quality workflow](.github/workflows/workspace-quality.yml); project source bundles use the manual [Release Workspace workflow](.github/workflows/release-workspace.yml).
@@ -384,22 +384,22 @@ cheeku-infinity/
 │   └── cli.py
 │
 ├── projects/
-│   ├── 01-claude-bughunter/      # Sentinel Audit
-│   ├── 02-superpowers/          # ForgeFlow
-│   ├── 03-cli-anything/         # CommandFoundry
-│   ├── 04-minimind/             # TinyMind Lab
-│   ├── 05-cursor-plugins/       # AgentDock
-│   ├── 06-firecrawl/            # WebSift
-│   ├── 07-nginx/                # EdgePilot
-│   ├── 08-openvino/             # TensorBridge
-│   ├── 09-diagram-design/       # GraphCraft
-│   ├── 10-last30days-skill/     # PulseResearch
-│   ├── 11-stitch-skills/        # InterfaceSmith
-│   ├── 12-app-store-compliance/ # ReleaseGuard
-│   ├── 13-opensre/              # OpsCompass
-│   ├── 14-affine/               # AtlasDesk
-│   ├── 15-ghost-downloader-3/   # FetchNest
-│   └── 16-autoclip/             # ClipSmith
+│   ├── 01-claude-bughunter/      # KeySweep
+│   ├── 02-superpowers/          # PlanSmith
+│   ├── 03-cli-anything/         # ArgCraft
+│   ├── 04-minimind/             # RowCheck
+│   ├── 05-cursor-plugins/       # PermitDock
+│   ├── 06-firecrawl/            # PageLens
+│   ├── 07-nginx/                # ProxyPilot
+│   ├── 08-openvino/             # TimeBench
+│   ├── 09-diagram-design/       # NodeWeave
+│   ├── 10-last30days-skill/     # CiteLedger
+│   ├── 11-stitch-skills/        # AccessLens
+│   ├── 12-app-store-compliance/ # PreShipCheck
+│   ├── 13-opensre/              # IncidentFlow
+│   ├── 14-affine/               # NoteHarbor
+│   ├── 15-ghost-downloader-3/   # HashFetch
+│   └── 16-autoclip/             # CueSmith
 │
 ├── docs/
 │   ├── AGENTDOCK.md
@@ -452,7 +452,7 @@ cheeku-infinity/
 - [x] Implement local project navigation through the CLI.
 - [x] Add automated tests and multi-version CI.
 - [x] Disable APK building and release publishing.
-- [x] Deliver the first AgentDock local-registry MVP with tests and permission-consent records.
+- [x] Deliver the first PermitDock local-registry MVP with tests and permission-consent records.
 - [x] Add functional MVP implementations and focused tests for the other 15 workspaces.
 - [x] Add a manual workspace-specific source-bundle workflow.
 - [x] Add bounded-input, path, symlink, and local-storage hardening to workspace APIs.
