@@ -28,7 +28,7 @@ classifiers = [
 dependencies = []
 
 [project.optional-dependencies]
-dev = ["pytest>=8.0", "pytest-cov>=6.0"]
+dev = ["pytest>=8.0", "pytest-cov>=6.0", "ruff>=0.14.0"]
 
 [project.scripts]
 cheeku-infinity = "cheeku_infinity.cli:main"
@@ -40,3 +40,13 @@ Issues = "https://github.com/MrCheeku/cheeku-infinity/issues"
 
 [tool.setuptools.packages.find]
 include = ["cheeku_infinity*"]
+
+[tool.setuptools.package-data]
+cheeku_infinity = ["projects/*/*.md", "projects/*/examples/*.json"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]
