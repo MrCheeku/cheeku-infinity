@@ -34,6 +34,17 @@ ALLOWED_PERMISSIONS = frozenset(
 _ID_PATTERN = re.compile(r"^[a-z0-9][a-z0-9._-]{0,62}$")
 _VERSION_PATTERN = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$")
 
+_REGISTRY_LOCKS: dict[str, threading.RLock] = {}
+_REGISTRY_LOCKS_GUARD = threading.Lock()
+
+
+def _shared_registry_lock(root: Path) -> threading.RLock:
+    """Return one process-local lock for every Registry instance using this path."""
+    key = str(root.resolve())
+    with _REGISTRY_LOCKS_GUARD:
+        return _REGISTRY_LOCKS.setdefault(key, threading.RLock())
+
+
 
 class ManifestError(ValueError):
     """Raised when an extension manifest is invalid or unreadable."""
@@ -175,7 +186,7 @@ class Registry:
 
                     stream.seek(0, os.SEEK_END)
                     if stream.tell() == 0:
-                        stream.write(b"\\0")
+                        stream.write(b"\0")
                         stream.flush()
                     while True:
                         try:
