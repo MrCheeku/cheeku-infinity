@@ -91,6 +91,7 @@ cheeku-infinity agentdock --store ./agentdock-data list
 - audit.jsonl — registry, grant, revoke, and removal events.
 
 Writes to JSON state files use temporary files and atomic replacement. The audit file intentionally remains after an extension is removed.
+Before a registry or permission-state change, AgentDock checks that the complete event fits within the 25 MiB audit-log limit. When it cannot fit, the operation is rejected before changing the manifest or permission ledger. The registry remains single-user and does not provide cross-process locking; the log is not cryptographically tamper-proof.
 
 ## Security and limitations
 
