@@ -360,5 +360,205 @@ class CliTests(unittest.TestCase):
 
 
 
+    def test_renamed_cli_commands_cover_secondary_operations(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+
+            # KeySweep text output redacts the secret in its terminal summary.
+            scan_root = root / "scan"
+            scan_root.mkdir()
+            (scan_root / "settings.env").write_text(
+                "DB_PASSWORD=another_password_secret_value",
+                encoding="utf-8",
+            )
+            code, output, error = self.run_cli(["keysweep", "scan", str(scan_root)])
+            self.assertEqual(code, 0, error)
+            self.assertIn("[REDACTED]", output)
+            self.assertNotIn("another_password_secret_value", output)
+
+            # PlanSmith validates, transitions, and appends tasks to a saved plan.
+            plan = root / "tasks.json"
+            code, _, error = self.run_cli(
+                ["plansmith", "create", str(plan), "--project", "Secondary checks", "--task", "Build"]
+            )
+            self.assertEqual(code, 0, error)
+            code, output, error = self.run_cli(["plansmith", "validate", str(plan)])
+            self.assertEqual(code, 0, error)
+            self.assertIn('"valid": true', output)
+            code, _, error = self.run_cli(["plansmith", "transition", str(plan), "T001", "done"])
+            self.assertEqual(code, 0, error)
+            code, _, error = self.run_cli(["plansmith", "add-task", str(plan), "T002", "Review"])
+            self.assertEqual(code, 0, error)
+
+            # ArgCraft validates a declarative schema and renders parser help.
+            spec = root / "args.json"
+            spec.write_text(
+                json.dumps({"arguments": [{"name": "--output", "type": "string"}]}),
+                encoding="utf-8",
+            )
+            code, output, error = self.run_cli(["argcraft", "validate", str(spec)])
+            self.assertEqual(code, 0, error)
+            self.assertIn('"valid": true', output)
+            code, output, error = self.run_cli(["argcraft", "generate", str(spec)])
+            self.assertEqual(code, 0, error)
+            self.assertIn("--output", output)
+
+            # RowCheck reports invalid records with a non-zero status.
+            bad_dataset = root / "bad.jsonl"
+            bad_dataset.write_text('{"text":""}\n', encoding="utf-8")
+            code, output, error = self.run_cli(["rowcheck", "validate", str(bad_dataset)])
+            self.assertEqual(code, 1, error)
+            self.assertEqual(json.loads(output)["invalid_rows"], 1)
+
+            # ProxyPilot writes a validated NGINX config to the requested file.
+            proxy_output = root / "nginx.conf"
+            code, output, error = self.run_cli(
+                [
+                    "proxypilot",
+                    "generate",
+                    "--server-name",
+                    "example.org",
+                    "--upstream",
+                    "127.0.0.1:9000",
+                    "--output",
+                    str(proxy_output),
+                ]
+            )
+            self.assertEqual(code, 0, error)
+            self.assertTrue(proxy_output.is_file())
+            self.assertIn("server_name example.org;", proxy_output.read_text(encoding="utf-8"))
+
+            # TimeBench ranks a saved collection of benchmark samples.
+            benchmarks = root / "benchmarks.json"
+            benchmarks.write_text(
+                json.dumps({"slow": {"median_ms": 3.0}, "fast": {"median_ms": 0.5}}),
+                encoding="utf-8",
+            )
+            code, output, error = self.run_cli(["timebench", "rank", str(benchmarks)])
+            self.assertEqual(code, 0, error)
+            self.assertEqual(json.loads(output)[0]["name"], "fast")
+
+            # NodeWeave writes a generated diagram to a file.
+            graph = root / "graph.json"
+            graph.write_text(
+                json.dumps(
+                    {
+                        "nodes": [{"id": "A", "label": "Start"}, {"id": "B", "label": "Finish"}],
+                        "edges": [{"source": "A", "target": "B"}],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            graph_output = root / "flow.mmd"
+            code, output, error = self.run_cli(
+                ["nodeweave", "generate", str(graph), "--output", str(graph_output)]
+            )
+            self.assertEqual(code, 0, error)
+            self.assertIn("flowchart TB", graph_output.read_text(encoding="utf-8"))
+
+            # CiteLedger can list an empty local ledger as JSON.
+            ledger = root / "empty-ledger.json"
+            code, output, error = self.run_cli(
+                ["citeledger", "--ledger", str(ledger), "list"]
+            )
+            self.assertEqual(code, 0, error)
+            self.assertEqual(json.loads(output), [])
+
+            # AccessLens reports accessibility findings as a failed audit.
+            inaccessible = root / "inaccessible.html"
+            inaccessible.write_text("<img src='photo.png'>", encoding="utf-8")
+            code, output, error = self.run_cli(["accesslens", "audit", str(inaccessible)])
+            self.assertEqual(code, 1, error)
+            self.assertFalse(json.loads(output)["passed"])
+
+            # PreShipCheck returns structured failed checks for incomplete metadata.
+            incomplete = root / "release.json"
+            incomplete.write_text("{}", encoding="utf-8")
+            code, output, error = self.run_cli(
+                ["preshipcheck", "check", str(incomplete), "--root", str(root)]
+            )
+            self.assertEqual(code, 1, error)
+            self.assertFalse(json.loads(output)["ready"])
+
+            # IncidentFlow supports readable Markdown as well as JSON.
+            incident = root / "incident.json"
+            incident.write_text(
+                json.dumps(
+                    {
+                        "id": "INC-2",
+                        "title": "Queue delay",
+                        "severity": "SEV3",
+                        "started_at": "2026-01-02T10:00:00Z",
+                        "events": [
+                            {"timestamp": "2026-01-02T10:05:00Z", "description": "Detected"}
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            code, output, error = self.run_cli(["incidentflow", "report", str(incident)])
+            self.assertEqual(code, 0, error)
+            self.assertIn("# Queue delay", output)
+
+            # NoteHarbor exposes list, get, and delete operations.
+            vault = root / "noteharbor"
+            code, _, error = self.run_cli(
+                ["noteharbor", "--vault", str(vault), "create", "note-one", "One", "--content", "Body"]
+            )
+            self.assertEqual(code, 0, error)
+            code, output, error = self.run_cli(["noteharbor", "--vault", str(vault), "list"])
+            self.assertEqual(code, 0, error)
+            self.assertEqual(json.loads(output), ["note-one"])
+            code, output, error = self.run_cli(["noteharbor", "--vault", str(vault), "get", "note-one"])
+            self.assertEqual(code, 0, error)
+            self.assertIn("Body", output)
+            code, _, error = self.run_cli(["noteharbor", "--vault", str(vault), "delete", "note-one"])
+            self.assertEqual(code, 0, error)
+
+            # HashFetch verifies a caller-transferred file and lists updated job state.
+            queue = root / "hashfetch"
+            code, output, error = self.run_cli(
+                ["hashfetch", "--queue", str(queue), "enqueue", "https://example.com/data.bin", "data.bin"]
+            )
+            self.assertEqual(code, 0, error)
+            job_id = json.loads(output)["id"]
+            local_file = root / "download.bin"
+            local_file.write_bytes(b"verified payload")
+            code, output, error = self.run_cli(
+                ["hashfetch", "--queue", str(queue), "verify-file", job_id, str(local_file)]
+            )
+            self.assertEqual(code, 0, error)
+            self.assertEqual(json.loads(output)["status"], "verified")
+            code, output, error = self.run_cli(["hashfetch", "--queue", str(queue), "list"])
+            self.assertEqual(code, 0, error)
+            self.assertEqual(json.loads(output)[0]["status"], "verified")
+
+            # CueSmith exports CSV to a caller-selected path.
+            clip_spec = root / "clip-list.json"
+            clip_spec.write_text(
+                json.dumps(
+                    {
+                        "source": "demo.mp4",
+                        "clips": [
+                            {
+                                "title": "Intro",
+                                "start_seconds": 0,
+                                "end_seconds": 4,
+                                "score": 0.8,
+                            }
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            csv_output = root / "highlights.csv"
+            code, output, error = self.run_cli(
+                ["cuesmith", "export", str(clip_spec), "--format", "csv", "--output", str(csv_output)]
+            )
+            self.assertEqual(code, 0, error)
+            self.assertIn("Intro", csv_output.read_text(encoding="utf-8"))
+
+
+
 if __name__ == "__main__":
     unittest.main()
