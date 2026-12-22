@@ -15,5 +15,5 @@ def test_spec_rejects_bad_shape_duplicate_name_type_and_choices():
              {"arguments":[{"name":"--x","type":"object"}]},
              {"arguments":[{"name":"--x","choices":[]}]}]
     for case in cases:
-        with raises(ValueError):
+        with pytest.raises(ValueError):
             validate_spec(case)
