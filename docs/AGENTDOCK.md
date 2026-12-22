@@ -24,7 +24,7 @@ The default location is ~/.cheeku-infinity/agentdock. Set CHEEKU_INFINITY_AGENTD
 
 The JSON state files are written with temporary files and atomic replacement. The audit trail is append-only at the application level; it is not cryptographically tamper-proof.
 
-Before registration, permission grants, revocations, and removals, AgentDock calculates the complete JSONL audit-record size and checks that it fits within the 25 MiB audit-log limit. If the log is full, too close to the limit, or is not a regular file, the operation is rejected before the manifest or permission ledger is changed. The append step rechecks capacity before writing. This preflight protects against capacity-related partial updates; it does not provide cross-process locking or make the audit log tamper-proof.
+Before registration, permission grants, revocations, and removals, AgentDock calculates the complete JSONL audit-record size and checks that it fits within the 25 MiB audit-log limit. If the log is full, too close to the limit, or is not a regular file, the operation is rejected before the manifest or permission ledger is changed. The append step rechecks capacity before writing. Registry reads and mutations are serialized with a process-local lock and an operating-system file lock, preventing cooperating CLI processes from overwriting one another's permission-ledger updates. This does not protect against manual edits made outside AgentDock or make the audit log cryptographically tamper-proof.
 
 ## Manifest schema version 1
 
