@@ -13,7 +13,7 @@ PermitDock is a first-party, editor-agnostic registry for coding-agent extension
 - Inspect declared and granted permissions.
 - Grant and revoke only permissions declared by an extension.
 - Keep an append-only JSON Lines audit trail of registry and consent changes.
-- Store data locally under ~/.cheeku-infinity/agentdock by default.
+- Store data locally under ~/.cheeku-infinity/permitdock by default.
 - Support a custom data directory for testing or isolated use.
 
 **Important boundary:** PermitDock currently stores metadata and consent records only. It does not download, install, import, or execute extension code. A permission grant is a record of user consent, not a security certification or sandbox.
@@ -48,40 +48,40 @@ Run these commands from the CHEEKU INFINITY repository root.
 Validate a manifest without registering it:
 
 ~~~bash
-cheeku-infinity agentdock validate projects/05-permitdock/examples/hello-world.json
+cheeku-infinity permitdock validate projects/05-permitdock/examples/hello-world.json
 ~~~
 
 Register a manifest:
 
 ~~~bash
-cheeku-infinity agentdock add projects/05-permitdock/examples/hello-world.json
+cheeku-infinity permitdock add projects/05-permitdock/examples/hello-world.json
 ~~~
 
 List and inspect extensions:
 
 ~~~bash
-cheeku-infinity agentdock list
-cheeku-infinity agentdock list --json
-cheeku-infinity agentdock inspect hello-world
+cheeku-infinity permitdock list
+cheeku-infinity permitdock list --json
+cheeku-infinity permitdock inspect hello-world
 ~~~
 
 Record or revoke permission consent:
 
 ~~~bash
-cheeku-infinity agentdock grant hello-world workspace.read
-cheeku-infinity agentdock revoke hello-world workspace.read
+cheeku-infinity permitdock grant hello-world workspace.read
+cheeku-infinity permitdock revoke hello-world workspace.read
 ~~~
 
 Remove a manifest and its grants:
 
 ~~~bash
-cheeku-infinity agentdock remove hello-world
+cheeku-infinity permitdock remove hello-world
 ~~~
 
 Use an isolated data directory:
 
 ~~~bash
-cheeku-infinity agentdock --store ./agentdock-data list
+cheeku-infinity permitdock --store ./permitdock-data list
 ~~~
 
 ## Data files
