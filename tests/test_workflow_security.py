@@ -27,7 +27,7 @@ def test_all_external_github_actions_are_pinned_to_full_shas_with_release_commen
                 f"{workflow.relative_to(ROOT)}:{line_number} must use a full "
                 "40-character action commit SHA and a same-line release tag comment."
             )
-    assert action_count == 18
+    assert action_count == 21
 
 
 def test_dependabot_checks_github_actions_weekly():
