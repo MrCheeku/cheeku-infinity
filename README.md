@@ -226,6 +226,7 @@ python -m pip install .
 
 ```bash
 cheeku-infinity list
+cheeku-infinity browse
 cheeku-infinity info plansmith
 cheeku-infinity open plansmith
 cheeku-infinity doctor
@@ -268,6 +269,7 @@ python -m pip install -e ".[dev]"
 | Command | Purpose |
 |---|---|
 | `cheeku-infinity list` | List all first-party workspaces |
+| `cheeku-infinity browse` | Navigate the 16 workspaces with an interactive terminal menu |
 | `cheeku-infinity list --kind tool` | Filter by workspace type |
 | `cheeku-infinity list --domain research` | Filter by domain |
 | `cheeku-infinity list --json` | Print the internal catalogue as JSON |
