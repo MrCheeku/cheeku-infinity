@@ -8,22 +8,22 @@ on:
         required: true
         type: choice
         options:
-          - sentinel-audit
-          - forgeflow
-          - commandfoundry
-          - tinymind-lab
-          - agentdock
-          - websift
-          - edgepilot
-          - tensorbridge
-          - graphcraft
-          - pulseresearch
-          - interfacesmith
-          - releaseguard
-          - opscompass
-          - atlasdesk
-          - fetchnest
-          - clipsmith
+          - keysweep
+          - plansmith
+          - argcraft
+          - rowcheck
+          - permitdock
+          - pagelens
+          - proxypilot
+          - timebench
+          - nodeweave
+          - citeledger
+          - accesslens
+          - preshipcheck
+          - incidentflow
+          - noteharbor
+          - hashfetch
+          - cuesmith
       version:
         description: Independent package version (numeric MAJOR.MINOR.PATCH)
         required: true
