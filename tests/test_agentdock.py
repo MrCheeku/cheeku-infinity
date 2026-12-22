@@ -93,7 +93,7 @@ class ManifestTests(unittest.TestCase):
 class RegistryTests(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
-        self.root = Path(self.temporary.name) / "agentdock"
+        self.root = Path(self.temporary.name) / "permitdock"
         self.source = Path(self.temporary.name) / "source.json"
         self.source.write_text(json.dumps(sample_manifest()), encoding="utf-8")
         self.registry = Registry(self.root)
@@ -312,30 +312,30 @@ class RegistryTests(unittest.TestCase):
     def test_registry_uses_environment_override(self):
         import os
         from unittest.mock import patch
-        with patch.dict(os.environ, {"CHEEKU_INFINITY_AGENTDOCK_HOME": str(self.root)}):
+        with patch.dict(os.environ, {"CHEEKU_INFINITY_PERMITDOCK_HOME": str(self.root)}):
             self.assertEqual(Registry().root, self.root)
 
 
-class AgentDockCliTests(unittest.TestCase):
+class PermitDockCliTests(unittest.TestCase):
     def test_cli_validate_add_list_grant_revoke_remove(self):
         with tempfile.TemporaryDirectory() as folder:
             base = Path(folder)
             source = base / "manifest.json"
             source.write_text(json.dumps(sample_manifest()), encoding="utf-8")
             store = str(base / "store")
-            self.assertEqual(main(["agentdock", "--store", store, "validate", str(source)]), 0)
-            self.assertEqual(main(["agentdock", "--store", store, "add", str(source)]), 0)
-            self.assertEqual(main(["agentdock", "--store", store, "list", "--json"]), 0)
-            self.assertEqual(main(["agentdock", "--store", store, "inspect", "sample-agent"]), 0)
-            self.assertEqual(main(["agentdock", "--store", store, "grant", "sample-agent", "workspace.read"]), 0)
-            self.assertEqual(main(["agentdock", "--store", store, "revoke", "sample-agent", "workspace.read"]), 0)
-            self.assertEqual(main(["agentdock", "--store", store, "remove", "sample-agent"]), 0)
+            self.assertEqual(main(["permitdock", "--store", store, "validate", str(source)]), 0)
+            self.assertEqual(main(["permitdock", "--store", store, "add", str(source)]), 0)
+            self.assertEqual(main(["permitdock", "--store", store, "list", "--json"]), 0)
+            self.assertEqual(main(["permitdock", "--store", store, "inspect", "sample-agent"]), 0)
+            self.assertEqual(main(["permitdock", "--store", store, "grant", "sample-agent", "workspace.read"]), 0)
+            self.assertEqual(main(["permitdock", "--store", store, "revoke", "sample-agent", "workspace.read"]), 0)
+            self.assertEqual(main(["permitdock", "--store", store, "remove", "sample-agent"]), 0)
 
     def test_cli_rejects_invalid_manifest(self):
         with tempfile.TemporaryDirectory() as folder:
             bad = Path(folder) / "bad.json"
             bad.write_text("{}", encoding="utf-8")
-            code = main(["agentdock", "validate", str(bad)])
+            code = main(["permitdock", "validate", str(bad)])
             self.assertEqual(code, 2)
 
 
