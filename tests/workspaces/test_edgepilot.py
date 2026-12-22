@@ -15,5 +15,5 @@ include /etc/passwd", [Upstream("localhost")], 80, "10m"),
     ("example.com", [Upstream("localhost")], 80, "bad;"),
 ])
 def test_proxy_config_rejects_invalid_input(args):
-    with raises(ValueError):
+    with pytest.raises(ValueError):
         generate_config(*args)
