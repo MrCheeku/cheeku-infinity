@@ -29,11 +29,24 @@ PROJECT_BY_ID = {item["id"]: item for item in PROJECTS}
 
 
 def workspace_path(project_id: str) -> Path:
-    """Return a validated in-repository workspace path."""
+    """Return a validated workspace path without following symbolic links."""
     item = PROJECT_BY_ID.get(project_id)
     if item is None:
         raise KeyError(project_id)
-    target = (ROOT / item["path"]).resolve()
-    if ROOT not in target.parents:
+
+    relative = Path(item["path"])
+    if relative.is_absolute() or not relative.parts or any(
+        part in {"", ".", ".."} for part in relative.parts
+    ):
+        raise ValueError("Workspace path must be a canonical repository-relative path.")
+
+    candidate = ROOT
+    for part in relative.parts:
+        candidate = candidate / part
+        if candidate.is_symlink():
+            raise ValueError("Workspace paths cannot contain symbolic links.")
+
+    target = candidate.resolve()
+    if target != ROOT and ROOT not in target.parents:
         raise ValueError("Workspace path escapes repository root.")
     return target

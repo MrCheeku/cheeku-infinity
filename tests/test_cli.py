@@ -60,6 +60,63 @@ class CliTests(unittest.TestCase):
             self.assertEqual(code, 1)
             self.assertIn("documentation missing", error)
 
+    def test_open_rejects_symlinked_documentation(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder) / "workspace"
+            root.mkdir()
+            external = Path(folder) / "outside.md"
+            external.write_text("# Outside\n", encoding="utf-8")
+            try:
+                (root / "README.md").symlink_to(external)
+            except (OSError, NotImplementedError):
+                self.skipTest("Symlinks are not available on this platform.")
+
+            fake = {
+                "id": "temporary",
+                "path": str(root),
+                "kind": "tool",
+                "domain": "test",
+                "name": "Temporary",
+                "description": "test",
+                "status": "workspace",
+            }
+            with (
+                patch("cheeku_infinity.cli.PROJECT_BY_ID", {"temporary": fake}),
+                patch("cheeku_infinity.cli.workspace_path", return_value=root),
+            ):
+                code, output, error = self.run_cli(["open", "temporary"])
+
+            self.assertEqual(code, 1)
+            self.assertEqual(output, "")
+            self.assertIn("cannot be a symbolic link", error)
+            self.assertEqual(external.read_text(encoding="utf-8"), "# Outside\n")
+
+    def test_open_reports_unreadable_documentation(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            readme = root / "README.md"
+            readme.write_text("temporary", encoding="utf-8")
+            fake = {
+                "id": "temporary",
+                "path": folder,
+                "kind": "tool",
+                "domain": "test",
+                "name": "Temporary",
+                "description": "test",
+                "status": "workspace",
+            }
+            with (
+                patch("cheeku_infinity.cli.PROJECT_BY_ID", {"temporary": fake}),
+                patch("cheeku_infinity.cli.workspace_path", return_value=root),
+                patch.object(Path, "read_text", side_effect=PermissionError("access denied")),
+            ):
+                code, output, error = self.run_cli(["open", "temporary"])
+
+            self.assertEqual(code, 1)
+            self.assertEqual(output, "")
+            self.assertIn("Unable to read workspace documentation", error)
+            self.assertIn("access denied", error)
+
     def test_doctor_checks_all_workspaces(self):
         code, output, _ = self.run_cli(["doctor"])
         self.assertEqual(code, 0)
