@@ -13,7 +13,7 @@ PermitDock is a first-party, editor-agnostic registry for coding-agent extension
 - Inspect declared and granted permissions.
 - Grant and revoke only permissions declared by an extension.
 - Keep an append-only JSON Lines audit trail of registry and consent changes.
-- Store data locally under ~/.cheeku-infinity/agentdock by default.
+- Store data locally under ~/.cheeku-infinity/permitdock by default.
 - Support a custom data directory for testing or isolated use.
 
 **Important boundary:** PermitDock currently stores metadata and consent records only. It does not download, install, import, or execute extension code. A permission grant is a record of user consent, not a security certification or sandbox.
