@@ -132,15 +132,15 @@ The registry is responsible for discovery and safe local path resolution. Each w
 | 03 | [CommandFoundry](projects/03-cli-anything/README.md) | Developer Tools | Schema-driven command-line tooling |
 | 04 | [TinyMind Lab](projects/04-minimind/README.md) | AI & Machine Learning | Small-model experimentation and evaluation |
 | 05 | [AgentDock](projects/05-cursor-plugins/README.md) | AI Coding Agents | Working local extension registry and permission-consent ledger |
-| 06 | [WebSift](projects/06-firecrawl/README.md) | Research & Web Data | Respectful web extraction and source tracking |
-| 07 | [EdgePilot](projects/07-nginx/README.md) | Infrastructure | Reverse-proxy configuration tooling |
+| 06 | [WebSift](projects/06-websift/README.md) | Research & Web Data | Respectful web extraction and source tracking |
+| 07 | [EdgePilot](projects/07-edgepilot/README.md) | Infrastructure | Reverse-proxy configuration tooling |
 | 08 | [TensorBridge](projects/08-openvino/README.md) | AI & Machine Learning | Model-inference benchmarking utilities |
 | 09 | [GraphCraft](projects/09-diagram-design/README.md) | Design & Documentation | Technical diagram authoring |
 | 10 | [PulseResearch](projects/10-last30days-skill/README.md) | Research Intelligence | Time-bounded research and evidence summaries |
 | 11 | [InterfaceSmith](projects/11-stitch-skills/README.md) | Design & Documentation | UI/UX design and accessibility workflows |
 | 12 | [ReleaseGuard](projects/12-app-store-compliance/README.md) | App Compliance | Application release-readiness checks |
 | 13 | [OpsCompass](projects/13-opensre/README.md) | DevOps & Reliability | Incident triage and reliability reporting |
-| 14 | [AtlasDesk](projects/14-affine/README.md) | Productivity | Local-first notes and linked knowledge |
+| 14 | [AtlasDesk](projects/14-atlasdesk/README.md) | Productivity | Local-first notes and linked knowledge |
 | 15 | [FetchNest](projects/15-ghost-downloader-3/README.md) | Productivity | Download queue and integrity management |
 | 16 | [ClipSmith](projects/16-autoclip/README.md) | Media & Video | Video highlight and short-form edit workflows |
 
