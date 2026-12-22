@@ -1,4 +1,4 @@
-name: Android source validation (no APK publishing)
+name: Android Gradle validation (no APK publishing)
 
 on:
   pull_request:
@@ -16,15 +16,48 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: android-build-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  source-check:
-    name: Validate Android project source only
+  android-build:
+    name: Assemble and validate Android debug build
     runs-on: ubuntu-latest
+    timeout-minutes: 35
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Verify Android project files exist
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android 36 platform
+        run: sdkmanager "platforms;android-36" "platform-tools"
+
+      - name: Set up Gradle 8.13
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.13"
+
+      - name: Verify Android project structure
         run: |
           test -f android/settings.gradle.kts
           test -f android/app/build.gradle.kts
           test -f android/app/src/main/AndroidManifest.xml
-          echo "Source files verified. No APK is built, uploaded, signed, or released."
+
+      - name: Assemble debug APK
+        run: gradle --no-daemon --stacktrace -p android assembleDebug
+
+      - name: Verify local build output
+        run: |
+          test -s android/app/build/outputs/apk/debug/app-debug.apk
+          echo "Android debug build succeeded. The APK is not uploaded, signed, or released."
