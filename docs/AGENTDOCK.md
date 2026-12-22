@@ -1,10 +1,10 @@
-# AgentDock — Local Extension Registry
+# PermitDock — Local Extension Registry
 
-AgentDock is the first working project implementation inside CHEEKU INFINITY. It is a local metadata registry and permission-consent ledger for coding-agent extensions.
+PermitDock is the first working project implementation inside CHEEKU INFINITY. It is a local metadata registry and permission-consent ledger for coding-agent extensions.
 
 ## Design boundaries
 
-AgentDock does not currently execute, import, download, or install extension code. The MVP validates and stores manifest metadata only. A permission grant records a user's choice; it does not imply that a future runtime enforces the grant.
+PermitDock does not currently execute, import, download, or install extension code. The MVP validates and stores manifest metadata only. A permission grant records a user's choice; it does not imply that a future runtime enforces the grant.
 
 ## Components
 
@@ -24,7 +24,7 @@ The default location is ~/.cheeku-infinity/agentdock. Set CHEEKU_INFINITY_AGENTD
 
 The JSON state files are written with temporary files and atomic replacement. The audit trail is append-only at the application level; it is not cryptographically tamper-proof.
 
-Before registration, permission grants, revocations, and removals, AgentDock calculates the complete JSONL audit-record size and checks that it fits within the 25 MiB audit-log limit. If the log is full, too close to the limit, or is not a regular file, the operation is rejected before the manifest or permission ledger is changed. The append step rechecks capacity before writing. Registry reads and mutations are serialized with a process-local lock and an operating-system file lock, preventing cooperating CLI processes from overwriting one another's permission-ledger updates. This does not protect against manual edits made outside AgentDock or make the audit log cryptographically tamper-proof.
+Before registration, permission grants, revocations, and removals, PermitDock calculates the complete JSONL audit-record size and checks that it fits within the 25 MiB audit-log limit. If the log is full, too close to the limit, or is not a regular file, the operation is rejected before the manifest or permission ledger is changed. The append step rechecks capacity before writing. Registry reads and mutations are serialized with a process-local lock and an operating-system file lock, preventing cooperating CLI processes from overwriting one another's permission-ledger updates. This does not protect against manual edits made outside PermitDock or make the audit log cryptographically tamper-proof.
 
 ## Manifest schema version 1
 
@@ -52,13 +52,13 @@ The registry does not verify publisher identity, sign manifests, scan extension 
 Run from the repository root:
 
 ~~~bash
-cheeku-infinity agentdock validate path/to/manifest.json
-cheeku-infinity agentdock add path/to/manifest.json
-cheeku-infinity agentdock list
-cheeku-infinity agentdock inspect <extension-id>
-cheeku-infinity agentdock grant <extension-id> workspace.read
-cheeku-infinity agentdock revoke <extension-id> workspace.read
-cheeku-infinity agentdock remove <extension-id>
+cheeku-infinity permitdock validate path/to/manifest.json
+cheeku-infinity permitdock add path/to/manifest.json
+cheeku-infinity permitdock list
+cheeku-infinity permitdock inspect <extension-id>
+cheeku-infinity permitdock grant <extension-id> workspace.read
+cheeku-infinity permitdock revoke <extension-id> workspace.read
+cheeku-infinity permitdock remove <extension-id>
 ~~~
 
-Use cheeku-infinity agentdock --store <directory> to select an alternate registry location.
+Use cheeku-infinity permitdock --store <directory> to select an alternate registry location.
