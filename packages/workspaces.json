@@ -10,27 +10,27 @@
       "description": "Permission-first local security scanner",
       "source": "cheeku_infinity/workspaces/sentinel_audit.py",
       "test": "tests/workspaces/test_sentinel_audit.py",
-      "readme": "projects/01-claude-bughunter/README.md"
+      "readme": "projects/01-keysweep/README.md"
     },
     {
       "id": "plansmith",
-      "module": "forgeflow",
-      "import_name": "cheeku_infinity_forgeflow",
+      "module": "plansmith",
+      "import_name": "cheeku_infinity_plansmith",
       "distribution_name": "cheeku-infinity-plansmith",
       "description": "Persistent engineering task plans",
-      "source": "cheeku_infinity/workspaces/forgeflow.py",
-      "test": "tests/workspaces/test_forgeflow.py",
-      "readme": "projects/02-superpowers/README.md"
+      "source": "cheeku_infinity/workspaces/plansmith.py",
+      "test": "tests/workspaces/test_plansmith.py",
+      "readme": "projects/02-plansmith/README.md"
     },
     {
       "id": "argcraft",
-      "module": "commandfoundry",
-      "import_name": "cheeku_infinity_commandfoundry",
+      "module": "argcraft",
+      "import_name": "cheeku_infinity_argcraft",
       "distribution_name": "cheeku-infinity-argcraft",
       "description": "Declarative Python CLI parser generator",
-      "source": "cheeku_infinity/workspaces/commandfoundry.py",
-      "test": "tests/workspaces/test_commandfoundry.py",
-      "readme": "projects/03-cli-anything/README.md"
+      "source": "cheeku_infinity/workspaces/argcraft.py",
+      "test": "tests/workspaces/test_argcraft.py",
+      "readme": "projects/03-argcraft/README.md"
     },
     {
       "id": "rowcheck",
@@ -40,127 +40,127 @@
       "description": "JSONL dataset validation for model experiments",
       "source": "cheeku_infinity/workspaces/tinymind_lab.py",
       "test": "tests/workspaces/test_tinymind_lab.py",
-      "readme": "projects/04-minimind/README.md"
+      "readme": "projects/04-rowcheck/README.md"
     },
     {
       "id": "permitdock",
-      "module": "agentdock",
-      "import_name": "cheeku_infinity_agentdock",
+      "module": "permitdock",
+      "import_name": "cheeku_infinity_permitdock",
       "distribution_name": "cheeku-infinity-permitdock",
       "description": "Local coding-agent manifest and consent registry",
-      "source": "cheeku_infinity/agentdock.py",
-      "test": "tests/test_agentdock.py",
-      "readme": "projects/05-cursor-plugins/README.md"
+      "source": "cheeku_infinity/permitdock.py",
+      "test": "tests/test_permitdock.py",
+      "readme": "projects/05-permitdock/README.md"
     },
     {
       "id": "pagelens",
-      "module": "websift",
-      "import_name": "cheeku_infinity_websift",
+      "module": "pagelens",
+      "import_name": "cheeku_infinity_pagelens",
       "distribution_name": "cheeku-infinity-pagelens",
       "description": "Offline HTML extraction and safe link normalization",
-      "source": "cheeku_infinity/workspaces/websift.py",
-      "test": "tests/workspaces/test_websift.py",
-      "readme": "projects/06-websift/README.md"
+      "source": "cheeku_infinity/workspaces/pagelens.py",
+      "test": "tests/workspaces/test_pagelens.py",
+      "readme": "projects/06-pagelens/README.md"
     },
     {
       "id": "proxypilot",
-      "module": "edgepilot",
-      "import_name": "cheeku_infinity_edgepilot",
+      "module": "proxypilot",
+      "import_name": "cheeku_infinity_proxypilot",
       "distribution_name": "cheeku-infinity-proxypilot",
       "description": "Validated NGINX reverse-proxy configuration generator",
-      "source": "cheeku_infinity/workspaces/edgepilot.py",
-      "test": "tests/workspaces/test_edgepilot.py",
-      "readme": "projects/07-edgepilot/README.md"
+      "source": "cheeku_infinity/workspaces/proxypilot.py",
+      "test": "tests/workspaces/test_proxypilot.py",
+      "readme": "projects/07-proxypilot/README.md"
     },
     {
       "id": "timebench",
-      "module": "tensorbridge",
-      "import_name": "cheeku_infinity_tensorbridge",
+      "module": "timebench",
+      "import_name": "cheeku_infinity_timebench",
       "distribution_name": "cheeku-infinity-timebench",
       "description": "Callable latency benchmark and comparison utilities",
-      "source": "cheeku_infinity/workspaces/tensorbridge.py",
-      "test": "tests/workspaces/test_tensorbridge.py",
-      "readme": "projects/08-openvino/README.md"
+      "source": "cheeku_infinity/workspaces/timebench.py",
+      "test": "tests/workspaces/test_timebench.py",
+      "readme": "projects/08-timebench/README.md"
     },
     {
       "id": "nodeweave",
-      "module": "graphcraft",
-      "import_name": "cheeku_infinity_graphcraft",
+      "module": "nodeweave",
+      "import_name": "cheeku_infinity_nodeweave",
       "distribution_name": "cheeku-infinity-nodeweave",
       "description": "Structured Mermaid flowchart source generator",
-      "source": "cheeku_infinity/workspaces/graphcraft.py",
-      "test": "tests/workspaces/test_graphcraft.py",
-      "readme": "projects/09-diagram-design/README.md"
+      "source": "cheeku_infinity/workspaces/nodeweave.py",
+      "test": "tests/workspaces/test_nodeweave.py",
+      "readme": "projects/09-nodeweave/README.md"
     },
     {
       "id": "citeledger",
       "module": "pulse_research",
-      "import_name": "cheeku_infinity_pulseresearch",
+      "import_name": "cheeku_infinity_citeledger",
       "distribution_name": "cheeku-infinity-citeledger",
       "description": "Local source and claim evidence ledger",
       "source": "cheeku_infinity/workspaces/pulse_research.py",
       "test": "tests/workspaces/test_pulse_research.py",
-      "readme": "projects/10-last30days-skill/README.md"
+      "readme": "projects/10-citeledger/README.md"
     },
     {
       "id": "accesslens",
       "module": "interface_smith",
-      "import_name": "cheeku_infinity_interfacesmith",
+      "import_name": "cheeku_infinity_accesslens",
       "distribution_name": "cheeku-infinity-accesslens",
       "description": "Static HTML accessibility heuristic scanner",
       "source": "cheeku_infinity/workspaces/interface_smith.py",
       "test": "tests/workspaces/test_interface_smith.py",
-      "readme": "projects/11-stitch-skills/README.md"
+      "readme": "projects/11-accesslens/README.md"
     },
     {
       "id": "preshipcheck",
       "module": "release_guard",
-      "import_name": "cheeku_infinity_releaseguard",
+      "import_name": "cheeku_infinity_preshipcheck",
       "distribution_name": "cheeku-infinity-preshipcheck",
       "description": "Application release readiness preflight validator",
       "source": "cheeku_infinity/workspaces/release_guard.py",
       "test": "tests/workspaces/test_release_guard.py",
-      "readme": "projects/12-app-store-compliance/README.md"
+      "readme": "projects/12-preshipcheck/README.md"
     },
     {
       "id": "incidentflow",
       "module": "ops_compass",
-      "import_name": "cheeku_infinity_opscompass",
+      "import_name": "cheeku_infinity_incidentflow",
       "distribution_name": "cheeku-infinity-incidentflow",
       "description": "Incident timeline and postmortem report builder",
       "source": "cheeku_infinity/workspaces/ops_compass.py",
       "test": "tests/workspaces/test_ops_compass.py",
-      "readme": "projects/13-opensre/README.md"
+      "readme": "projects/13-incidentflow/README.md"
     },
     {
       "id": "noteharbor",
       "module": "atlas_desk",
-      "import_name": "cheeku_infinity_atlasdesk",
+      "import_name": "cheeku_infinity_noteharbor",
       "distribution_name": "cheeku-infinity-noteharbor",
       "description": "Local Markdown note vault",
       "source": "cheeku_infinity/workspaces/atlas_desk.py",
       "test": "tests/workspaces/test_atlas_desk.py",
-      "readme": "projects/14-atlasdesk/README.md"
+      "readme": "projects/14-noteharbor/README.md"
     },
     {
       "id": "hashfetch",
       "module": "fetch_nest",
-      "import_name": "cheeku_infinity_fetchnest",
+      "import_name": "cheeku_infinity_hashfetch",
       "distribution_name": "cheeku-infinity-hashfetch",
       "description": "HTTPS queue and SHA-256 local import verifier",
       "source": "cheeku_infinity/workspaces/fetch_nest.py",
       "test": "tests/workspaces/test_fetch_nest.py",
-      "readme": "projects/15-ghost-downloader-3/README.md"
+      "readme": "projects/15-hashfetch/README.md"
     },
     {
       "id": "cuesmith",
       "module": "clip_smith",
-      "import_name": "cheeku_infinity_clipsmith",
+      "import_name": "cheeku_infinity_cuesmith",
       "distribution_name": "cheeku-infinity-cuesmith",
       "description": "Timestamped media edit-decision-list generator",
       "source": "cheeku_infinity/workspaces/clip_smith.py",
       "test": "tests/workspaces/test_clip_smith.py",
-      "readme": "projects/16-autoclip/README.md"
+      "readme": "projects/16-cuesmith/README.md"
     }
   ]
 }
