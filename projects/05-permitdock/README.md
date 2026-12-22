@@ -1,8 +1,8 @@
-# AgentDock
+# PermitDock
 
 **Part of [CHEEKU INFINITY](../../README.md)** · Created by Mr.Cheeku
 
-AgentDock is a first-party, editor-agnostic registry for coding-agent extension manifests. It gives each extension a stable identity and records explicit user consent for declared permissions.
+PermitDock is a first-party, editor-agnostic registry for coding-agent extension manifests. It gives each extension a stable identity and records explicit user consent for declared permissions.
 
 ## Current implementation
 
@@ -16,7 +16,7 @@ AgentDock is a first-party, editor-agnostic registry for coding-agent extension 
 - Store data locally under ~/.cheeku-infinity/agentdock by default.
 - Support a custom data directory for testing or isolated use.
 
-**Important boundary:** AgentDock currently stores metadata and consent records only. It does not download, install, import, or execute extension code. A permission grant is a record of user consent, not a security certification or sandbox.
+**Important boundary:** PermitDock currently stores metadata and consent records only. It does not download, install, import, or execute extension code. A permission grant is a record of user consent, not a security certification or sandbox.
 
 ## Requirements
 
@@ -48,13 +48,13 @@ Run these commands from the CHEEKU INFINITY repository root.
 Validate a manifest without registering it:
 
 ~~~bash
-cheeku-infinity agentdock validate projects/05-cursor-plugins/examples/hello-world.json
+cheeku-infinity agentdock validate projects/05-permitdock/examples/hello-world.json
 ~~~
 
 Register a manifest:
 
 ~~~bash
-cheeku-infinity agentdock add projects/05-cursor-plugins/examples/hello-world.json
+cheeku-infinity agentdock add projects/05-permitdock/examples/hello-world.json
 ~~~
 
 List and inspect extensions:
@@ -91,7 +91,7 @@ cheeku-infinity agentdock --store ./agentdock-data list
 - audit.jsonl — registry, grant, revoke, and removal events.
 
 Writes to JSON state files use temporary files and atomic replacement. The audit file intentionally remains after an extension is removed.
-Before a registry or permission-state change, AgentDock checks that the complete event fits within the 25 MiB audit-log limit. When it cannot fit, the operation is rejected before changing the manifest or permission ledger. Registry reads and mutations are serialized through a process-local lock and an operating-system file lock, so concurrent cooperating processes do not overwrite each other's permission updates. Manual edits outside AgentDock are not coordinated, and the log is not cryptographically tamper-proof.
+Before a registry or permission-state change, PermitDock checks that the complete event fits within the 25 MiB audit-log limit. When it cannot fit, the operation is rejected before changing the manifest or permission ledger. Registry reads and mutations are serialized through a process-local lock and an operating-system file lock, so concurrent cooperating processes do not overwrite each other's permission updates. Manual edits outside PermitDock are not coordinated, and the log is not cryptographically tamper-proof.
 
 ## Security and limitations
 
@@ -101,7 +101,7 @@ Before a registry or permission-state change, AgentDock checks that the complete
 - process.execute, network.access, and workspace.write should be treated as high-impact requests.
 - Review an extension's source, publisher, dependencies, and requested permissions before granting consent.
 - Do not store API keys, passwords, tokens, or other secrets in extension manifests.
-- Registry reads and mutations are serialized through a process-local lock and an operating-system file lock, so concurrent cooperating processes do not overwrite permission updates. Manual edits outside AgentDock are not coordinated.
+- Registry reads and mutations are serialized through a process-local lock and an operating-system file lock, so concurrent cooperating processes do not overwrite permission updates. Manual edits outside PermitDock are not coordinated.
 
 ## Tests
 
@@ -111,7 +111,7 @@ Run the complete repository test suite:
 python -m pytest -q
 ~~~
 
-AgentDock-specific tests are in tests/test_agentdock.py.
+PermitDock-specific tests are in tests/test_agentdock.py.
 
 ## Roadmap
 
