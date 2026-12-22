@@ -148,7 +148,7 @@ class CliTests(unittest.TestCase):
                 encoding="utf-8",
             )
             code, output, error = self.run_cli(
-                ["sentinel", "scan", str(scan_root), "--json"]
+                ["keysweep", "scan", str(scan_root), "--json"]
             )
             self.assertEqual(code, 0, error)
             self.assertEqual(json.loads(output)["finding_count"], 1)
@@ -183,8 +183,8 @@ class CliTests(unittest.TestCase):
             self.assertEqual(json.loads(output)["count"], 3)
 
             dataset = root / "dataset.jsonl"
-            dataset.write_text('{"text":"sample"}\\n', encoding="utf-8")
-            code, output, error = self.run_cli(["tinymind", "validate", str(dataset)])
+            dataset.write_text('{"text":"sample"}\n', encoding="utf-8")
+            code, output, error = self.run_cli(["rowcheck", "validate", str(dataset)])
             self.assertEqual(code, 0, error)
             self.assertEqual(json.loads(output)["valid_rows"], 1)
 
