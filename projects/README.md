@@ -6,22 +6,22 @@ All sixteen entries below are internal projects maintained in this repository. T
 
 | ID | Project | Folder | Purpose |
 |---|---|---|---|
-| sentinel-audit | KeySweep | 01-claude-bughunter | Authorized security review |
-| forgeflow | PlanSmith | 02-superpowers | Software engineering workflows |
-| commandfoundry | ArgCraft | 03-cli-anything | CLI design and generation |
-| tinymind-lab | RowCheck | 04-minimind | Small-model experimentation |
-| agentdock | PermitDock | 05-cursor-plugins | Coding-agent extension management |
-| websift | PageLens | 06-firecrawl | Web extraction and source tracking |
-| edgepilot | ProxyPilot | 07-nginx | Reverse-proxy configuration |
-| tensorbridge | TimeBench | 08-openvino | Inference benchmarking |
-| graphcraft | NodeWeave | 09-diagram-design | Diagram authoring |
-| pulseresearch | CiteLedger | 10-last30days-skill | Research and evidence management |
-| interfacesmith | AccessLens | 11-stitch-skills | UI/UX design workflows |
-| releaseguard | PreShipCheck | 12-app-store-compliance | Release readiness |
-| opscompass | IncidentFlow | 13-opensre | Operations and reliability |
-| atlasdesk | NoteHarbor | 14-affine | Notes and linked knowledge |
-| fetchnest | HashFetch | 15-ghost-downloader-3 | Download management |
-| clipsmith | CueSmith | 16-autoclip | Media clipping workflows |
+| keysweep | KeySweep | 01-keysweep | Authorized security review |
+| plansmith | PlanSmith | 02-plansmith | Software engineering workflows |
+| argcraft | ArgCraft | 03-argcraft | CLI design and generation |
+| rowcheck | RowCheck | 04-rowcheck | Small-model experimentation |
+| permitdock | PermitDock | 05-permitdock | Coding-agent extension management |
+| pagelens | PageLens | 06-firecrawl | Web extraction and source tracking |
+| proxypilot | ProxyPilot | 07-nginx | Reverse-proxy configuration |
+| timebench | TimeBench | 08-timebench | Inference benchmarking |
+| nodeweave | NodeWeave | 09-nodeweave | Diagram authoring |
+| citeledger | CiteLedger | 10-citeledger | Research and evidence management |
+| accesslens | AccessLens | 11-accesslens | UI/UX design workflows |
+| preshipcheck | PreShipCheck | 12-preshipcheck | Release readiness |
+| incidentflow | IncidentFlow | 13-incidentflow | Operations and reliability |
+| noteharbor | NoteHarbor | 14-affine | Notes and linked knowledge |
+| hashfetch | HashFetch | 15-hashfetch | Download management |
+| cuesmith | CueSmith | 16-cuesmith | Media clipping workflows |
 
 ## Current implementation status
 
