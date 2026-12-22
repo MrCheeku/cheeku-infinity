@@ -117,6 +117,20 @@ class CliTests(unittest.TestCase):
             self.assertIn("Unable to read workspace documentation", error)
             self.assertIn("access denied", error)
 
+    def test_interactive_browse_handles_invalid_choice_and_opens_readme(self):
+        answers = iter(["0", "2", "o", "q"])
+        output = io.StringIO()
+        with (
+            patch("builtins.input", side_effect=lambda _prompt: next(answers)),
+            contextlib.redirect_stdout(output),
+        ):
+            code = main(["browse"])
+
+        self.assertEqual(code, 0)
+        self.assertIn("Enter a number from 1 to 16", output.getvalue())
+        self.assertIn("PlanSmith", output.getvalue())
+        self.assertIn("Engineering task plans", output.getvalue())
+
     def test_doctor_checks_all_workspaces(self):
         code, output, _ = self.run_cli(["doctor"])
         self.assertEqual(code, 0)
