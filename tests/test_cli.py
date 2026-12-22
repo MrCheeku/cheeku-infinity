@@ -25,25 +25,25 @@ class CliTests(unittest.TestCase):
     def test_filter_by_kind_and_domain(self):
         code, output, _ = self.run_cli(["list", "--kind", "application"])
         self.assertEqual(code, 0)
-        self.assertIn("atlasdesk", output)
-        self.assertNotIn("websift", output)
+        self.assertIn("noteharbor", output)
+        self.assertNotIn("pagelens", output)
         code, output, _ = self.run_cli(["list", "--domain", "research"])
         self.assertEqual(code, 0)
-        self.assertIn("pulseresearch", output)
+        self.assertIn("citeledger", output)
 
     def test_info_and_unknown_workspace(self):
-        code, output, _ = self.run_cli(["info", "forgeflow"])
+        code, output, _ = self.run_cli(["info", "plansmith"])
         self.assertEqual(code, 0)
-        self.assertIn("ForgeFlow", output)
+        self.assertIn("PlanSmith", output)
         self.assertNotIn("github.com", output)
         code, _, error = self.run_cli(["info", "missing"])
         self.assertEqual(code, 2)
         self.assertIn("Unknown workspace", error)
 
     def test_open_prints_internal_documentation(self):
-        code, output, _ = self.run_cli(["open", "forgeflow"])
+        code, output, _ = self.run_cli(["open", "plansmith"])
         self.assertEqual(code, 0)
-        self.assertIn("ForgeFlow", output)
+        self.assertIn("PlanSmith", output)
 
     def test_open_unknown_and_missing_readme(self):
         code, _, error = self.run_cli(["open", "missing"])
@@ -157,7 +157,7 @@ class CliTests(unittest.TestCase):
             plan_path = root / "plan.json"
             code, _, error = self.run_cli(
                 [
-                    "forgeflow",
+                    "plansmith",
                     "create",
                     str(plan_path),
                     "--project",
@@ -167,7 +167,7 @@ class CliTests(unittest.TestCase):
                 ]
             )
             self.assertEqual(code, 0, error)
-            code, output, error = self.run_cli(["forgeflow", "progress", str(plan_path)])
+            code, output, error = self.run_cli(["plansmith", "progress", str(plan_path)])
             self.assertEqual(code, 0, error)
             self.assertIn("todo", output)
 
@@ -177,7 +177,7 @@ class CliTests(unittest.TestCase):
                 encoding="utf-8",
             )
             code, output, error = self.run_cli(
-                ["commandfoundry", "parse", str(command_spec), "--count", "3"]
+                ["argcraft", "parse", str(command_spec), "--count", "3"]
             )
             self.assertEqual(code, 0, error)
             self.assertEqual(json.loads(output)["count"], 3)
@@ -194,14 +194,14 @@ class CliTests(unittest.TestCase):
                 encoding="utf-8",
             )
             code, output, error = self.run_cli(
-                ["websift", "extract", str(html_file), "--base-url", "https://example.com"]
+                ["pagelens", "extract", str(html_file), "--base-url", "https://example.com"]
             )
             self.assertEqual(code, 0, error)
             self.assertEqual(json.loads(output)["title"], "Demo")
 
             code, output, error = self.run_cli(
                 [
-                    "edgepilot",
+                    "proxypilot",
                     "generate",
                     "--server-name",
                     "example.com",
@@ -213,7 +213,7 @@ class CliTests(unittest.TestCase):
             self.assertIn("server_name example.com;", output)
 
             code, output, error = self.run_cli(
-                ["tensorbridge", "benchmark", "--operation", "sha256", "--repetitions", "2"]
+                ["timebench", "benchmark", "--operation", "sha256", "--repetitions", "2"]
             )
             self.assertEqual(code, 0, error)
             self.assertEqual(json.loads(output)["repetitions"], 2)
@@ -232,14 +232,14 @@ class CliTests(unittest.TestCase):
                 ),
                 encoding="utf-8",
             )
-            code, output, error = self.run_cli(["graphcraft", "generate", str(graph_spec)])
+            code, output, error = self.run_cli(["nodeweave", "generate", str(graph_spec)])
             self.assertEqual(code, 0, error)
             self.assertIn("flowchart LR", output)
 
             ledger = root / "evidence.json"
             code, output, error = self.run_cli(
                 [
-                    "pulseresearch",
+                    "citeledger",
                     "--ledger",
                     str(ledger),
                     "add",
@@ -252,7 +252,7 @@ class CliTests(unittest.TestCase):
             self.assertEqual(code, 0, error)
             self.assertEqual(json.loads(output)["id"], "E0001")
 
-            code, output, error = self.run_cli(["interfacesmith", "audit", str(html_file)])
+            code, output, error = self.run_cli(["accesslens", "audit", str(html_file)])
             self.assertEqual(code, 0, error)
             self.assertTrue(json.loads(output)["passed"])
 
@@ -274,7 +274,7 @@ class CliTests(unittest.TestCase):
                 encoding="utf-8",
             )
             code, output, error = self.run_cli(
-                ["releaseguard", "check", str(release_manifest), "--root", str(root)]
+                ["preshipcheck", "check", str(release_manifest), "--root", str(root)]
             )
             self.assertEqual(code, 0, error)
             self.assertTrue(json.loads(output)["ready"])
@@ -298,7 +298,7 @@ class CliTests(unittest.TestCase):
                 encoding="utf-8",
             )
             code, output, error = self.run_cli(
-                ["opscompass", "report", str(incident_spec), "--json"]
+                ["incidentflow", "report", str(incident_spec), "--json"]
             )
             self.assertEqual(code, 0, error)
             self.assertEqual(json.loads(output)["events"][0]["description"], "Detected")
@@ -306,7 +306,7 @@ class CliTests(unittest.TestCase):
             vault_path = root / "vault"
             code, _, error = self.run_cli(
                 [
-                    "atlasdesk",
+                    "noteharbor",
                     "--vault",
                     str(vault_path),
                     "create",
@@ -318,7 +318,7 @@ class CliTests(unittest.TestCase):
             )
             self.assertEqual(code, 0, error)
             code, output, error = self.run_cli(
-                ["atlasdesk", "--vault", str(vault_path), "search", "body"]
+                ["noteharbor", "--vault", str(vault_path), "search", "body"]
             )
             self.assertEqual(code, 0, error)
             self.assertEqual(json.loads(output), ["first-note"])
@@ -326,7 +326,7 @@ class CliTests(unittest.TestCase):
             queue_path = root / "queue"
             code, output, error = self.run_cli(
                 [
-                    "fetchnest",
+                    "hashfetch",
                     "--queue",
                     str(queue_path),
                     "enqueue",
@@ -354,7 +354,7 @@ class CliTests(unittest.TestCase):
                 ),
                 encoding="utf-8",
             )
-            code, output, error = self.run_cli(["clipsmith", "export", str(clip_spec)])
+            code, output, error = self.run_cli(["cuesmith", "export", str(clip_spec)])
             self.assertEqual(code, 0, error)
             self.assertEqual(json.loads(output)["clips"][0]["title"], "Highlight")
 
