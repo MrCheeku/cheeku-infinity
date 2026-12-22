@@ -1,11 +1,14 @@
-"""First-party CHEEKU INFINITY workspace registry.
+"First-party CHEEKU INFINITY workspace registry.
 
 Every entry resolves to code and documentation maintained in this repository.
 The registry intentionally contains no links to external project repositories.
 """
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+_PACKAGE_ROOT = Path(__file__).resolve().parent
+# In a wheel, the workspace documentation is installed inside this package.
+# In a source checkout, the canonical project folders remain at repository root.
+ROOT = _PACKAGE_ROOT if (_PACKAGE_ROOT / "projects").is_dir() else _PACKAGE_ROOT.parent
 
 PROJECTS = [
     {"id":"sentinel-audit","name":"Sentinel Audit","path":"projects/01-claude-bughunter","kind":"tool","domain":"Cybersecurity","description":"Read-only local source scanner for common credential assignments, AWS access-key patterns, and private-key markers.","status":"mvp"},
