@@ -606,7 +606,7 @@ def build_parser() -> argparse.ArgumentParser:
     report.set_defaults(handler=cmd_incidentflow)
 
     atlasdesk = sub.add_parser("noteharbor", help="Manage a local Markdown note vault")
-    atlasdesk.add_argument("--vault", default=str(Path.home() / ".cheeku-infinity" / "noteharbor"))
+    atlasdesk.add_argument("--vault", default=str(Path.home() / ".cheeku-infinity" / "atlasdesk"))
     atlas_sub = atlasdesk.add_subparsers(dest="noteharbor_command", required=True)
     atlas_list = atlas_sub.add_parser("list", help="List note IDs")
     atlas_list.set_defaults(handler=cmd_noteharbor)
@@ -627,7 +627,7 @@ def build_parser() -> argparse.ArgumentParser:
     atlas_delete.set_defaults(handler=cmd_noteharbor)
 
     fetchnest = sub.add_parser("hashfetch", help="Manage HTTPS download jobs and verify local files")
-    fetchnest.add_argument("--queue", default=str(Path.home() / ".cheeku-infinity" / "hashfetch"))
+    fetchnest.add_argument("--queue", default=str(Path.home() / ".cheeku-infinity" / "fetchnest"))
     fetch_sub = fetchnest.add_subparsers(dest="hashfetch_command", required=True)
     fetch_enqueue = fetch_sub.add_parser("enqueue", help="Add an HTTPS transfer job")
     fetch_enqueue.add_argument("url")
