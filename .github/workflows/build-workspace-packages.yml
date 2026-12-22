@@ -59,7 +59,7 @@ jobs:
       - name: Install the built wheel in a clean environment
         shell: bash
         env:
-          WORKSPACE_ID: \${{ matrix.workspace }}
+          WORKSPACE_ID: ${{ matrix.workspace }}
         run: |
           import_name="$(python -c 'import json, os; data=json.load(open("packages/workspaces.json", encoding="utf-8")); print(next(item["import_name"] for item in data["workspaces"] if item["id"] == os.environ["WORKSPACE_ID"]))')"
           python -m venv "$RUNNER_TEMP/workspace-clean-env"
