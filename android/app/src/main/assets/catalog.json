@@ -53,7 +53,7 @@
     {
       "id": "websift",
       "name": "WebSift",
-      "path": "projects/06-firecrawl",
+      "path": "projects/06-websift",
       "kind": "tool",
       "domain": "Research & Web Data",
       "description": "Extract page title, visible text, and normalized HTTP(S) links from supplied HTML.",
@@ -62,7 +62,7 @@
     {
       "id": "edgepilot",
       "name": "EdgePilot",
-      "path": "projects/07-nginx",
+      "path": "projects/07-edgepilot",
       "kind": "tool",
       "domain": "Infrastructure & Networking",
       "description": "Generate a basic NGINX reverse-proxy configuration after validating hostnames, ports, and size limits.",
@@ -125,7 +125,7 @@
     {
       "id": "atlasdesk",
       "name": "AtlasDesk",
-      "path": "projects/14-affine",
+      "path": "projects/14-atlasdesk",
       "kind": "application",
       "domain": "Productivity",
       "description": "Create and search local Markdown notes using safe IDs, tags, list, read, and delete operations.",
