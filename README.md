@@ -274,14 +274,14 @@ python -m pip install -e ".[dev]"
 | `cheeku-infinity info <id>` | Show details for a workspace |
 | `cheeku-infinity open <id>` | Print the selected workspace's own README |
 | `cheeku-infinity doctor` | Verify all registered workspace folders and documentation |
-| `cheeku-infinity sentinel scan <folder> --json` | Scan local files for exposed secrets; redact every match |
+| `cheeku-infinity keysweep scan <folder> --json` | Scan local files for exposed secrets; redact every match |
 | `cheeku-infinity plansmith create <file> --project <name> --task <title>` | Create a task plan |
 | `cheeku-infinity plansmith progress <file>` | Summarize task progress |
 | `cheeku-infinity plansmith transition <file> <task-id> <state>` | Update a task state |
 | `cheeku-infinity argcraft validate <spec.json>` | Validate a declarative CLI specification |
 | `cheeku-infinity argcraft generate <spec.json>` | Generate parser help from a specification |
 | `cheeku-infinity argcraft parse <spec.json> -- <args>` | Parse arguments with the generated parser |
-| `cheeku-infinity tinymind validate <dataset.jsonl>` | Validate a JSONL dataset and report its statistics |
+| `cheeku-infinity rowcheck validate <dataset.jsonl>` | Validate a JSONL dataset and report its statistics |
 | `cheeku-infinity permitdock validate <manifest>` | Validate an extension manifest |
 | `cheeku-infinity permitdock add <manifest>` | Register manifest metadata without running code |
 | `cheeku-infinity permitdock list --json` | List registered extensions as JSON |
@@ -309,8 +309,8 @@ python -m pip install -e ".[dev]"
 Examples:
 
 ```bash
-cheeku-infinity sentinel scan ./project --json
-cheeku-infinity tinymind validate dataset.jsonl
+cheeku-infinity keysweep scan ./project --json
+cheeku-infinity rowcheck validate dataset.jsonl
 cheeku-infinity nodeweave generate diagram.json
 cheeku-infinity cuesmith export highlights.json --format csv
 cheeku-infinity incidentflow report incident.json
