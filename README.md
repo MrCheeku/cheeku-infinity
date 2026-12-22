@@ -226,8 +226,8 @@ python -m pip install .
 
 ```bash
 cheeku-infinity list
-cheeku-infinity info forgeflow
-cheeku-infinity open forgeflow
+cheeku-infinity info plansmith
+cheeku-infinity open plansmith
 cheeku-infinity doctor
 ```
 
@@ -275,45 +275,45 @@ python -m pip install -e ".[dev]"
 | `cheeku-infinity open <id>` | Print the selected workspace's own README |
 | `cheeku-infinity doctor` | Verify all registered workspace folders and documentation |
 | `cheeku-infinity sentinel scan <folder> --json` | Scan local files for exposed secrets; redact every match |
-| `cheeku-infinity forgeflow create <file> --project <name> --task <title>` | Create a task plan |
-| `cheeku-infinity forgeflow progress <file>` | Summarize task progress |
-| `cheeku-infinity forgeflow transition <file> <task-id> <state>` | Update a task state |
-| `cheeku-infinity commandfoundry validate <spec.json>` | Validate a declarative CLI specification |
-| `cheeku-infinity commandfoundry generate <spec.json>` | Generate parser help from a specification |
-| `cheeku-infinity commandfoundry parse <spec.json> -- <args>` | Parse arguments with the generated parser |
+| `cheeku-infinity plansmith create <file> --project <name> --task <title>` | Create a task plan |
+| `cheeku-infinity plansmith progress <file>` | Summarize task progress |
+| `cheeku-infinity plansmith transition <file> <task-id> <state>` | Update a task state |
+| `cheeku-infinity argcraft validate <spec.json>` | Validate a declarative CLI specification |
+| `cheeku-infinity argcraft generate <spec.json>` | Generate parser help from a specification |
+| `cheeku-infinity argcraft parse <spec.json> -- <args>` | Parse arguments with the generated parser |
 | `cheeku-infinity tinymind validate <dataset.jsonl>` | Validate a JSONL dataset and report its statistics |
-| `cheeku-infinity agentdock validate <manifest>` | Validate an extension manifest |
-| `cheeku-infinity agentdock add <manifest>` | Register manifest metadata without running code |
-| `cheeku-infinity agentdock list --json` | List registered extensions as JSON |
-| `cheeku-infinity agentdock inspect <id>` | Inspect declared and granted permissions |
-| `cheeku-infinity agentdock grant <id> <permission>` | Record explicit permission consent |
-| `cheeku-infinity agentdock revoke <id> <permission>` | Revoke permission consent |
-| `cheeku-infinity agentdock remove <id>` | Remove an extension manifest and grants |
-| `cheeku-infinity websift extract <html> --base-url <url>` | Extract title, visible text and links from saved HTML |
-| `cheeku-infinity edgepilot generate --server-name <host> --upstream <host:port>` | Generate a validated NGINX reverse-proxy config |
-| `cheeku-infinity tensorbridge benchmark --operation sha256` | Benchmark a bounded built-in operation |
-| `cheeku-infinity tensorbridge rank <results.json>` | Rank saved benchmark results by median latency |
-| `cheeku-infinity graphcraft generate <spec.json>` | Generate a Mermaid flowchart |
-| `cheeku-infinity pulseresearch --ledger <file> add --claim <text> --source-url <url>` | Add a claim and its source to a local evidence ledger |
-| `cheeku-infinity pulseresearch --ledger <file> list` | List evidence records |
-| `cheeku-infinity interfacesmith audit <html>` | Run accessibility heuristics on saved HTML |
-| `cheeku-infinity releaseguard check <manifest.json> --root <folder>` | Validate release metadata and a local artifact |
-| `cheeku-infinity opscompass report <incident.json>` | Generate a timezone-aware incident report |
-| `cheeku-infinity atlasdesk --vault <folder> list` | List local Markdown notes |
-| `cheeku-infinity atlasdesk --vault <folder> create <id> <title> --content <text>` | Create a Markdown note |
-| `cheeku-infinity atlasdesk --vault <folder> search <text>` | Search note contents |
-| `cheeku-infinity fetchnest --queue <folder> enqueue <https-url> <filename>` | Queue a download job for an external transfer client |
-| `cheeku-infinity fetchnest --queue <folder> verify-file <job-id> <file>` | Verify and import a transferred file using SHA-256 |
-| `cheeku-infinity clipsmith export <spec.json> --format csv` | Export highlight candidates as CSV or JSON |
+| `cheeku-infinity permitdock validate <manifest>` | Validate an extension manifest |
+| `cheeku-infinity permitdock add <manifest>` | Register manifest metadata without running code |
+| `cheeku-infinity permitdock list --json` | List registered extensions as JSON |
+| `cheeku-infinity permitdock inspect <id>` | Inspect declared and granted permissions |
+| `cheeku-infinity permitdock grant <id> <permission>` | Record explicit permission consent |
+| `cheeku-infinity permitdock revoke <id> <permission>` | Revoke permission consent |
+| `cheeku-infinity permitdock remove <id>` | Remove an extension manifest and grants |
+| `cheeku-infinity pagelens extract <html> --base-url <url>` | Extract title, visible text and links from saved HTML |
+| `cheeku-infinity proxypilot generate --server-name <host> --upstream <host:port>` | Generate a validated NGINX reverse-proxy config |
+| `cheeku-infinity timebench benchmark --operation sha256` | Benchmark a bounded built-in operation |
+| `cheeku-infinity timebench rank <results.json>` | Rank saved benchmark results by median latency |
+| `cheeku-infinity nodeweave generate <spec.json>` | Generate a Mermaid flowchart |
+| `cheeku-infinity citeledger --ledger <file> add --claim <text> --source-url <url>` | Add a claim and its source to a local evidence ledger |
+| `cheeku-infinity citeledger --ledger <file> list` | List evidence records |
+| `cheeku-infinity accesslens audit <html>` | Run accessibility heuristics on saved HTML |
+| `cheeku-infinity preshipcheck check <manifest.json> --root <folder>` | Validate release metadata and a local artifact |
+| `cheeku-infinity incidentflow report <incident.json>` | Generate a timezone-aware incident report |
+| `cheeku-infinity noteharbor --vault <folder> list` | List local Markdown notes |
+| `cheeku-infinity noteharbor --vault <folder> create <id> <title> --content <text>` | Create a Markdown note |
+| `cheeku-infinity noteharbor --vault <folder> search <text>` | Search note contents |
+| `cheeku-infinity hashfetch --queue <folder> enqueue <https-url> <filename>` | Queue a download job for an external transfer client |
+| `cheeku-infinity hashfetch --queue <folder> verify-file <job-id> <file>` | Verify and import a transferred file using SHA-256 |
+| `cheeku-infinity cuesmith export <spec.json> --format csv` | Export highlight candidates as CSV or JSON |
 
 Examples:
 
 ```bash
 cheeku-infinity sentinel scan ./project --json
 cheeku-infinity tinymind validate dataset.jsonl
-cheeku-infinity graphcraft generate diagram.json
-cheeku-infinity clipsmith export highlights.json --format csv
-cheeku-infinity opscompass report incident.json
+cheeku-infinity nodeweave generate diagram.json
+cheeku-infinity cuesmith export highlights.json --format csv
+cheeku-infinity incidentflow report incident.json
 ```
 
 Workspace commands use the functionality already provided by each module. PageLens extracts from a local HTML file and makes no network requests; HashFetch queues metadata and verifies a file supplied by a separate transfer client. Use `--help` after any command for its complete options.
@@ -341,8 +341,8 @@ Run the CLI health check and inspect the PermitDock registry:
 
 ```bash
 cheeku-infinity doctor
-cheeku-infinity agentdock list
-cheeku-infinity agentdock validate projects/05-permitdock/examples/hello-world.json
+cheeku-infinity permitdock list
+cheeku-infinity permitdock validate projects/05-permitdock/examples/hello-world.json
 ```
 
 GitHub Actions runs the full test suite against Python 3.10, 3.11, 3.12, and 3.13. Focused workspace tests run in the [Workspace Quality workflow](.github/workflows/workspace-quality.yml); project source bundles use the manual [Release Workspace workflow](.github/workflows/release-workspace.yml).
@@ -358,8 +358,8 @@ Build one workspace package locally:
 ```bash
 python -m pip install build twine
 python scripts/build_workspace_package.py --list
-python scripts/build_workspace_package.py --workspace sentinel-audit --version 0.1.0 --output-dir dist/sentinel-audit --run-tests
-python -m twine check dist/sentinel-audit/*
+python scripts/build_workspace_package.py --workspace keysweep --version 0.1.0 --output-dir dist/keysweep --run-tests
+python -m twine check dist/keysweep/*
 ```
 
 GitHub Actions builds each of the 16 packages in its own matrix job, runs its focused tests, validates the wheel and source archive, and uploads the artifacts. The manual **Publish Workspace GitHub Release** workflow can attach a selected workspace's distributions to a separately tagged GitHub Release.
@@ -378,28 +378,28 @@ cheeku-infinity/
 │
 ├── cheeku_infinity/
 │   ├── __init__.py
-│   ├── agentdock.py
+│   ├── permitdock.py
 │   ├── workspaces/              # 15 additional isolated MVP modules
 │   ├── catalog.py
 │   └── cli.py
 │
 ├── projects/
-│   ├── 01-claude-bughunter/      # KeySweep
-│   ├── 02-superpowers/          # PlanSmith
-│   ├── 03-cli-anything/         # ArgCraft
-│   ├── 04-minimind/             # RowCheck
-│   ├── 05-cursor-plugins/       # PermitDock
+│   ├── 01-keysweep/      # KeySweep
+│   ├── 02-plansmith/          # PlanSmith
+│   ├── 03-argcraft/         # ArgCraft
+│   ├── 04-rowcheck/             # RowCheck
+│   ├── 05-permitdock/       # PermitDock
 │   ├── 06-firecrawl/            # PageLens
 │   ├── 07-nginx/                # ProxyPilot
-│   ├── 08-openvino/             # TimeBench
-│   ├── 09-diagram-design/       # NodeWeave
-│   ├── 10-last30days-skill/     # CiteLedger
-│   ├── 11-stitch-skills/        # AccessLens
-│   ├── 12-app-store-compliance/ # PreShipCheck
-│   ├── 13-opensre/              # IncidentFlow
+│   ├── 08-timebench/             # TimeBench
+│   ├── 09-nodeweave/       # NodeWeave
+│   ├── 10-citeledger/     # CiteLedger
+│   ├── 11-accesslens/        # AccessLens
+│   ├── 12-preshipcheck/ # PreShipCheck
+│   ├── 13-incidentflow/              # IncidentFlow
 │   ├── 14-affine/               # NoteHarbor
-│   ├── 15-ghost-downloader-3/   # HashFetch
-│   └── 16-autoclip/             # CueSmith
+│   ├── 15-hashfetch/   # HashFetch
+│   └── 16-cuesmith/             # CueSmith
 │
 ├── docs/
 │   ├── AGENTDOCK.md
@@ -411,7 +411,7 @@ cheeku-infinity/
 │   └── build_workspace_package.py
 ├── tests/
 │   ├── workspaces/              # Focused tests for the 15 additional MVPs
-│   ├── test_agentdock.py
+│   ├── test_permitdock.py
 │   ├── test_package_builder.py
 │   ├── test_production_hardening.py
 │   ├── test_catalog.py
