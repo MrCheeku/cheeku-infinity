@@ -11,7 +11,7 @@ def test_dataset_validator_counts_valid_duplicate_and_invalid_rows(tmp_path):
 
 def test_dataset_validator_empty_data_and_bad_configuration(tmp_path):
     path = tmp_path / "empty.jsonl"
-path.write_text("\n", encoding="utf-8")
+    path.write_text("\n", encoding="utf-8")
     assert validate_jsonl(path).average_characters == 0
-    with raises(ValueError):
+    with pytest.raises(ValueError):
         validate_jsonl(path, text_field="")
