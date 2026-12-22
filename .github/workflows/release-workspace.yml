@@ -8,22 +8,22 @@ on:
         required: true
         type: choice
         options:
-          - sentinel-audit
-          - forgeflow
-          - commandfoundry
-          - tinymind-lab
-          - websift
-          - edgepilot
-          - tensorbridge
-          - graphcraft
-          - pulseresearch
-          - interfacesmith
-          - releaseguard
-          - opscompass
-          - atlasdesk
-          - fetchnest
-          - clipsmith
-          - agentdock
+          - keysweep
+          - plansmith
+          - argcraft
+          - rowcheck
+          - pagelens
+          - proxypilot
+          - timebench
+          - nodeweave
+          - citeledger
+          - accesslens
+          - preshipcheck
+          - incidentflow
+          - noteharbor
+          - hashfetch
+          - cuesmith
+          - permitdock
       version:
         description: Source bundle version (example 0.1.0)
         required: true
@@ -51,25 +51,25 @@ jobs:
         shell: bash
         run: |
           case "$WORKSPACE_ID" in
-            sentinel-audit) test_file=sentinel_audit ;;
-            forgeflow) test_file=forgeflow ;;
-            commandfoundry) test_file=commandfoundry ;;
-            tinymind-lab) test_file=tinymind_lab ;;
-            websift) test_file=websift ;;
-            edgepilot) test_file=edgepilot ;;
-            tensorbridge) test_file=tensorbridge ;;
-            graphcraft) test_file=graphcraft ;;
-            pulseresearch) test_file=pulse_research ;;
-            interfacesmith) test_file=interface_smith ;;
-            releaseguard) test_file=release_guard ;;
-            opscompass) test_file=ops_compass ;;
-            atlasdesk) test_file=atlas_desk ;;
-            fetchnest) test_file=fetch_nest ;;
-            clipsmith) test_file=clip_smith ;;
-            agentdock) test_file=agentdock ;;
+            keysweep) test_file=sentinel_audit ;;
+            plansmith) test_file=forgeflow ;;
+            argcraft) test_file=commandfoundry ;;
+            rowcheck) test_file=tinymind_lab ;;
+            pagelens) test_file=websift ;;
+            proxypilot) test_file=edgepilot ;;
+            timebench) test_file=tensorbridge ;;
+            nodeweave) test_file=graphcraft ;;
+            citeledger) test_file=pulse_research ;;
+            accesslens) test_file=interface_smith ;;
+            preshipcheck) test_file=release_guard ;;
+            incidentflow) test_file=ops_compass ;;
+            noteharbor) test_file=atlas_desk ;;
+            hashfetch) test_file=fetch_nest ;;
+            cuesmith) test_file=clip_smith ;;
+            permitdock) test_file=agentdock ;;
             *) echo "Unsupported workspace"; exit 1 ;;
           esac
-          if [ "$WORKSPACE_ID" = "agentdock" ]; then
+          if [ "$WORKSPACE_ID" = "permitdock" ]; then
             python -m pytest -q tests/test_agentdock.py
           else
             python -m pytest -q "tests/workspaces/test_${test_file}.py"
@@ -78,25 +78,25 @@ jobs:
         shell: bash
         run: |
           case "$WORKSPACE_ID" in
-            sentinel-audit) module=sentinel_audit; project=01-claude-bughunter ;;
-            forgeflow) module=forgeflow; project=02-superpowers ;;
-            commandfoundry) module=commandfoundry; project=03-cli-anything ;;
-            tinymind-lab) module=tinymind_lab; project=04-minimind ;;
-            websift) module=websift; project=06-firecrawl ;;
-            edgepilot) module=edgepilot; project=07-nginx ;;
-            tensorbridge) module=tensorbridge; project=08-openvino ;;
-            graphcraft) module=graphcraft; project=09-diagram-design ;;
-            pulseresearch) module=pulse_research; project=10-last30days-skill ;;
-            interfacesmith) module=interface_smith; project=11-stitch-skills ;;
-            releaseguard) module=release_guard; project=12-app-store-compliance ;;
-            opscompass) module=ops_compass; project=13-opensre ;;
-            atlasdesk) module=atlas_desk; project=14-affine ;;
-            fetchnest) module=fetch_nest; project=15-ghost-downloader-3 ;;
-            clipsmith) module=clip_smith; project=16-autoclip ;;
-            agentdock) module=agentdock; project=05-cursor-plugins ;;
+            keysweep) module=sentinel_audit; project=01-keysweep ;;
+            plansmith) module=forgeflow; project=02-plansmith ;;
+            argcraft) module=commandfoundry; project=03-argcraft ;;
+            rowcheck) module=tinymind_lab; project=04-rowcheck ;;
+            pagelens) module=websift; project=06-pagelens ;;
+            proxypilot) module=edgepilot; project=07-proxypilot ;;
+            timebench) module=tensorbridge; project=08-timebench ;;
+            nodeweave) module=graphcraft; project=09-nodeweave ;;
+            citeledger) module=pulse_research; project=10-citeledger ;;
+            accesslens) module=interface_smith; project=11-accesslens ;;
+            preshipcheck) module=release_guard; project=12-preshipcheck ;;
+            incidentflow) module=ops_compass; project=13-incidentflow ;;
+            noteharbor) module=atlas_desk; project=14-noteharbor ;;
+            hashfetch) module=fetch_nest; project=15-hashfetch ;;
+            cuesmith) module=clip_smith; project=16-cuesmith ;;
+            permitdock) module=agentdock; project=05-permitdock ;;
           esac
           mkdir -p bundle
-          if [ "$WORKSPACE_ID" = "agentdock" ]; then
+          if [ "$WORKSPACE_ID" = "permitdock" ]; then
             cp cheeku_infinity/agentdock.py bundle/
             cp tests/test_agentdock.py bundle/
           else

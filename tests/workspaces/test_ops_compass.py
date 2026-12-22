@@ -9,7 +9,10 @@ def test_incident_orders_events_and_exports_report():
     assert len(incident.to_dict()["events"]) == 2
 
 def test_incident_rejects_bad_severity_and_naive_or_early_timestamps():
-    with pytest.raises(ValueError): Incident("INC","Outage","SEV0","2026-01-01T10:00:00Z")
+    with pytest.raises(ValueError):
+        Incident("INC","Outage","SEV0","2026-01-01T10:00:00Z")
     incident = Incident("INC-2","Outage","SEV1","2026-01-01T10:00:00Z")
-    with pytest.raises(ValueError): incident.add_event("Early","2025-12-31T23:00:00Z")
-    with pytest.raises(ValueError): incident.add_event("Naive","2026-01-01T10:10:00")
+    with pytest.raises(ValueError):
+        incident.add_event("Early","2025-12-31T23:00:00Z")
+    with pytest.raises(ValueError):
+        incident.add_event("Naive","2026-01-01T10:10:00")

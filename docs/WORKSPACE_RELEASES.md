@@ -14,7 +14,7 @@ python scripts/build_workspace_package.py --list
 Validate a workspace/version pair before starting a release. The same preflight runs automatically at the start of both manual release workflows:
 
 ~~~bash
-python scripts/build_workspace_package.py --workspace sentinel-audit --version 0.1.0 --validate-only
+python scripts/build_workspace_package.py --workspace keysweep --version 0.1.0 --validate-only
 ~~~
 
 The preflight checks the workspace ID against `packages/workspaces.json` and accepts only numeric `MAJOR.MINOR.PATCH` versions. Workflow dispatch values are passed through environment variables rather than interpolated into shell source.
@@ -24,8 +24,8 @@ The package registry itself, the copied repository license, and each registered 
 Build one distribution after its focused tests pass:
 
 ~~~bash
-python scripts/build_workspace_package.py --workspace sentinel-audit --version 0.1.0 --output-dir dist/sentinel-audit --run-tests
-python -m twine check dist/sentinel-audit/*
+python scripts/build_workspace_package.py --workspace keysweep --version 0.1.0 --output-dir dist/keysweep --run-tests
+python -m twine check dist/keysweep/*
 ~~~
 
 Each package includes:

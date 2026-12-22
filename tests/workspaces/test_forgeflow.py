@@ -10,7 +10,11 @@ def test_plan_transitions_progress_and_roundtrip(tmp_path):
     assert loaded.tasks[1].state == "done"
 
 def test_plan_rejects_invalid_states_duplicate_ids_and_unknown_task():
-    with pytest.raises(ValueError): Plan("demo", [Task("x","A","bad")]).validate()
-    with pytest.raises(ValueError): Plan("demo", [Task("x","A"),Task("x","B")]).validate()
-    with pytest.raises(KeyError): starter_plan("demo", []).transition("absent", "done")
-    with pytest.raises(ValueError): starter_plan("", [])
+    with pytest.raises(ValueError):
+        Plan("demo", [Task("x","A","bad")]).validate()
+    with pytest.raises(ValueError):
+        Plan("demo", [Task("x","A"),Task("x","B")]).validate()
+    with pytest.raises(KeyError):
+        starter_plan("demo", []).transition("absent", "done")
+    with pytest.raises(ValueError):
+        starter_plan("", [])

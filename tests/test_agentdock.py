@@ -1,11 +1,13 @@
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from unittest.mock import patch
 
 from cheeku_infinity.agentdock import (
-    ALLOWED_PERMISSIONS,
     ExtensionManifest,
     ManifestError,
     Registry,
@@ -91,7 +93,7 @@ class ManifestTests(unittest.TestCase):
 class RegistryTests(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
-        self.root = Path(self.temporary.name) / "agentdock"
+        self.root = Path(self.temporary.name) / "permitdock"
         self.source = Path(self.temporary.name) / "source.json"
         self.source.write_text(json.dumps(sample_manifest()), encoding="utf-8")
         self.registry = Registry(self.root)
@@ -227,6 +229,56 @@ class RegistryTests(unittest.TestCase):
         self.assertFalse(self.registry.approvals_file.exists())
         self.assertEqual(self.registry.inspect("sample-agent")["granted_permissions"], [])
 
+    def test_concurrent_permission_grants_do_not_overwrite_each_other(self):
+        self.source.write_text(
+            json.dumps(
+                sample_manifest(
+                    permissions=["workspace.read", "workspace.write"]
+                )
+            ),
+            encoding="utf-8",
+        )
+        self.registry.add(self.source)
+        script = "\n".join(
+            [
+                "import sys",
+                "from cheeku_infinity.agentdock import Registry",
+                "Registry(sys.argv[1]).grant('sample-agent', sys.argv[2])",
+            ]
+        )
+        permissions = ["workspace.read", "workspace.write"]
+
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            futures = [
+                executor.submit(
+                    subprocess.run,
+                    [sys.executable, "-c", script, str(self.root), permission],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                for permission in permissions
+            ]
+            results = [future.result(timeout=20) for future in futures]
+
+        self.assertTrue(
+            all(result.returncode == 0 for result in results),
+            [result.stderr for result in results],
+        )
+        self.assertEqual(
+            self.registry.inspect("sample-agent")["granted_permissions"],
+            permissions,
+        )
+        audit_rows = [
+            json.loads(line)
+            for line in self.registry.audit_file.read_text(encoding="utf-8").splitlines()
+        ]
+        self.assertEqual([row["action"] for row in audit_rows], [
+            "registered",
+            "granted",
+            "granted",
+        ])
+
     def test_unknown_extension_and_invalid_id_are_rejected(self):
         with self.assertRaises(KeyError):
             self.registry.get("not-installed")
@@ -260,30 +312,30 @@ class RegistryTests(unittest.TestCase):
     def test_registry_uses_environment_override(self):
         import os
         from unittest.mock import patch
-        with patch.dict(os.environ, {"CHEEKU_INFINITY_AGENTDOCK_HOME": str(self.root)}):
+        with patch.dict(os.environ, {"CHEEKU_INFINITY_PERMITDOCK_HOME": str(self.root)}):
             self.assertEqual(Registry().root, self.root)
 
 
-class AgentDockCliTests(unittest.TestCase):
+class PermitDockCliTests(unittest.TestCase):
     def test_cli_validate_add_list_grant_revoke_remove(self):
         with tempfile.TemporaryDirectory() as folder:
             base = Path(folder)
             source = base / "manifest.json"
             source.write_text(json.dumps(sample_manifest()), encoding="utf-8")
             store = str(base / "store")
-            self.assertEqual(main(["agentdock", "--store", store, "validate", str(source)]), 0)
-            self.assertEqual(main(["agentdock", "--store", store, "add", str(source)]), 0)
-            self.assertEqual(main(["agentdock", "--store", store, "list", "--json"]), 0)
-            self.assertEqual(main(["agentdock", "--store", store, "inspect", "sample-agent"]), 0)
-            self.assertEqual(main(["agentdock", "--store", store, "grant", "sample-agent", "workspace.read"]), 0)
-            self.assertEqual(main(["agentdock", "--store", store, "revoke", "sample-agent", "workspace.read"]), 0)
-            self.assertEqual(main(["agentdock", "--store", store, "remove", "sample-agent"]), 0)
+            self.assertEqual(main(["permitdock", "--store", store, "validate", str(source)]), 0)
+            self.assertEqual(main(["permitdock", "--store", store, "add", str(source)]), 0)
+            self.assertEqual(main(["permitdock", "--store", store, "list", "--json"]), 0)
+            self.assertEqual(main(["permitdock", "--store", store, "inspect", "sample-agent"]), 0)
+            self.assertEqual(main(["permitdock", "--store", store, "grant", "sample-agent", "workspace.read"]), 0)
+            self.assertEqual(main(["permitdock", "--store", store, "revoke", "sample-agent", "workspace.read"]), 0)
+            self.assertEqual(main(["permitdock", "--store", store, "remove", "sample-agent"]), 0)
 
     def test_cli_rejects_invalid_manifest(self):
         with tempfile.TemporaryDirectory() as folder:
             bad = Path(folder) / "bad.json"
             bad.write_text("{}", encoding="utf-8")
-            code = main(["agentdock", "validate", str(bad)])
+            code = main(["permitdock", "validate", str(bad)])
             self.assertEqual(code, 2)
 
 

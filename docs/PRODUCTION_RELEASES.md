@@ -16,8 +16,8 @@ Build one package locally:
 ~~~bash
 python -m pip install build twine
 python scripts/build_workspace_package.py --list
-python scripts/build_workspace_package.py --workspace sentinel-audit --version 0.1.0 --output-dir dist/sentinel-audit --run-tests
-python -m twine check dist/sentinel-audit/*
+python scripts/build_workspace_package.py --workspace keysweep --version 0.1.0 --output-dir dist/keysweep --run-tests
+python -m twine check dist/keysweep/*
 ~~~
 
 Build all sixteen packages in GitHub Actions with Build Independent Workspace Packages. Its matrix executes each focused test, creates a wheel and source archive, checks the metadata, and stores artifacts.
@@ -48,7 +48,7 @@ Until those steps are completed, GitHub Releases are the supported distribution 
 - GitHub Actions provides multi-version CI, a sixteen-package build matrix, and selected workspace releases.
 - GitHub Releases is the first independent package distribution platform.
 - Android remains a source-only catalogue companion. APK publishing remains disabled; no signing key or store credential is introduced.
-- Network-facing workspaces do not silently fetch content. WebSift parses caller-supplied HTML; FetchNest verifies a caller-transferred local file.
+- Network-facing workspaces do not silently fetch content. PageLens parses caller-supplied HTML; HashFetch verifies a caller-transferred local file.
 - External model runtimes and cloud services remain opt-in integrations requiring explicit credentials, tested adapters, and provider-specific security review.
 
 ## Production hardening checklist

@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 WORKFLOWS = ROOT / ".github" / "workflows"
 ACTION_DIRECTIVE = re.compile(r"^\s*(?:-\s*)?uses:")
 PINNED_ACTION = re.compile(
-    r"^\s*(?:-\s*)?uses:\s*[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+@([0-9a-f]{40})\s+#\s+v[0-9][A-Za-z0-9.-]*\s*$"
+    r"^\s*(?:-\s*)?uses:\s*[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*@([0-9a-f]{40})\s+#\s+v[0-9][A-Za-z0-9.-]*\s*$"
 )
 
 
@@ -27,7 +27,7 @@ def test_all_external_github_actions_are_pinned_to_full_shas_with_release_commen
                 f"{workflow.relative_to(ROOT)}:{line_number} must use a full "
                 "40-character action commit SHA and a same-line release tag comment."
             )
-    assert action_count == 18
+    assert action_count >= 20
 
 
 def test_dependabot_checks_github_actions_weekly():

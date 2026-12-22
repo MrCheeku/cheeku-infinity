@@ -22,7 +22,7 @@ Lists internal first-party workspaces only.
 ## info
 
 ~~~bash
-cheeku-infinity info forgeflow
+cheeku-infinity info plansmith
 ~~~
 
 Displays a workspace's type, purpose, internal path and implementation status.
@@ -30,7 +30,7 @@ Displays a workspace's type, purpose, internal path and implementation status.
 ## open
 
 ~~~bash
-cheeku-infinity open forgeflow
+cheeku-infinity open plansmith
 ~~~
 
 Prints the selected workspace's own README. It does not open an external repository.

@@ -169,7 +169,7 @@ def test_registry_has_sixteen_unique_installable_packages():
     assert len(registry) == 16
     assert len({row["distribution_name"] for row in registry.values()}) == 16
     assert len({row["import_name"] for row in registry.values()}) == 16
-    assert "agentdock" in registry
+    assert "permitdock" in registry
 
 
 @pytest.mark.parametrize("version", ["0.1.0", "1.2.3", "10.20.30"])
@@ -193,9 +193,9 @@ def test_package_registry_paths_are_real_and_relative():
 
 @pytest.mark.parametrize("version", ["0.1.0", "1.2.3", "10.20.30"])
 def test_release_input_validation_accepts_registered_workspace_and_version(version):
-    validated_version, entry = MODULE.validate_release_inputs("agentdock", version)
+    validated_version, entry = MODULE.validate_release_inputs("permitdock", version)
     assert validated_version == version
-    assert entry["id"] == "agentdock"
+    assert entry["id"] == "permitdock"
 
 
 @pytest.mark.parametrize(
@@ -214,7 +214,7 @@ def test_release_input_validation_accepts_registered_workspace_and_version(versi
 )
 def test_release_input_validation_rejects_invalid_or_shell_like_versions(version):
     with pytest.raises(ValueError, match="Version must use numeric MAJOR.MINOR.PATCH format"):
-        MODULE.validate_release_inputs("agentdock", version)
+        MODULE.validate_release_inputs("permitdock", version)
 
 
 def test_release_input_validation_rejects_unknown_workspace():
@@ -229,14 +229,14 @@ def test_release_input_validation_rejects_non_string_workspace():
 
 def test_validate_only_cli_reports_validated_release_inputs(capsys):
     assert MODULE.main([
-        "--workspace", "agentdock", "--version", "1.2.3", "--validate-only"
+        "--workspace", "permitdock", "--version", "1.2.3", "--validate-only"
     ]) == 0
-    assert "Validated release inputs: agentdock v1.2.3" in capsys.readouterr().out
+    assert "Validated release inputs: permitdock v1.2.3" in capsys.readouterr().out
 
 
 def test_validate_only_cli_rejects_unsafe_version_without_building(capsys):
     assert MODULE.main([
-        "--workspace", "agentdock", "--version", "$(touch /tmp/nope)", "--validate-only"
+        "--workspace", "permitdock", "--version", "$(touch /tmp/nope)", "--validate-only"
     ]) == 2
     assert "Release input validation failed" in capsys.readouterr().err
 
