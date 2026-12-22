@@ -66,7 +66,7 @@ def cmd_open(args: argparse.Namespace) -> int:
 
 
 
-def cmd_agentdock(args: argparse.Namespace) -> int:
+def cmd_permitdock(args: argparse.Namespace) -> int:
     """Manage local extension manifests and explicit permission grants."""
     try:
         registry = Registry(args.store)
@@ -128,7 +128,7 @@ def _print_json(value: object) -> None:
     print(json.dumps(value, indent=2, ensure_ascii=False))
 
 
-def cmd_sentinel(args: argparse.Namespace) -> int:
+def cmd_keysweep(args: argparse.Namespace) -> int:
     from dataclasses import asdict
 
     from .workspaces.sentinel_audit import scan_directory
@@ -151,7 +151,7 @@ def cmd_sentinel(args: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_forgeflow(args: argparse.Namespace) -> int:
+def cmd_plansmith(args: argparse.Namespace) -> int:
     from .workspaces.forgeflow import Plan, Task, starter_plan
 
     operation = args.plansmith_command
@@ -179,7 +179,7 @@ def cmd_forgeflow(args: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_commandfoundry(args: argparse.Namespace) -> int:
+def cmd_argcraft(args: argparse.Namespace) -> int:
     from .workspaces.commandfoundry import build_parser
 
     spec = _read_json_file(args.spec)
@@ -194,7 +194,7 @@ def cmd_commandfoundry(args: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_tinymind(args: argparse.Namespace) -> int:
+def cmd_rowcheck(args: argparse.Namespace) -> int:
     from dataclasses import asdict
 
     from .workspaces.tinymind_lab import validate_jsonl
@@ -208,7 +208,7 @@ def cmd_tinymind(args: argparse.Namespace) -> int:
     return 0 if report.invalid_rows == 0 else 1
 
 
-def cmd_websift(args: argparse.Namespace) -> int:
+def cmd_pagelens(args: argparse.Namespace) -> int:
     from .workspaces.websift import extract_html
 
     source = Path(args.html).expanduser()
@@ -219,7 +219,7 @@ def cmd_websift(args: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_edgepilot(args: argparse.Namespace) -> int:
+def cmd_proxypilot(args: argparse.Namespace) -> int:
     from .workspaces.edgepilot import Upstream, generate_config
 
     upstreams = []
@@ -248,7 +248,7 @@ def cmd_edgepilot(args: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_tensorbridge(args: argparse.Namespace) -> int:
+def cmd_timebench(args: argparse.Namespace) -> int:
     from .workspaces.tensorbridge import benchmark, rank_benchmarks
 
     if args.timebench_command == "rank":
@@ -283,7 +283,7 @@ def cmd_tensorbridge(args: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_graphcraft(args: argparse.Namespace) -> int:
+def cmd_nodeweave(args: argparse.Namespace) -> int:
     from .workspaces.graphcraft import Edge, Node, render_flowchart
 
     spec = _read_json_file(args.spec)
@@ -306,7 +306,7 @@ def cmd_graphcraft(args: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_pulseresearch(args: argparse.Namespace) -> int:
+def cmd_citeledger(args: argparse.Namespace) -> int:
     from .workspaces.pulse_research import EvidenceLedger
 
     ledger = EvidenceLedger(args.ledger)
@@ -324,7 +324,7 @@ def cmd_pulseresearch(args: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_interfacesmith(args: argparse.Namespace) -> int:
+def cmd_accesslens(args: argparse.Namespace) -> int:
     from .workspaces.interface_smith import audit_html
 
     source = Path(args.html).expanduser()
@@ -335,7 +335,7 @@ def cmd_interfacesmith(args: argparse.Namespace) -> int:
     return 0 if result["passed"] else 1
 
 
-def cmd_releaseguard(args: argparse.Namespace) -> int:
+def cmd_preshipcheck(args: argparse.Namespace) -> int:
     from .workspaces.release_guard import validate_release
 
     manifest = _read_json_file(args.manifest)
@@ -344,7 +344,7 @@ def cmd_releaseguard(args: argparse.Namespace) -> int:
     return 0 if result["ready"] else 1
 
 
-def cmd_opscompass(args: argparse.Namespace) -> int:
+def cmd_incidentflow(args: argparse.Namespace) -> int:
     from .workspaces.ops_compass import Incident
 
     spec = _read_json_file(args.spec)
@@ -367,7 +367,7 @@ def cmd_opscompass(args: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_atlasdesk(args: argparse.Namespace) -> int:
+def cmd_noteharbor(args: argparse.Namespace) -> int:
     from .workspaces.atlas_desk import Vault
 
     vault = Vault(args.vault)
@@ -386,7 +386,7 @@ def cmd_atlasdesk(args: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_fetchnest(args: argparse.Namespace) -> int:
+def cmd_hashfetch(args: argparse.Namespace) -> int:
     from .workspaces.fetch_nest import DownloadQueue
 
     queue = DownloadQueue(args.queue)
@@ -400,7 +400,7 @@ def cmd_fetchnest(args: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_clipsmith(args: argparse.Namespace) -> int:
+def cmd_cuesmith(args: argparse.Namespace) -> int:
     from .workspaces.clip_smith import Clip, EditDecisionList
 
     spec = _read_json_file(args.spec)
@@ -446,25 +446,25 @@ def build_parser() -> argparse.ArgumentParser:
     doctor = sub.add_parser("doctor", help="Check the local workspace registry")
     doctor.set_defaults(handler=lambda _args: doctor_check())
 
-    agentdock = sub.add_parser("permitdock", help="Manage local coding-agent extension manifests")
-    agentdock.add_argument("--store", help="Optional PermitDock data directory")
-    agent_sub = agentdock.add_subparsers(dest="permitdock_command", required=True)
+    permitdock = sub.add_parser("permitdock", help="Manage local coding-agent extension manifests")
+    permitdock.add_argument("--store", help="Optional PermitDock data directory")
+    agent_sub = permitdock.add_subparsers(dest="permitdock_command", required=True)
 
     validate = agent_sub.add_parser("validate", help="Validate an extension manifest")
     validate.add_argument("manifest")
-    validate.set_defaults(handler=cmd_agentdock)
+    validate.set_defaults(handler=cmd_permitdock)
 
     add = agent_sub.add_parser("add", help="Register a manifest without running extension code")
     add.add_argument("manifest")
-    add.set_defaults(handler=cmd_agentdock)
+    add.set_defaults(handler=cmd_permitdock)
 
     listing = agent_sub.add_parser("list", help="List registered extension manifests")
     listing.add_argument("--json", action="store_true")
-    listing.set_defaults(handler=cmd_agentdock)
+    listing.set_defaults(handler=cmd_permitdock)
 
     inspect = agent_sub.add_parser("inspect", help="Inspect an extension and its permission grants")
     inspect.add_argument("extension_id")
-    inspect.set_defaults(handler=cmd_agentdock)
+    inspect.set_defaults(handler=cmd_permitdock)
 
     for action in ("grant", "revoke"):
         permission_action = agent_sub.add_parser(action, help=f"{action.title()} a declared permission")
@@ -472,11 +472,11 @@ def build_parser() -> argparse.ArgumentParser:
         permission_action.add_argument("permission", choices=(
             "workspace.read", "workspace.write", "network.access", "process.execute"
         ))
-        permission_action.set_defaults(handler=cmd_agentdock)
+        permission_action.set_defaults(handler=cmd_permitdock)
 
     remove = agent_sub.add_parser("remove", help="Remove a manifest and its grants")
     remove.add_argument("extension_id")
-    remove.set_defaults(handler=cmd_agentdock)
+    remove.set_defaults(handler=cmd_permitdock)
 
     # Each workspace exposes a direct, scriptable command.
     sentinel = sub.add_parser("keysweep", help="Scan a local folder for exposed secrets")
@@ -486,7 +486,7 @@ def build_parser() -> argparse.ArgumentParser:
     scan.add_argument("--max-files", type=int, default=100_000)
     scan.add_argument("--max-findings", type=int, default=10_000)
     scan.add_argument("--json", action="store_true")
-    scan.set_defaults(handler=cmd_sentinel)
+    scan.set_defaults(handler=cmd_keysweep)
 
     forgeflow = sub.add_parser("plansmith", help="Create and manage engineering task plans")
     forge_sub = forgeflow.add_subparsers(dest="plansmith_command", required=True)
@@ -494,25 +494,25 @@ def build_parser() -> argparse.ArgumentParser:
     create_plan.add_argument("path")
     create_plan.add_argument("--project", required=True)
     create_plan.add_argument("--task", action="append", default=[])
-    create_plan.set_defaults(handler=cmd_forgeflow)
+    create_plan.set_defaults(handler=cmd_plansmith)
     for name, help_text in (
         ("validate", "Validate a saved task plan"),
         ("progress", "Show task-state counts"),
     ):
         command = forge_sub.add_parser(name, help=help_text)
         command.add_argument("path")
-        command.set_defaults(handler=cmd_forgeflow)
+        command.set_defaults(handler=cmd_plansmith)
     transition = forge_sub.add_parser("transition", help="Change a task state")
     transition.add_argument("path")
     transition.add_argument("task_id")
     transition.add_argument("state", choices=("todo", "in_progress", "blocked", "done"))
-    transition.set_defaults(handler=cmd_forgeflow)
+    transition.set_defaults(handler=cmd_plansmith)
     add_task = forge_sub.add_parser("add-task", help="Append a task to a saved plan")
     add_task.add_argument("path")
     add_task.add_argument("task_id")
     add_task.add_argument("title")
     add_task.add_argument("--state", choices=("todo", "in_progress", "blocked", "done"), default="todo")
-    add_task.set_defaults(handler=cmd_forgeflow)
+    add_task.set_defaults(handler=cmd_plansmith)
 
     commandfoundry = sub.add_parser("argcraft", help="Validate and run declarative CLI specs")
     foundry_sub = commandfoundry.add_subparsers(dest="argcraft_command", required=True)
@@ -522,26 +522,26 @@ def build_parser() -> argparse.ArgumentParser:
     ):
         command = foundry_sub.add_parser(name, help=help_text)
         command.add_argument("spec")
-        command.set_defaults(handler=cmd_commandfoundry)
+        command.set_defaults(handler=cmd_argcraft)
     parse_spec = foundry_sub.add_parser("parse", help="Parse arguments using a generated parser")
     parse_spec.add_argument("spec")
     parse_spec.add_argument("arguments", nargs=argparse.REMAINDER)
-    parse_spec.set_defaults(handler=cmd_commandfoundry)
+    parse_spec.set_defaults(handler=cmd_argcraft)
 
     tinymind = sub.add_parser("rowcheck", help="Validate JSONL training datasets")
-    tiny_sub = tinymind.add_subparsers(dest="tinymind_command", required=True)
+    tiny_sub = tinymind.add_subparsers(dest="rowcheck_command", required=True)
     validate_data = tiny_sub.add_parser("validate", help="Validate a JSONL dataset and report statistics")
     validate_data.add_argument("path")
     validate_data.add_argument("--text-field", default="text")
     validate_data.add_argument("--max-characters", type=int, default=32_000)
-    validate_data.set_defaults(handler=cmd_tinymind)
+    validate_data.set_defaults(handler=cmd_rowcheck)
 
     websift = sub.add_parser("pagelens", help="Extract content from saved HTML without network requests")
     websift_sub = websift.add_subparsers(dest="pagelens_command", required=True)
     extract = websift_sub.add_parser("extract", help="Extract title, visible text and safe links")
     extract.add_argument("html")
     extract.add_argument("--base-url", required=True)
-    extract.set_defaults(handler=cmd_websift)
+    extract.set_defaults(handler=cmd_pagelens)
 
     edgepilot = sub.add_parser("proxypilot", help="Generate validated NGINX reverse-proxy configs")
     edge_sub = edgepilot.add_subparsers(dest="proxypilot_command", required=True)
@@ -551,7 +551,7 @@ def build_parser() -> argparse.ArgumentParser:
     generate_proxy.add_argument("--listen-port", type=int, default=80)
     generate_proxy.add_argument("--body-limit", default="10m")
     generate_proxy.add_argument("--output")
-    generate_proxy.set_defaults(handler=cmd_edgepilot)
+    generate_proxy.set_defaults(handler=cmd_proxypilot)
 
     tensorbridge = sub.add_parser("timebench", help="Benchmark callables and rank results")
     tensor_sub = tensorbridge.add_subparsers(dest="timebench_command", required=True)
@@ -560,17 +560,17 @@ def build_parser() -> argparse.ArgumentParser:
     benchmark_cmd.add_argument("--payload", default="CHEEKU INFINITY")
     benchmark_cmd.add_argument("--warmups", type=int, default=1)
     benchmark_cmd.add_argument("--repetitions", type=int, default=5)
-    benchmark_cmd.set_defaults(handler=cmd_tensorbridge)
+    benchmark_cmd.set_defaults(handler=cmd_timebench)
     rank_cmd = tensor_sub.add_parser("rank", help="Rank saved benchmark results by median latency")
     rank_cmd.add_argument("results")
-    rank_cmd.set_defaults(handler=cmd_tensorbridge)
+    rank_cmd.set_defaults(handler=cmd_timebench)
 
     graphcraft = sub.add_parser("nodeweave", help="Generate Mermaid diagrams from structured data")
     graph_sub = graphcraft.add_subparsers(dest="nodeweave_command", required=True)
     generate_graph = graph_sub.add_parser("generate", help="Generate a Mermaid flowchart")
     generate_graph.add_argument("spec")
     generate_graph.add_argument("--output")
-    generate_graph.set_defaults(handler=cmd_graphcraft)
+    generate_graph.set_defaults(handler=cmd_nodeweave)
 
     pulseresearch = sub.add_parser("citeledger", help="Manage a local claim and source evidence ledger")
     pulseresearch.add_argument("--ledger", default="evidence.json")
@@ -581,65 +581,65 @@ def build_parser() -> argparse.ArgumentParser:
     pulse_add.add_argument("--published-on")
     pulse_add.add_argument("--retrieved-on")
     pulse_add.add_argument("--title", default="")
-    pulse_add.set_defaults(handler=cmd_pulseresearch)
+    pulse_add.set_defaults(handler=cmd_citeledger)
     pulse_list = pulse_sub.add_parser("list", help="List recorded evidence")
-    pulse_list.set_defaults(handler=cmd_pulseresearch)
+    pulse_list.set_defaults(handler=cmd_citeledger)
 
     interfacesmith = sub.add_parser("accesslens", help="Run accessibility checks on local HTML")
     interface_sub = interfacesmith.add_subparsers(dest="accesslens_command", required=True)
     audit = interface_sub.add_parser("audit", help="Check labels, alt text, links and headings")
     audit.add_argument("html")
-    audit.set_defaults(handler=cmd_interfacesmith)
+    audit.set_defaults(handler=cmd_accesslens)
 
     releaseguard = sub.add_parser("preshipcheck", help="Validate an app release manifest and artifact")
     release_sub = releaseguard.add_subparsers(dest="preshipcheck_command", required=True)
     check_release = release_sub.add_parser("check", help="Run a release-readiness preflight")
     check_release.add_argument("manifest")
     check_release.add_argument("--root", default=".")
-    check_release.set_defaults(handler=cmd_releaseguard)
+    check_release.set_defaults(handler=cmd_preshipcheck)
 
     opscompass = sub.add_parser("incidentflow", help="Build incident timeline and postmortem reports")
     ops_sub = opscompass.add_subparsers(dest="incidentflow_command", required=True)
     report = ops_sub.add_parser("report", help="Generate a report from an incident JSON file")
     report.add_argument("spec")
     report.add_argument("--json", action="store_true")
-    report.set_defaults(handler=cmd_opscompass)
+    report.set_defaults(handler=cmd_incidentflow)
 
     atlasdesk = sub.add_parser("noteharbor", help="Manage a local Markdown note vault")
-    atlasdesk.add_argument("--vault", default=str(Path.home() / ".cheeku-infinity" / "atlasdesk"))
+    atlasdesk.add_argument("--vault", default=str(Path.home() / ".cheeku-infinity" / "noteharbor"))
     atlas_sub = atlasdesk.add_subparsers(dest="noteharbor_command", required=True)
     atlas_list = atlas_sub.add_parser("list", help="List note IDs")
-    atlas_list.set_defaults(handler=cmd_atlasdesk)
+    atlas_list.set_defaults(handler=cmd_noteharbor)
     atlas_create = atlas_sub.add_parser("create", help="Create a Markdown note")
     atlas_create.add_argument("note_id")
     atlas_create.add_argument("title")
     atlas_create.add_argument("--content", required=True)
     atlas_create.add_argument("--tags", nargs="*", default=[])
-    atlas_create.set_defaults(handler=cmd_atlasdesk)
+    atlas_create.set_defaults(handler=cmd_noteharbor)
     atlas_get = atlas_sub.add_parser("get", help="Print one note")
     atlas_get.add_argument("note_id")
-    atlas_get.set_defaults(handler=cmd_atlasdesk)
+    atlas_get.set_defaults(handler=cmd_noteharbor)
     atlas_search = atlas_sub.add_parser("search", help="Search note contents")
     atlas_search.add_argument("query")
-    atlas_search.set_defaults(handler=cmd_atlasdesk)
+    atlas_search.set_defaults(handler=cmd_noteharbor)
     atlas_delete = atlas_sub.add_parser("delete", help="Delete a note")
     atlas_delete.add_argument("note_id")
-    atlas_delete.set_defaults(handler=cmd_atlasdesk)
+    atlas_delete.set_defaults(handler=cmd_noteharbor)
 
     fetchnest = sub.add_parser("hashfetch", help="Manage HTTPS download jobs and verify local files")
-    fetchnest.add_argument("--queue", default=str(Path.home() / ".cheeku-infinity" / "fetchnest"))
+    fetchnest.add_argument("--queue", default=str(Path.home() / ".cheeku-infinity" / "hashfetch"))
     fetch_sub = fetchnest.add_subparsers(dest="hashfetch_command", required=True)
     fetch_enqueue = fetch_sub.add_parser("enqueue", help="Add an HTTPS transfer job")
     fetch_enqueue.add_argument("url")
     fetch_enqueue.add_argument("filename")
     fetch_enqueue.add_argument("--sha256")
-    fetch_enqueue.set_defaults(handler=cmd_fetchnest)
+    fetch_enqueue.set_defaults(handler=cmd_hashfetch)
     fetch_list = fetch_sub.add_parser("list", help="List queued and verified jobs")
-    fetch_list.set_defaults(handler=cmd_fetchnest)
+    fetch_list.set_defaults(handler=cmd_hashfetch)
     fetch_verify = fetch_sub.add_parser("verify-file", help="Verify and import a transferred local file")
     fetch_verify.add_argument("job_id")
     fetch_verify.add_argument("source")
-    fetch_verify.set_defaults(handler=cmd_fetchnest)
+    fetch_verify.set_defaults(handler=cmd_hashfetch)
 
     clipsmith = sub.add_parser("cuesmith", help="Export timestamped highlight candidates as an edit list")
     clip_sub = clipsmith.add_subparsers(dest="cuesmith_command", required=True)
@@ -647,7 +647,7 @@ def build_parser() -> argparse.ArgumentParser:
     clip_export.add_argument("spec")
     clip_export.add_argument("--format", choices=("json", "csv"), default="json")
     clip_export.add_argument("--output")
-    clip_export.set_defaults(handler=cmd_clipsmith)
+    clip_export.set_defaults(handler=cmd_cuesmith)
 
     return parser
 
