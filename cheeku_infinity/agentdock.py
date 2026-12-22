@@ -1,6 +1,6 @@
 """Local, permission-aware registry for coding-agent extension manifests.
 
-AgentDock stores and inspects metadata only. It never imports, executes, or
+PermitDock stores and inspects metadata only. It never imports, executes, or
 downloads extension code. Permission grants are recorded as user consent, not
 as proof that an extension is safe.
 """
