@@ -37,21 +37,13 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Install Android SDK platform and build tools
-        shell: bash
-        run: |
-          sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
-          if [ -z "$sdk_root" ] || [ ! -d "$sdk_root/cmdline-tools" ]; then
-            echo "Android SDK command-line tools were not found on this runner." >&2
-            exit 1
-          fi
-          sdkmanager_path="$(find "$sdk_root/cmdline-tools" -type f -name sdkmanager -print -quit)"
-          if [ -z "$sdkmanager_path" ]; then
-            echo "sdkmanager executable was not found under $sdk_root/cmdline-tools." >&2
-            exit 1
-          fi
-          yes | "$sdkmanager_path" --licenses >/dev/null
-          "$sdkmanager_path" "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+      - name: Set up Android SDK command-line tools
+        uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
+        with:
+          packages: platform-tools
+
+      - name: Install Android API 36 and build tools
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
 
       - name: Set up Gradle 8.13
         uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
