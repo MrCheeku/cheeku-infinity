@@ -1,4 +1,4 @@
-"First-party CHEEKU INFINITY workspace registry.
+"""First-party CHEEKU INFINITY workspace registry.
 
 Every entry resolves to code and documentation maintained in this repository.
 The registry intentionally contains no links to external project repositories.
