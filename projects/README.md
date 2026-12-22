@@ -25,7 +25,7 @@ All sixteen entries below are internal projects maintained in this repository. T
 
 ## Current implementation status
 
-- **PermitDock:** working manifest registry MVP, explicit permission grants/revocations, audit log, CLI, and automated tests. See [PermitDock documentation](../docs/AGENTDOCK.md).
+- **PermitDock:** working manifest registry MVP, explicit permission grants/revocations, audit log, CLI, and automated tests. See [PermitDock documentation](../docs/PERMITDOCK.md).
 - **Other 15 workspaces:** specifications/scaffolds; their feature implementations and project-specific tests remain pending.
 
 ## Implementation contract
