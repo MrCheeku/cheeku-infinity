@@ -1,4 +1,4 @@
-# WebSift
+# PageLens
 
 **Part of [CHEEKU INFINITY](../../README.md)** · First-party workspace
 
