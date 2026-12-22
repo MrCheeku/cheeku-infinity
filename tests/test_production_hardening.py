@@ -1,6 +1,5 @@
 import json
 import math
-from pathlib import Path
 
 import pytest
 
@@ -25,7 +24,7 @@ from cheeku_infinity.workspaces.websift import extract_html, normalize_link
 def test_sentinel_audit_enforces_file_ceiling_and_skips_symlink(tmp_path):
     (tmp_path / "one.txt").write_text("ordinary file")
     (tmp_path / "two.txt").write_text("ordinary file")
-    with pytest.raises(ValueError, match="file scan limit"):
+    with raises(ValueError, match="file scan limit"):
         scan_directory(tmp_path, max_files=1)
     external = tmp_path.parent / "external-secret.txt"
     external.write_text('password = "1234567890abcdef"')
@@ -40,12 +39,12 @@ def test_sentinel_audit_enforces_file_ceiling_and_skips_symlink(tmp_path):
 def test_forgeflow_rejects_invalid_and_oversized_plan_files(tmp_path):
     path = tmp_path / "plan.json"
     path.write_text(json.dumps({"schema_version": True, "project": "demo", "tasks": []}))
-    with pytest.raises(ValueError, match="schema"):
+    with raises(ValueError, match="schema"):
         Plan.load(path)
     path.write_text(" " * 2_000_001)
-    with pytest.raises(ValueError, match="byte limit"):
+    with raises(ValueError, match="byte limit"):
         Plan.load(path)
-    with pytest.raises(ValueError):
+    with raises(ValueError):
         starter_plan("demo", [""])
 
 
@@ -56,7 +55,7 @@ def test_commandfoundry_rejects_reserved_option_invalid_kind_and_bad_default():
         {"arguments": [{"name": "--mode", "choices": ["safe"], "default": "unsafe"}]},
         {"arguments": [{"name": "--flag", "type": "boolean", "required": True}]},
     ):
-        with pytest.raises(ValueError):
+        with raises(ValueError):
             validate_spec(spec)
 
 
@@ -65,55 +64,55 @@ def test_tinymind_lab_bounds_rows_and_error_output(tmp_path):
     data.write_text('not json\nalso not json\n{"text":"valid"}\n', encoding="utf-8")
     report = validate_jsonl(data, max_errors=1)
     assert len(report.errors) == 1 and report.errors_truncated
-    with pytest.raises(ValueError, match="row limit"):
+    with raises(ValueError, match="row limit"):
         validate_jsonl(data, max_rows=2)
 
 
 def test_websift_rejects_credentials_and_large_html():
-    with pytest.raises(ValueError):
+    with raises(ValueError):
         normalize_link("https://user:pass@example.com", "/path")
-    with pytest.raises(ValueError, match="byte limit"):
+    with raises(ValueError, match="byte limit"):
         extract_html("<p>" + ("x" * 5_000_000) + "</p>", "https://example.com")
 
 
 def test_edgepilot_rejects_local_and_unspecified_hosts():
-    with pytest.raises(ValueError):
+    with raises(ValueError):
         generate_config("example.com", [Upstream("0.0.0.0")])
-    with pytest.raises(ValueError):
+    with raises(ValueError):
         generate_config("localhost", [Upstream("127.0.0.1")])
-    with pytest.raises(ValueError):
+    with raises(ValueError):
         generate_config("example.com", [Upstream("127.0.0.1")], listen_port=True)
 
 
 def test_tensorbridge_rejects_noncallables_and_nonfinite_results():
-    with pytest.raises(TypeError):
+    with raises(TypeError):
         benchmark("not callable")
-    with pytest.raises(ValueError):
+    with raises(ValueError):
         benchmark(lambda: None, warmups=1001)
-    with pytest.raises(ValueError):
+    with raises(ValueError):
         rank_benchmarks({"infinite": {"median_ms": math.inf}})
 
 
 def test_graphcraft_rejects_untyped_edges_and_excessive_nodes():
-    with pytest.raises(ValueError):
+    with raises(ValueError):
         render_flowchart([Node("A", "A")], [Edge([], "A")])
-    with pytest.raises(ValueError):
+    with raises(ValueError):
         render_flowchart([Node(f"N{i}", str(i)) for i in range(501)], [])
 
 
 def test_pulse_research_rejects_date_order_and_oversized_ledger(tmp_path):
-    with pytest.raises(ValueError):
+    with raises(ValueError):
         validate_evidence("claim", "https://example.com", "2026-02-01", "2026-01-01")
     path = tmp_path / "ledger.json"
     path.write_text(" " * 20_000_001, encoding="utf-8")
-    with pytest.raises(ValueError, match="size limit"):
+    with raises(ValueError, match="size limit"):
         EvidenceLedger(path).list()
 
 
 def test_interface_smith_checks_aria_label_references_and_size_limit():
     result = audit_html('<input aria-labelledby="missing"><span id="known">Label</span>')
     assert any(issue["rule"] == "form-label" for issue in result["issues"])
-    with pytest.raises(ValueError, match="byte limit"):
+    with raises(ValueError, match="byte limit"):
         audit_html(" " * 2_000_001)
 
 
@@ -154,9 +153,9 @@ def test_atlas_desk_rejects_symlink_note_and_unsafe_tag(tmp_path):
         link.symlink_to(outside)
     except (OSError, NotImplementedError):
         pytest.skip("Symlinks are not available on this platform.")
-    with pytest.raises(ValueError, match="symbolic link"):
+    with raises(ValueError, match="symbolic link"):
         vault.get("linked")
-    with pytest.raises(ValueError, match="Invalid tag"):
+    with raises(ValueError, match="Invalid tag"):
         vault.create("note", "Title", "content", ("bad tag",))
 
 
@@ -164,18 +163,18 @@ def test_fetch_nest_rejects_local_and_private_hosts_and_windows_paths(tmp_path):
     queue = DownloadQueue(tmp_path / "queue")
     for url in ("https://localhost/file", "https://127.0.0.1/file", "https://192.168.1.10/file",
                 "https://host.local/file"):
-        with pytest.raises(ValueError):
+        with raises(ValueError):
             queue.enqueue(url, "file.bin")
-    with pytest.raises(ValueError):
+    with raises(ValueError):
         queue.enqueue("https://example.com/file", r"..\\evil.exe")
 
 
 def test_clip_smith_rejects_nan_and_infinite_values():
-    with pytest.raises(ValueError):
+    with raises(ValueError):
         Clip("NaN", 0, 1, math.nan).validate()
-    with pytest.raises(ValueError):
+    with raises(ValueError):
         Clip("Infinity", 0, math.inf).validate()
-    with pytest.raises(ValueError):
+    with raises(ValueError):
         EditDecisionList("video.mp4", [object()]).to_json()
 
 
@@ -184,7 +183,7 @@ def test_agentdock_rejects_boolean_schema_version_and_symlink_manifest(tmp_path)
         "schema_version": True, "id": "sample", "name": "Sample", "version": "1.0.0",
         "description": "Description", "author": "Owner", "permissions": [],
     }
-    with pytest.raises(ManifestError, match="schema_version"):
+    with raises(ManifestError, match="schema_version"):
         validate_manifest(data)
 
     registry = Registry(tmp_path / "registry")
@@ -199,5 +198,5 @@ def test_agentdock_rejects_boolean_schema_version_and_symlink_manifest(tmp_path)
         manifest_path.symlink_to(external)
     except (OSError, NotImplementedError):
         pytest.skip("Symlinks are not available on this platform.")
-    with pytest.raises(ValueError):
+    with raises(ValueError):
         registry.get("sample")
