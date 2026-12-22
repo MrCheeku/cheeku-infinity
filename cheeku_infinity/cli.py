@@ -421,6 +421,47 @@ def cmd_cuesmith(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_browse(_args: argparse.Namespace) -> int:
+    """Offer a simple interactive menu for discovering and opening workspaces."""
+    print("\nCHEEKU INFINITY — Workspace Browser")
+    print("Enter a number to inspect a workspace, or q to quit.")
+
+    while True:
+        print()
+        for index, item in enumerate(PROJECTS, start=1):
+            print(f"{index:>2}. {item['name']:<16} {item['domain']}")
+        try:
+            choice = input("\nSelect workspace: ").strip().casefold()
+        except (EOFError, KeyboardInterrupt):
+            print()
+            return 0
+
+        if choice in {"q", "quit", "exit"}:
+            return 0
+        if not choice.isdigit() or not 1 <= int(choice) <= len(PROJECTS):
+            print(f"Enter a number from 1 to {len(PROJECTS)}, or q to quit.")
+            continue
+
+        item = PROJECTS[int(choice) - 1]
+        print(f"\n{item['name']} ({item['id']})")
+        print(f"Domain: {item['domain']}")
+        print(f"Type: {item['kind']}")
+        print(f"Description: {item['description']}")
+        print(f"Folder: {item['path']}")
+        try:
+            action = input("[o] Open README  [b] Back  [q] Quit: ").strip().casefold()
+        except (EOFError, KeyboardInterrupt):
+            print()
+            return 0
+
+        if action in {"q", "quit", "exit"}:
+            return 0
+        if action in {"o", "open"}:
+            cmd_open(argparse.Namespace(project=item["id"]))
+        elif action not in {"", "b", "back"}:
+            print("Choose o, b, or q.")
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="cheeku-infinity",
@@ -442,6 +483,9 @@ def build_parser() -> argparse.ArgumentParser:
     open_cmd = sub.add_parser("open", help="Print a workspace's own documentation")
     open_cmd.add_argument("project")
     open_cmd.set_defaults(handler=cmd_open)
+
+    browse = sub.add_parser("browse", help="Navigate workspaces with an interactive terminal menu")
+    browse.set_defaults(handler=cmd_browse)
 
     doctor = sub.add_parser("doctor", help="Check the local workspace registry")
     doctor.set_defaults(handler=lambda _args: doctor_check())
