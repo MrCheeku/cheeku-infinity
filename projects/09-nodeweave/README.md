@@ -1,4 +1,4 @@
-# GraphCraft
+# NodeWeave
 
 **Part of [CHEEKU INFINITY](../../README.md)** · First-party workspace
 
@@ -8,7 +8,7 @@ Generate Mermaid flowchart source from validated nodes and edges.
 
 ## Functional MVP
 
-The first working implementation is available in [graphcraft.py](../../cheeku_infinity/workspaces/graphcraft.py). Its isolated regression tests are available in [test_graphcraft.py](../../tests/workspaces/test_graphcraft.py).
+The first working implementation is available in [nodeweave.py](../../cheeku_infinity/workspaces/graphcraft.py). Its isolated regression tests are available in [test_graphcraft.py](../../tests/workspaces/test_graphcraft.py).
 
 **Python API:** cheeku_infinity.workspaces.graphcraft.render_flowchart
 
