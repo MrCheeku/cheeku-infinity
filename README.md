@@ -444,7 +444,7 @@ cheeku-infinity/
 
 <a href="https://discord.gg/c9Ce54dw96"><img src="https://img.shields.io/badge/DISCORD-JOIN%20THE%20COMMUNITY-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Join the Discord community" /></a>
 
-<a href="https://whatsapp.com/channel/0029Vb9OpwgD8SDvISwrn73Y"><img src="https://img.shields.io/badge/WHATSAPP-FOLLOW%20THE%20CHANNEL-25D366?style=for-the-badge&logo=whatsapp&logoColor=white" alt="Follow the WhatsApp channel" /></a>
+<a href="https://whatsapp.com/channel/0029Vb9OpwgD8SDvISwrnY"><img src="https://img.shields.io/badge/WHATSAPP-FOLLOW%20THE%20CHANNEL-25D366?style=for-the-badge&logo=whatsapp&logoColor=white" alt="Follow the WhatsApp channel" /></a>
 
 </div>
 
@@ -483,15 +483,3 @@ cheeku-infinity/
 </div>
 
 ---
-
-## 🌐 Community & Project Links
-
-CHEEKU INFINITY is developed by **Mr.Cheeku**. Follow the project and connect through the official channels:
-
-- **Project repository:** [github.com/MrCheeku/cheeku-infinity](https://github.com/MrCheeku/cheeku-infinity)
-- **Developer website:** [techwithcheeku.lovable.app](https://techwithcheeku.lovable.app)
-- **Discord community:** [Join the Discord server](https://discord.gg/c9Ce54dw96)
-- **WhatsApp channel:** [Follow project updates](https://whatsapp.com/channel/0029Vb9OpwgD8SDvISwrnY)
-- **Issues and feature requests:** [Open a GitHub issue](https://github.com/MrCheeku/cheeku-infinity/issues)
-
-Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Report security concerns privately as described in [SECURITY.md](SECURITY.md).
