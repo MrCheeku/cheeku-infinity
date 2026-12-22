@@ -1,6 +1,9 @@
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from unittest.mock import patch
 
@@ -226,6 +229,54 @@ class RegistryTests(unittest.TestCase):
 
         self.assertFalse(self.registry.approvals_file.exists())
         self.assertEqual(self.registry.inspect("sample-agent")["granted_permissions"], [])
+
+    def test_concurrent_permission_grants_do_not_overwrite_each_other(self):
+        self.source.write_text(
+            json.dumps(
+                sample_manifest(
+                    permissions=["workspace.read", "workspace.write"]
+                )
+            ),
+            encoding="utf-8",
+        )
+        self.registry.add(self.source)
+        script = (
+            "import sys; "
+            "from cheeku_infinity.agentdock import Registry; "
+            "Registry(sys.argv[1]).grant('sample-agent', sys.argv[2])"
+        )
+        permissions = ["workspace.read", "workspace.write"]
+
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            futures = [
+                executor.submit(
+                    subprocess.run,
+                    [sys.executable, "-c", script, str(self.root), permission],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                for permission in permissions
+            ]
+            results = [future.result(timeout=20) for future in futures]
+
+        self.assertTrue(
+            all(result.returncode == 0 for result in results),
+            [result.stderr for result in results],
+        )
+        self.assertEqual(
+            self.registry.inspect("sample-agent")["granted_permissions"],
+            permissions,
+        )
+        audit_rows = [
+            json.loads(line)
+            for line in self.registry.audit_file.read_text(encoding="utf-8").splitlines()
+        ]
+        self.assertEqual([row["action"] for row in audit_rows], [
+            "registered",
+            "granted",
+            "granted",
+        ])
 
     def test_unknown_extension_and_invalid_id_are_rejected(self):
         with self.assertRaises(KeyError):
