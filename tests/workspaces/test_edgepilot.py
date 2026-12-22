@@ -7,11 +7,13 @@ def test_proxy_config_generation():
     assert "proxy_pass http://app_backend;" in config
 
 @pytest.mark.parametrize("args", [
-    ("bad; include /etc/passwd", [Upstream("localhost")], 80, "10m"),
+    ("bad
+include /etc/passwd", [Upstream("localhost")], 80, "10m"),
     ("example.com", [], 80, "10m"),
     ("example.com", [Upstream("localhost",70000)], 80, "10m"),
     ("example.com", [Upstream("localhost")], 0, "10m"),
     ("example.com", [Upstream("localhost")], 80, "bad;"),
 ])
 def test_proxy_config_rejects_invalid_input(args):
-    with pytest.raises(ValueError): generate_config(*args)
+    with raises(ValueError):
+        generate_config(*args)
