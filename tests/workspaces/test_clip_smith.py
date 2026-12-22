@@ -8,9 +8,9 @@ def test_edl_exports_sorted_json_and_csv():
     assert "duration_seconds" in edl.to_csv()
 
 def test_edl_rejects_bad_clip_and_missing_source():
-    with raises(ValueError):
+    with pytest.raises(ValueError):
         Clip("Bad",3,2).validate()
-    with raises(ValueError):
+    with pytest.raises(ValueError):
         Clip("Bad",0,2,2).validate()
-    with raises(ValueError):
+    with pytest.raises(ValueError):
         EditDecisionList("",[]).to_json()
