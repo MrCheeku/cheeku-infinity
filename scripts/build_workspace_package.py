@@ -9,16 +9,57 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 ROOT = Path(__file__).resolve().parents[1]
 _VERSION = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$")
 _IMPORT_NAME = re.compile(r"^[a-z][a-z0-9_]{1,63}$")
 
 
-def load_registry(root: Path = ROOT) -> dict[str, dict[str, str]]:
+def _resolve_repository_file(root: Path, relative_path: str, *, label: str) -> Path:
+    """Resolve a repository-owned file while rejecting traversal and symlink paths."""
     try:
-        data = json.loads((root / "packages" / "workspaces.json").read_text(encoding="utf-8"))
+        repository_root = Path(root).resolve(strict=True)
+        if not repository_root.is_dir():
+            raise ValueError("Repository root must be a directory.")
+        if not isinstance(relative_path, str) or not relative_path:
+            raise ValueError(f"Invalid or missing {label}: path must be a non-empty string.")
+        if "\\" in relative_path:
+            raise ValueError(f"Invalid {label}: use canonical repository-relative paths.")
+        windows_path = PureWindowsPath(relative_path)
+        if windows_path.is_absolute() or windows_path.drive:
+            raise ValueError(f"Invalid {label}: absolute paths are not allowed.")
+        segments = relative_path.split("/")
+        if any(segment in {"", ".", ".."} for segment in segments):
+            raise ValueError(f"Invalid {label}: path traversal or non-canonical segments are not allowed.")
+
+        candidate = repository_root
+        for segment in segments:
+            candidate = candidate / segment
+            if candidate.is_symlink():
+                raise ValueError(f"Invalid {label}: symbolic links are not allowed.")
+
+        resolved = candidate.resolve(strict=True)
+        try:
+            resolved.relative_to(repository_root)
+        except ValueError as exc:
+            raise ValueError(f"Invalid {label}: path escapes the repository root.") from exc
+        if not resolved.is_file():
+            raise ValueError(f"Invalid or missing {label}: expected a regular file.")
+        return resolved
+    except ValueError:
+        raise
+    except (OSError, RuntimeError) as exc:
+        raise ValueError(f"Invalid or missing {label}: {exc}") from exc
+
+
+def load_registry(root: Path = ROOT) -> dict[str, dict[str, str]]:
+    """Load the canonical package registry and validate every referenced file path."""
+    registry_path = _resolve_repository_file(
+        root, "packages/workspaces.json", label="workspace package registry"
+    )
+    try:
+        data = json.loads(registry_path.read_text(encoding="utf-8"))
     except (OSError, UnicodeError, json.JSONDecodeError) as exc:
         raise ValueError(f"Cannot read workspace package registry: {exc}") from exc
     if not isinstance(data, dict) or data.get("schema_version") != 1:
@@ -30,6 +71,7 @@ def load_registry(root: Path = ROOT) -> dict[str, dict[str, str]]:
     result: dict[str, dict[str, str]] = {}
     dist_names: set[str] = set()
     import_names: set[str] = set()
+    repository_root = Path(root).resolve(strict=True)
     for row in rows:
         if not isinstance(row, dict) or set(row) != required:
             raise ValueError("Every package definition must contain the exact required fields.")
@@ -42,14 +84,15 @@ def load_registry(root: Path = ROOT) -> dict[str, dict[str, str]]:
         if row["distribution_name"] in dist_names or row["import_name"] in import_names:
             raise ValueError("Distribution names and import names must be unique.")
         for field in ("source", "test", "readme"):
-            relative = Path(row[field])
-            if relative.is_absolute() or ".." in relative.parts or not (root / relative).is_file():
-                raise ValueError(f"Invalid or missing {field} path for {row['id']}.")
+            _resolve_repository_file(
+                repository_root,
+                row[field],
+                label=f"{field} path for workspace {row['id']}",
+            )
         result[row["id"]] = row
         dist_names.add(row["distribution_name"])
         import_names.add(row["import_name"])
     return result
-
 
 def validate_version(version: str) -> str:
     if not isinstance(version, str) or not _VERSION.fullmatch(version):
@@ -76,9 +119,26 @@ def _toml_string(value: str) -> str:
 def build_workspace(workspace: str, version: str, output_dir: Path, *,
                     run_tests: bool = False, root: Path = ROOT) -> list[Path]:
     version, entry = validate_release_inputs(workspace, version, root)
+    repository_root = Path(root).resolve(strict=True)
+    source_path = _resolve_repository_file(
+        repository_root, entry["source"], label=f"source path for workspace {workspace}"
+    )
+    test_path = _resolve_repository_file(
+        repository_root, entry["test"], label=f"test path for workspace {workspace}"
+    )
+    _resolve_repository_file(
+        repository_root, entry["readme"], label=f"readme path for workspace {workspace}"
+    )
+    license_path = _resolve_repository_file(
+        repository_root, "LICENSE", label="repository license"
+    )
 
     if run_tests:
-        subprocess.run([sys.executable, "-m", "pytest", "-q", entry["test"]], cwd=root, check=True)
+        subprocess.run(
+            [sys.executable, "-m", "pytest", "-q", str(test_path)],
+            cwd=repository_root,
+            check=True,
+        )
 
     output_dir = output_dir.expanduser().resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -88,8 +148,8 @@ def build_workspace(workspace: str, version: str, output_dir: Path, *,
         stage = Path(temporary) / "package"
         package_dir = stage / "src" / import_name
         package_dir.mkdir(parents=True)
-        shutil.copy2(root / entry["source"], package_dir / "__init__.py")
-        shutil.copy2(root / "LICENSE", stage / "LICENSE")
+        shutil.copy2(source_path, package_dir / "__init__.py")
+        shutil.copy2(license_path, stage / "LICENSE")
 
         readme = f"""# {package_name}
 
