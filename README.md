@@ -402,7 +402,7 @@ cheeku-infinity/
 │   └── 16-cuesmith/             # CueSmith
 │
 ├── docs/
-│   ├── AGENTDOCK.md
+│   ├── PERMITDOCK.md
 │   ├── PRODUCTION_RELEASES.md
 │   └── WORKSPACE_RELEASES.md
 ├── packages/
