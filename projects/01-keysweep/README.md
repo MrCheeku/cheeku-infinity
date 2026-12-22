@@ -1,4 +1,4 @@
-# Sentinel Audit
+# KeySweep
 
 **Part of [CHEEKU INFINITY](../../README.md)** · First-party workspace
 
