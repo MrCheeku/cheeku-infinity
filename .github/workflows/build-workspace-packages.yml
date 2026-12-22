@@ -56,6 +56,15 @@ jobs:
         run: python scripts/build_workspace_package.py --workspace "${{ matrix.workspace }}" --version 0.1.0 --output-dir "dist/${{ matrix.workspace }}" --run-tests
       - name: Validate package metadata
         run: python -m twine check "dist/${{ matrix.workspace }}"/*
+      - name: Install the built wheel in a clean environment
+        shell: bash
+        env:
+          WORKSPACE_ID: \${{ matrix.workspace }}
+        run: |
+          import_name="$(python -c 'import json, os; data=json.load(open("packages/workspaces.json", encoding="utf-8")); print(next(item["import_name"] for item in data["workspaces"] if item["id"] == os.environ["WORKSPACE_ID"]))')"
+          python -m venv "$RUNNER_TEMP/workspace-clean-env"
+          "$RUNNER_TEMP/workspace-clean-env/bin/python" -m pip install --no-deps "dist/$WORKSPACE_ID"/*.whl
+          "$RUNNER_TEMP/workspace-clean-env/bin/python" -c "import importlib; importlib.import_module('$import_name')"
       - name: Upload package artifacts
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
