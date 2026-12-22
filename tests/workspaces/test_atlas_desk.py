@@ -11,10 +11,10 @@ def test_vault_create_search_and_delete(tmp_path):
 
 def test_vault_rejects_bad_ids_duplicate_title_and_empty_search(tmp_path):
     vault = Vault(tmp_path)
-    with raises(ValueError):
+    with pytest.raises(ValueError):
         vault.create("../bad","Bad","")
     vault.create("one","One","Content")
-    with raises(FileExistsError):
+    with pytest.raises(FileExistsError):
         vault.create("one","One","Again")
-    with raises(ValueError):
+    with pytest.raises(ValueError):
         vault.search("")
