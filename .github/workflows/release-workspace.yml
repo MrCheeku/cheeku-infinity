@@ -78,22 +78,22 @@ jobs:
         shell: bash
         run: |
           case "$WORKSPACE_ID" in
-            keysweep) module=sentinel_audit; project=01-claude-bughunter ;;
-            plansmith) module=plansmith; project=02-superpowers ;;
-            argcraft) module=argcraft; project=03-cli-anything ;;
-            rowcheck) module=tinymind_lab; project=04-minimind ;;
+            keysweep) module=sentinel_audit; project=01-keysweep ;;
+            plansmith) module=plansmith; project=02-plansmith ;;
+            argcraft) module=argcraft; project=03-argcraft ;;
+            rowcheck) module=tinymind_lab; project=04-rowcheck ;;
             pagelens) module=pagelens; project=06-firecrawl ;;
             proxypilot) module=proxypilot; project=07-nginx ;;
-            timebench) module=timebench; project=08-openvino ;;
-            nodeweave) module=nodeweave; project=09-diagram-design ;;
-            citeledger) module=pulse_research; project=10-last30days-skill ;;
-            accesslens) module=interface_smith; project=11-stitch-skills ;;
-            preshipcheck) module=release_guard; project=12-app-store-compliance ;;
-            incidentflow) module=ops_compass; project=13-opensre ;;
+            timebench) module=timebench; project=08-timebench ;;
+            nodeweave) module=nodeweave; project=09-nodeweave ;;
+            citeledger) module=pulse_research; project=10-citeledger ;;
+            accesslens) module=interface_smith; project=11-accesslens ;;
+            preshipcheck) module=release_guard; project=12-preshipcheck ;;
+            incidentflow) module=ops_compass; project=13-incidentflow ;;
             noteharbor) module=atlas_desk; project=14-affine ;;
-            hashfetch) module=fetch_nest; project=15-ghost-downloader-3 ;;
-            cuesmith) module=clip_smith; project=16-autoclip ;;
-            permitdock) module=permitdock; project=05-cursor-plugins ;;
+            hashfetch) module=fetch_nest; project=15-hashfetch ;;
+            cuesmith) module=clip_smith; project=16-cuesmith ;;
+            permitdock) module=permitdock; project=05-permitdock ;;
           esac
           mkdir -p bundle
           if [ "$WORKSPACE_ID" = "permitdock" ]; then
