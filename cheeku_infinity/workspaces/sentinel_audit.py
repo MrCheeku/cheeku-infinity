@@ -6,19 +6,19 @@ from pathlib import Path
 
 RULES = (
     ("private-key", re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----")),
-    ("aws-key", re.compile(r"\\bAKIA[0-9A-Z]{16}\\b")),
+    ("aws-key", re.compile(r"\bAKIA[0-9A-Z]{16}\b")),
     (
         "credential-assignment",
         re.compile(
             r"""(?ix)
-            \\b
+            \b
             (?:[A-Z][A-Z0-9]*[_-])*
             (?:API[_-]?KEY|ACCESS[_-]?KEY|SECRET(?:[_-]?ACCESS[_-]?KEY)?|TOKEN|PASSWORD)
-            ["']?\\s*[:=]\\s*
+            ["']?\s*[:=]\s*
             (?:
-                "[^"\\r\\n]{8,}"
-                | '[^'\\r\\n]{8,}'
-                | [^\\s,;}\\]]{8,}
+                "(?:[^"\\]|\\.){8,}"
+                | '(?:[^'\\]|\\.){8,}'
+                | [^\s,;}\]]{8,}
             )
             """
         ),
