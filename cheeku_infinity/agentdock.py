@@ -10,6 +10,9 @@ import json
 import os
 import re
 import tempfile
+import threading
+import time
+from contextlib import contextmanager
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -148,6 +151,52 @@ class Registry:
         self.extensions_dir = self.root / "extensions"
         self.approvals_file = self.root / "approvals.json"
         self.audit_file = self.root / "audit.jsonl"
+        self._thread_lock = _shared_registry_lock(self.root)
+
+    @contextmanager
+    def _registry_lock(self):
+        """Serialize registry operations across threads and cooperating processes."""
+        self.root.mkdir(parents=True, exist_ok=True)
+        lock_path = self.root / ".registry.lock"
+
+        with self._thread_lock:
+            if lock_path.is_symlink():
+                raise ManifestError("Registry lock file cannot be a symbolic link.")
+            flags = os.O_CREAT | os.O_RDWR
+            flags |= getattr(os, "O_NOFOLLOW", 0)
+            try:
+                descriptor = os.open(lock_path, flags, 0o600)
+            except OSError as exc:
+                raise ManifestError(f"Cannot open registry lock: {exc}") from exc
+
+            with os.fdopen(descriptor, "r+b") as stream:
+                if os.name == "nt":
+                    import msvcrt
+
+                    stream.seek(0, os.SEEK_END)
+                    if stream.tell() == 0:
+                        stream.write(b"\\0")
+                        stream.flush()
+                    while True:
+                        try:
+                            stream.seek(0)
+                            msvcrt.locking(stream.fileno(), msvcrt.LK_LOCK, 1)
+                            break
+                        except OSError:
+                            time.sleep(0.05)
+                    try:
+                        yield
+                    finally:
+                        stream.seek(0)
+                        msvcrt.locking(stream.fileno(), msvcrt.LK_UNLCK, 1)
+                else:
+                    import fcntl
+
+                    fcntl.flock(stream.fileno(), fcntl.LOCK_EX)
+                    try:
+                        yield
+                    finally:
+                        fcntl.flock(stream.fileno(), fcntl.LOCK_UN)
 
     def _extension_path(self, extension_id: str) -> Path:
         if not isinstance(extension_id, str) or not _ID_PATTERN.fullmatch(extension_id):
@@ -273,90 +322,101 @@ class Registry:
     def add(self, manifest_path: str | Path) -> ExtensionManifest:
         """Validate and register a manifest; does not install or run code."""
         manifest = load_manifest(manifest_path)
-        target = self._extension_path(manifest.id)
-        if target.exists() or target.is_symlink():
-            raise FileExistsError(f"Extension {manifest.id} is already registered.")
-        audit_line = self._prepare_audit_record("registered", manifest.id)
-        self._atomic_json(target, manifest.to_dict())
-        self._append_audit(audit_line)
+        with self._registry_lock():
+            target = self._extension_path(manifest.id)
+            if target.exists() or target.is_symlink():
+                raise FileExistsError(f"Extension {manifest.id} is already registered.")
+            audit_line = self._prepare_audit_record("registered", manifest.id)
+            self._atomic_json(target, manifest.to_dict())
+            self._append_audit(audit_line)
         return manifest
 
-    def get(self, extension_id: str) -> ExtensionManifest:
+    def _get_unlocked(self, extension_id: str) -> ExtensionManifest:
+        """Read a manifest while the caller holds the registry lock."""
         target = self._extension_path(extension_id)
         if target.is_symlink() or not target.is_file():
             raise KeyError(extension_id)
         return load_manifest(target)
 
+    def get(self, extension_id: str) -> ExtensionManifest:
+        with self._registry_lock():
+            return self._get_unlocked(extension_id)
+
     def list_extensions(self) -> list[dict[str, Any]]:
-        grants = self._read_approvals()
-        if not self.extensions_dir.exists():
-            return []
-        try:
-            self.extensions_dir.resolve().relative_to(self.root.resolve())
-        except ValueError as exc:
-            raise ManifestError("Extension directory escapes the registry root.") from exc
-        items: list[dict[str, Any]] = []
-        for path in sorted(self.extensions_dir.glob("*.json")):
-            if path.is_symlink() or not path.is_file():
-                raise ManifestError(f"Invalid manifest entry in registry: {path.name}")
-            manifest = load_manifest(path)
-            items.append(
-                {
-                    **manifest.to_dict(),
-                    "granted_permissions": grants.get(manifest.id, []),
-                }
-            )
-        return items
+        with self._registry_lock():
+            grants = self._read_approvals()
+            if not self.extensions_dir.exists():
+                return []
+            try:
+                self.extensions_dir.resolve().relative_to(self.root.resolve())
+            except ValueError as exc:
+                raise ManifestError("Extension directory escapes the registry root.") from exc
+            items: list[dict[str, Any]] = []
+            for path in sorted(self.extensions_dir.glob("*.json")):
+                if path.is_symlink() or not path.is_file():
+                    raise ManifestError(f"Invalid manifest entry in registry: {path.name}")
+                manifest = load_manifest(path)
+                items.append(
+                    {
+                        **manifest.to_dict(),
+                        "granted_permissions": grants.get(manifest.id, []),
+                    }
+                )
+            return items
 
     def inspect(self, extension_id: str) -> dict[str, Any]:
-        manifest = self.get(extension_id)
-        grants = self._read_approvals()
-        return {
-            **manifest.to_dict(),
-            "granted_permissions": grants.get(extension_id, []),
-        }
+        with self._registry_lock():
+            manifest = self._get_unlocked(extension_id)
+            grants = self._read_approvals()
+            return {
+                **manifest.to_dict(),
+                "granted_permissions": grants.get(extension_id, []),
+            }
 
     def grant(self, extension_id: str, permission: str) -> None:
         """Record consent for one permission declared by the extension."""
-        manifest = self.get(extension_id)
-        if permission not in ALLOWED_PERMISSIONS:
-            raise ValueError(f"Unsupported permission: {permission}")
-        if permission not in manifest.permissions:
-            raise ValueError(f"{extension_id} did not declare {permission}.")
-        grants = self._read_approvals()
-        current = set(grants.get(extension_id, []))
-        if permission in current:
-            return
-        audit_line = self._prepare_audit_record("granted", extension_id, permission)
-        current.add(permission)
-        grants[extension_id] = sorted(current)
-        self._write_approvals(grants)
-        self._append_audit(audit_line)
+        with self._registry_lock():
+            manifest = self._get_unlocked(extension_id)
+            if permission not in ALLOWED_PERMISSIONS:
+                raise ValueError(f"Unsupported permission: {permission}")
+            if permission not in manifest.permissions:
+                raise ValueError(f"{extension_id} did not declare {permission}.")
+            grants = self._read_approvals()
+            current = set(grants.get(extension_id, []))
+            if permission in current:
+                return
+            audit_line = self._prepare_audit_record("granted", extension_id, permission)
+            current.add(permission)
+            grants[extension_id] = sorted(current)
+            self._write_approvals(grants)
+            self._append_audit(audit_line)
 
     def revoke(self, extension_id: str, permission: str) -> None:
         """Revoke a previously recorded permission grant."""
-        self.get(extension_id)
-        grants = self._read_approvals()
-        current = set(grants.get(extension_id, []))
-        if permission not in current:
-            raise KeyError(f"No grant exists for {extension_id}: {permission}")
-        audit_line = self._prepare_audit_record("revoked", extension_id, permission)
-        current.remove(permission)
-        if current:
-            grants[extension_id] = sorted(current)
-        else:
-            grants.pop(extension_id, None)
-        self._write_approvals(grants)
-        self._append_audit(audit_line)
+        with self._registry_lock():
+            self._get_unlocked(extension_id)
+            grants = self._read_approvals()
+            current = set(grants.get(extension_id, []))
+            if permission not in current:
+                raise KeyError(f"No grant exists for {extension_id}: {permission}")
+            audit_line = self._prepare_audit_record("revoked", extension_id, permission)
+            current.remove(permission)
+            if current:
+                grants[extension_id] = sorted(current)
+            else:
+                grants.pop(extension_id, None)
+            self._write_approvals(grants)
+            self._append_audit(audit_line)
 
     def remove(self, extension_id: str) -> None:
         """Remove a manifest and its grants while retaining the audit history."""
-        target = self._extension_path(extension_id)
-        if target.is_symlink() or not target.is_file():
-            raise KeyError(extension_id)
-        grants = self._read_approvals()
-        audit_line = self._prepare_audit_record("removed", extension_id)
-        target.unlink()
-        grants.pop(extension_id, None)
-        self._write_approvals(grants)
-        self._append_audit(audit_line)
+        with self._registry_lock():
+            target = self._extension_path(extension_id)
+            if target.is_symlink() or not target.is_file():
+                raise KeyError(extension_id)
+            grants = self._read_approvals()
+            audit_line = self._prepare_audit_record("removed", extension_id)
+            target.unlink()
+            grants.pop(extension_id, None)
+            self._write_approvals(grants)
+            self._append_audit(audit_line)
