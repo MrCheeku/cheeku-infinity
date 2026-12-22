@@ -1,4 +1,4 @@
-# CommandFoundry
+# ArgCraft
 
 **Part of [CHEEKU INFINITY](../../README.md)** · First-party workspace
 
