@@ -265,12 +265,15 @@ def cmd_tensorbridge(args: argparse.Namespace) -> int:
 
     payload = args.payload
     if args.operation == "sha256":
-        operation = lambda: hashlib.sha256(payload.encode("utf-8")).hexdigest()
+        def operation():
+            return hashlib.sha256(payload.encode("utf-8")).hexdigest()
     elif args.operation == "json":
-        operation = lambda: json.loads(payload)
+        def operation():
+            return json.loads(payload)
         operation()
     else:
-        operation = lambda: payload.encode("utf-8")
+        def operation():
+            return payload.encode("utf-8")
     result = benchmark(
         operation,
         warmups=args.warmups,
