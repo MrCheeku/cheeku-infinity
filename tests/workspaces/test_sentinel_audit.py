@@ -3,7 +3,7 @@ from cheeku_infinity.workspaces.sentinel_audit import scan_directory
 
 def test_scanner_detects_redacts_and_skips_ignored_paths(tmp_path):
     (tmp_path / "app.py").write_text(
-        'api_key = "1234567890abcdef"\\nAKIA1234567890ABCDEF\\n',
+        'api_key = "1234567890abcdef"\nAKIA1234567890ABCDEF\n',
         encoding="utf-8",
     )
     ignored = tmp_path / ".git"
@@ -21,9 +21,9 @@ def test_scanner_detects_redacts_and_skips_ignored_paths(tmp_path):
 
 def test_scanner_detects_database_json_and_aws_secret_assignments(tmp_path):
     (tmp_path / "settings.env").write_text(
-        'DB_PASSWORD=db_password_secret_value\\n'
-        '"password": "json_password_secret_value"\\n'
-        'AWS_SECRET_ACCESS_KEY=aws_secret_access_key_value\\n',
+        'DB_PASSWORD=db_password_secret_value\n'
+        '"password": "json_password_secret_value"\n'
+        "AWS_SECRET_ACCESS_KEY=aws_secret_access_key_value\n",
         encoding="utf-8",
     )
 
@@ -31,7 +31,7 @@ def test_scanner_detects_database_json_and_aws_secret_assignments(tmp_path):
 
     assert len(results) == 3
     assert {finding.rule for finding in results} == {"credential-assignment"}
-    rendered = "\\n".join(finding.excerpt for finding in results)
+    rendered = "\n".join(finding.excerpt for finding in results)
     for secret in (
         "db_password_secret_value",
         "json_password_secret_value",
