@@ -155,9 +155,13 @@ class Registry:
     """A local manifest store and explicit permission-consent ledger."""
 
     def __init__(self, root: str | Path | None = None) -> None:
-        configured = root or os.environ.get("CHEEKU_INFINITY_AGENTDOCK_HOME")
+        configured = (
+            root
+            or os.environ.get("CHEEKU_INFINITY_PERMITDOCK_HOME")
+            or os.environ.get("CHEEKU_INFINITY_AGENTDOCK_HOME")
+        )
         self.root = (Path(configured).expanduser() if configured else (
-            Path.home() / ".cheeku-infinity" / "agentdock"
+            Path.home() / ".cheeku-infinity" / "permitdock"
         )).resolve()
         self.extensions_dir = self.root / "extensions"
         self.approvals_file = self.root / "approvals.json"
