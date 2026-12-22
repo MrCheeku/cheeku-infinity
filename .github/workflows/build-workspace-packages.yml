@@ -29,22 +29,22 @@ jobs:
       fail-fast: false
       matrix:
         workspace:
-          - sentinel-audit
-          - forgeflow
-          - commandfoundry
-          - tinymind-lab
-          - agentdock
-          - websift
-          - edgepilot
-          - tensorbridge
-          - graphcraft
-          - pulseresearch
-          - interfacesmith
-          - releaseguard
-          - opscompass
-          - atlasdesk
-          - fetchnest
-          - clipsmith
+          - keysweep
+          - plansmith
+          - argcraft
+          - rowcheck
+          - permitdock
+          - pagelens
+          - proxypilot
+          - timebench
+          - nodeweave
+          - citeledger
+          - accesslens
+          - preshipcheck
+          - incidentflow
+          - noteharbor
+          - hashfetch
+          - cuesmith
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
