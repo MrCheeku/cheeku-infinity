@@ -6,11 +6,11 @@ def test_graphcraft_renders_edges_and_quoted_labels():
     assert "flowchart TB" in out and "next" in out and "hello" in out
 
 def test_graphcraft_rejects_bad_direction_ids_and_edges():
-    with raises(ValueError):
+    with pytest.raises(ValueError):
         render_flowchart([],[],direction="SIDE")
-    with raises(ValueError):
+    with pytest.raises(ValueError):
         render_flowchart([Node("bad-id","Bad")],[])
-    with raises(ValueError):
+    with pytest.raises(ValueError):
         render_flowchart([Node("A","")],[])
-    with raises(ValueError):
+    with pytest.raises(ValueError):
         render_flowchart([Node("A","A")],[Edge("A","Z")])
