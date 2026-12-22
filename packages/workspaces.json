@@ -60,7 +60,7 @@
       "description": "Offline HTML extraction and safe link normalization",
       "source": "cheeku_infinity/workspaces/websift.py",
       "test": "tests/workspaces/test_websift.py",
-      "readme": "projects/06-firecrawl/README.md"
+      "readme": "projects/06-websift/README.md"
     },
     {
       "id": "edgepilot",
@@ -70,7 +70,7 @@
       "description": "Validated NGINX reverse-proxy configuration generator",
       "source": "cheeku_infinity/workspaces/edgepilot.py",
       "test": "tests/workspaces/test_edgepilot.py",
-      "readme": "projects/07-nginx/README.md"
+      "readme": "projects/07-edgepilot/README.md"
     },
     {
       "id": "tensorbridge",
@@ -140,7 +140,7 @@
       "description": "Local Markdown note vault",
       "source": "cheeku_infinity/workspaces/atlas_desk.py",
       "test": "tests/workspaces/test_atlas_desk.py",
-      "readme": "projects/14-affine/README.md"
+      "readme": "projects/14-atlasdesk/README.md"
     },
     {
       "id": "fetchnest",
