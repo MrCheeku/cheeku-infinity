@@ -24,7 +24,7 @@ export function runIncidentFlow(input: string): string {
 type Note = {id:string;title:string;content:string;tags:string[];updatedAt:string};
 const NOTES_KEY="cheeku-infinity:notes:v1";
 function readNotes(): Note[] {
-  try { const data:unknown=JSON.parse(localStorage.getItem(NOTES_KEY)||"[]"); return Array.isArray(data)?data as Note[]:[]; }
+  try { const data:unknown=JSON.parse(localStorage.getItem(NOTES_KEY)||"[]"); return Array.isArray(data)?data.filter((note:unknown)=>!!note&&typeof note==="object"&&!Array.isArray(note)&&typeof (note as Record<string,unknown>).id==="string"&&typeof (note as Record<string,unknown>).title==="string"&&typeof (note as Record<string,unknown>).content==="string"&&Array.isArray((note as Record<string,unknown>).tags)) as Note[]:[]; }
   catch { return []; }
 }
 export function runNoteHarbor(input: string): string {
