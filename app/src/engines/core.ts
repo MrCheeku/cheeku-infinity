@@ -40,8 +40,11 @@ export function runPlanSmith(input: string): string {
     const stored=plans[plan.planId] as {tasks?:Array<{id:string;title:string;state:string}>};
     const target=stored.tasks?.find((task)=>task.id===plan.taskId);
     if(!target) throw new Error("Task not found.");
-    target.state=plan.state;localStorage.setItem(key,JSON.stringify(plans));
-    return printable({updated:true,planId:plan.planId,task:target});
+    target.state=plan.state;
+    const all=stored.tasks||[];const counts={todo:0,in_progress:0,blocked:0,done:0};for(const task of all)counts[task.state as keyof typeof counts]++;
+    (stored as Record<string,unknown>).summary=counts;(stored as Record<string,unknown>).total=all.length;(stored as Record<string,unknown>).progressPercent=all.length?Math.round(counts.done/all.length*100):0;
+    localStorage.setItem(key,JSON.stringify(plans));
+    return printable({updated:true,planId:plan.planId,task:target,summary:counts});
   }
   if(action!=="validate"&&action!=="save") throw new Error("Choose action validate, save, list, load or transition.");
   if(!Array.isArray(plan.tasks)||plan.tasks.length>10_000) throw new Error("Plan requires a tasks array with at most 10,000 tasks.");
