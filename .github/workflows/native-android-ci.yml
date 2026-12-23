@@ -61,6 +61,6 @@ jobs:
           tag_name: v1.0.0
           name: Cheeku Infinity v1.0.0
           target_commitish: main
-          body_path: docs/releases/v1.0.0.md
+          body_path: docs/releases/v1.0.0-native-draft.md
           files: Cheeku-Infinity-Native.apk
           make_latest: true
