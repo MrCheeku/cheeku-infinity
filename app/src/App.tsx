@@ -59,12 +59,14 @@ export default function App() {
   }
 
   function exportSettings() {
-    const blob = new Blob([JSON.stringify(exportLocalData(), null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
-    anchor.href = url; anchor.download = "cheeku-infinity-backup.json"; anchor.click();
-    URL.revokeObjectURL(url);
-    notify("Local data backup prepared");
+    try {
+      const blob = new Blob([JSON.stringify(exportLocalData(), null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url; anchor.download = "cheeku-infinity-backup.json"; anchor.click();
+      URL.revokeObjectURL(url);
+      notify("Local data backup prepared");
+    } catch (error) { notify(error instanceof Error ? error.message : "Could not export local data"); }
   }
 
   async function importSettings(file?: File) {
