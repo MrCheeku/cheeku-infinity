@@ -2,7 +2,7 @@ import { boundedText, parseObject, printable, safeUrl } from "./shared";
 
 const PERMISSIONS = new Set(["workspace.read","workspace.write","network.access","process.execute"]);
 export function runPermitDock(input: string): string {
-  const data = parseObject<{schema_version?:unknown;id?:unknown;name?:unknown;version?:unknown;description?:unknown;author?:unknown;permissions?:unknown}>(input);
+  const data = parseObject<{action?:unknown;permission?:unknown;schema_version?:unknown;id?:unknown;name?:unknown;version?:unknown;description?:unknown;author?:unknown;permissions?:unknown}>(input);
   if (data.schema_version !== 1) throw new Error("schema_version must be 1.");
   if (typeof data.id !== "string" || !/^[a-z0-9][a-z0-9._-]{0,62}$/.test(data.id)) throw new Error("Manifest ID is invalid.");
   for (const [key, max] of [["name",80],["description",500],["author",120]] as const) {
@@ -13,7 +13,7 @@ export function runPermitDock(input: string): string {
   if (!Array.isArray(data.permissions) || data.permissions.length > 4 || data.permissions.some((p) => typeof p !== "string" || !PERMISSIONS.has(p)) || new Set(data.permissions).size !== data.permissions.length) throw new Error("Permissions contain unsupported or duplicate values.");
   const manifest={...data,permissions:[...data.permissions].sort()};
   const key="cheeku-infinity:permitdock:v1";
-  type Registry={manifests:typeof manifest[];grants:Record<string,string[]>};
+  type Manifest=typeof manifest; type Registry={manifests:Manifest[];grants:Record<string,string[]>};
   let registry:Registry={manifests:[],grants:{}};
   try{const stored:unknown=JSON.parse(localStorage.getItem(key)||"null");if(stored&&typeof stored==="object"&&Array.isArray((stored as Registry).manifests))registry=stored as Registry;}catch{}
   const action=data.action??"validate";
