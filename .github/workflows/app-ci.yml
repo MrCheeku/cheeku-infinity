@@ -27,6 +27,11 @@ jobs:
       - name: Install dependencies
         working-directory: app
         run: npm install
+      - name: Dependency security audit summary
+        working-directory: app
+        run: |
+          npm audit --json > /tmp/npm-audit.json || true
+          node -e 'const a=require("/tmp/npm-audit.json"); for (const [name,v] of Object.entries(a.vulnerabilities||{})) console.log(name+" | "+v.severity+" | fix="+JSON.stringify(v.fixAvailable))'
       - name: Typecheck
         working-directory: app
         run: npm run typecheck
@@ -40,7 +45,9 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: cheeku-infinity-web
-          path: app/dist/
+          path: |
+            app/dist/
+            app/package-lock.json
           if-no-files-found: error
 
   android:
