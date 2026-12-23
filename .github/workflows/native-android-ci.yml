@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: native-android-${{ github.ref }}
@@ -51,3 +51,16 @@ jobs:
           path: native-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
+      - name: Prepare native release asset
+        if: github.event_name != 'pull_request'
+        run: cp native-android/app/build/outputs/apk/debug/app-debug.apk Cheeku-Infinity-Native.apk
+      - name: Attach native APK to v1.0.0
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0
+        with:
+          tag_name: v1.0.0
+          name: Cheeku Infinity v1.0.0
+          target_commitish: main
+          body_path: docs/releases/v1.0.0.md
+          files: Cheeku-Infinity-Native.apk
+          make_latest: true
