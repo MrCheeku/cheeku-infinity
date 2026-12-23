@@ -34,15 +34,24 @@ function validateEvidence(item: Evidence): Evidence {
   return {claim:item.claim.trim(),source_url:url.href,...(item.published_on?{published_on:item.published_on}:{}),...(item.retrieved_on?{retrieved_on:item.retrieved_on}:{}),...(item.title?{title:item.title}:{})};
 }
 export function runCiteLedger(input: string): string {
-  const data = parseObject<{records?:unknown}>(input);
+  const data = parseObject<{action?:unknown;records?:unknown}>(input);
+  const key="cheeku-infinity:citeledger:v1";
+  let existing:Evidence[]=[];
+  try{const stored:unknown=JSON.parse(localStorage.getItem(key)||"[]");if(Array.isArray(stored))existing=stored as Evidence[];}catch{}
+  if(data.action==="list"||data.action==="export") return printable({schemaVersion:1,count:existing.length,records:existing});
+  if(data.action!==undefined&&data.action!=="add") throw new Error("Choose action add, list or export.");
   if (!Array.isArray(data.records) || data.records.length > 10000) throw new Error("Provide a records array with at most 10,000 items.");
   const records = data.records.map((record) => {
     if (!record || typeof record !== "object" || Array.isArray(record)) throw new Error("Each evidence record must be an object.");
     return validateEvidence(record as Evidence);
   });
-  return printable({schemaVersion:1,count:records.length,records,note:"Output is prepared locally. Export or save it to retain the ledger."});
+  const merged=[...existing,...records];
+  if(merged.length>100000) throw new Error("Evidence ledger is limited to 100,000 records.");
+  const serialized=JSON.stringify(merged);
+  if(new TextEncoder().encode(serialized).length>4_000_000) throw new Error("Browser evidence ledger has reached its 4 MB storage limit. Export and archive records.");
+  localStorage.setItem(key,serialized);
+  return printable({schemaVersion:1,count:merged.length,added:records.length,records:merged,note:"Evidence records are stored in this browser's local storage."});
 }
-
 export function runAccessLens(input: string): string {
   boundedText(input,"HTML",2_000_000);
   const doc = new DOMParser().parseFromString(input,"text/html");
