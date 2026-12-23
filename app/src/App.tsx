@@ -19,7 +19,7 @@ export default function App() {
   const [suite, setSuite] = useState<"all" | "classic" | "module">("all");
   const [selected, setSelected] = useState<Tool | null>(null);
   const [saved, setSaved] = useState<string[]>(() => {
-    try { return JSON.parse(localStorage.getItem("cheeku-infinity:saved") || "[]") as string[]; }
+    try { const value: unknown = JSON.parse(localStorage.getItem("cheeku-infinity:saved") || "[]"); return Array.isArray(value) ? value.filter((id): id is string => typeof id === "string" && tools.some((tool) => tool.id === id)) : []; }
     catch { return []; }
   });
   const [showSaved, setShowSaved] = useState(false);
