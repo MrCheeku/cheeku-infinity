@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Activity, ArrowUpRight, Bookmark, Check, Command, Download, FileDown, FileUp, Filter, Grid2X2, Layers3, Moon, Search, ShieldCheck, Smartphone, Sun, X } from "lucide-react";
 import { categories, tools, type Tool } from "./catalog";
+import ToolWorkspace from "./ToolWorkspace";
 
 type Theme = "dark" | "light";
 const themeKey = "cheeku-infinity:theme";
@@ -147,12 +148,7 @@ export default function App() {
 
       {selected && <div className="modal-backdrop" role="presentation" onMouseDown={(event) => {if (event.target === event.currentTarget) setSelected(null);}}>
         <section className="tool-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-          <div className="modal-top"><span className="card-category">{selected.category}</span><button className="icon-button" onClick={() => setSelected(null)} aria-label="Close workspace"><X size={19}/></button></div>
-          <div className="modal-icon"><Command size={27}/></div>
-          <h2 id="modal-title">{selected.name}</h2><p>{selected.description}</p>
-          <div className="modal-details"><div><span>Suite</span><strong>{selected.suite === "classic" ? "Original workspace" : "Python module workspace"}</strong></div><div><span>Shared engine</span><strong>{selected.moduleName}</strong></div><div><span>Paired entry</span><strong>{selected.pairedId}</strong></div></div>
-          <div className="modal-note"><ShieldCheck size={17}/><span>Workspace shell is online. Tool-specific functionality is being integrated in staged releases.</span></div>
-          <button className="primary-button" onClick={() => {toggleSaved(selected.id);}}> <Bookmark size={16}/> {saved.includes(selected.id) ? "Remove from saved" : "Save workspace"}</button>
+          <ToolWorkspace tool={selected} onClose={() => setSelected(null)} />
         </section>
       </div>}
       {toast && <div className="toast" role="status">{toast}</div>}
