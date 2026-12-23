@@ -4,7 +4,6 @@ const config: CapacitorConfig = {
   appId: "com.cheekuinfinity.app",
   appName: "Cheeku Infinity",
   webDir: "dist",
-  bundledWebRuntime: false,
   server: { androidScheme: "https" },
   plugins: {
     SplashScreen: { launchShowDuration: 0 },
