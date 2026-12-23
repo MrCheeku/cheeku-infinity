@@ -18,3 +18,14 @@ htmlcov/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Web application and generated Capacitor platform
+node_modules/
+app/dist/
+app/android/
+app/.vite/
+app/coverage/
+.gradle/
+local.properties
+*.jks
+*.keystore

@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased — Installable application foundation
+
+- Add a responsive React + TypeScript PWA with offline shell caching and Capacitor Android packaging.
+- Expose 32 catalogue entries across the original and module naming suites, mapped to 16 shared browser capability engines.
+- Implement local tool workflows, bounded input validation, file verification, and versioned local data backup/restore.
+- Add engine and storage tests plus web and Android debug CI workflows.
+- Add a protected-secret signed Android App Bundle workflow; no app-store publishing is enabled.
+- Document browser/Android capability boundaries and local-first security model.
+
+
 ## 0.5.0 — Hardening and independent workspace distributions
 
 - Add bounded input and filesystem hardening across the workspace APIs and AgentDock registry.

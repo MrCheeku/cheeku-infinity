@@ -514,3 +514,55 @@ cheeku-infinity/
 </div>
 
 ---
+
+
+---
+
+## 📱 Installable Web App and Android Application
+
+CHEEKU INFINITY now includes an installable React + TypeScript application under `app/`. It exposes **32 discoverable entries across two naming suites**, backed by the repository's **16 canonical capability engines**. Each original workspace name and corresponding Python module name opens the same shared engine.
+
+### Run the web application
+
+```bash
+cd app
+npm ci
+npm run dev
+```
+
+Build and validate it with:
+
+```bash
+npm run typecheck
+npm test
+npm run build
+```
+
+The application includes a PWA manifest and service worker for installability and offline use after the first successful load.
+
+### Build Android
+
+```bash
+cd app
+npm ci
+npx cap add android
+npm run android:sync
+npm run android:open
+```
+
+The Capacitor Android project is generated under `app/android`. The existing root `android/` directory remains the legacy native catalogue companion.
+
+GitHub Actions runs a web production build and a Capacitor Android debug APK build. The **Android Signed Release Bundle** workflow can build a signed AAB after the four Android signing secrets documented in [app/README.md](app/README.md) are configured. It does not publish to Google Play.
+
+### Local-first behavior and limitations
+
+- No account, analytics, advertising SDK or backend is required.
+- Tool inputs and saved records remain on the device; users can export and import supported local data.
+- PermitDock stores metadata and permission choices; it never executes extensions.
+- PageLens and AccessLens parse supplied HTML locally.
+- ProxyPilot generates NGINX configuration but does not deploy it.
+- TimeBench uses bounded browser-native workloads rather than arbitrary Python callables.
+- HashFetch tracks HTTPS jobs and verifies user-selected files; it does not run unrestricted background downloads.
+- KeySweep scans pasted or explicitly selected files; it does not recursively traverse the device filesystem.
+
+See [app/README.md](app/README.md) and [docs/APP-ARCHITECTURE.md](docs/APP-ARCHITECTURE.md) for setup, architecture, data handling and platform boundaries.

@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "Cheeku Infinity",
+  "short_name": "Cheeku ∞",
+  "description": "A private, offline-first toolkit for builders.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b1018",
+  "theme_color": "#111827",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/png", "purpose": "any maskable" },
+    { "src": "./icon.svg", "sizes": "any", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
