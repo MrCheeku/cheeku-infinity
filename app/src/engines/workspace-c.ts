@@ -15,7 +15,7 @@ export function runIncidentFlow(input: string): string {
     const validDate=/^\d{4}-\d{2}-\d{2}$/.test(datePart)&&!Number.isNaN(Date.parse(datePart))&&new Date(datePart+"T00:00:00Z").toISOString().slice(0,10)===datePart;
     if(typeof timestamp!=="string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})$/.test(timestamp) || !validDate || Number.isNaN(Date.parse(timestamp))) throw new Error(`Event ${index+1} needs a valid ISO timestamp with timezone offset.`);
     const actor=typeof item.actor==="string" && item.actor.trim() ? item.actor.trim().slice(0,120) : "unknown";
-    return {timestamp:new Date(item.timestamp).toISOString(),description:item.description.trim(),actor};
+    return {timestamp:new Date(timestamp as string).toISOString(),description:item.description.trim(),actor};
   }).sort((a,b)=>a.timestamp.localeCompare(b.timestamp));
   const markdown=[`# ${data.title.trim()}`,"",`Timezone: ${data.timezone}`,"","## Timeline",...events.map((event)=>`- ${new Intl.DateTimeFormat("en",{dateStyle:"medium",timeStyle:"medium",timeZone:data.timezone}).format(new Date(event.timestamp))} — **${event.actor}**: ${event.description.replace(/\n/g," ")}`)].join("\n");
   return markdown;
