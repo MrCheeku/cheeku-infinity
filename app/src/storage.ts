@@ -33,12 +33,22 @@ function validateEntry(key:string,value:string):void{
     if(!Array.isArray(parsed)||parsed.length>10000||parsed.some((note:unknown)=>{if(!note||typeof note!=="object"||Array.isArray(note))return true;const n=note as Record<string,unknown>;return typeof n.id!=="string"||!/^[a-z0-9][a-z0-9-]{0,62}$/.test(n.id)||typeof n.title!=="string"||typeof n.content!=="string"||new TextEncoder().encode(n.content).length>2_000_000||!Array.isArray(n.tags);}))throw new Error("Note vault data is invalid.");
   }else if(key==="cheeku-infinity:plansmith:v1"){
     if(!parsed||typeof parsed!=="object"||Array.isArray(parsed)||Object.keys(parsed).length>1000)throw new Error("Plan storage is invalid.");
+    for(const [id,plan] of Object.entries(parsed)){
+      if(!/^[a-z0-9][a-z0-9-]{0,62}$/.test(id)||!plan||typeof plan!=="object"||Array.isArray(plan))throw new Error("Plan storage contains an invalid record.");
+      const record=plan as Record<string,unknown>;
+      if(!Array.isArray(record.tasks)||record.tasks.length>10000||record.tasks.some((task:unknown)=>{if(!task||typeof task!=="object"||Array.isArray(task))return true;const t=task as Record<string,unknown>;return typeof t.id!=="string"||typeof t.title!=="string"||!["todo","in_progress","blocked","done"].includes(String(t.state));}))throw new Error("Plan storage contains invalid tasks.");
+    }
   }else if(key==="cheeku-infinity:permitdock:v1"){
-    if(!parsed||typeof parsed!=="object"||Array.isArray(parsed))throw new Error("PermitDock registry data is invalid.");const registry=parsed as Record<string,unknown>;if(!Array.isArray(registry.manifests)||registry.manifests.length>1000||!registry.grants||typeof registry.grants!=="object"||Array.isArray(registry.grants))throw new Error("PermitDock registry data is invalid.");
+    if(!parsed||typeof parsed!=="object"||Array.isArray(parsed))throw new Error("PermitDock registry data is invalid.");
+    const registry=parsed as Record<string,unknown>;
+    if(!Array.isArray(registry.manifests)||registry.manifests.length>1000||!registry.grants||typeof registry.grants!=="object"||Array.isArray(registry.grants))throw new Error("PermitDock registry data is invalid.");
+    if(registry.manifests.some((manifest:unknown)=>{if(!manifest||typeof manifest!=="object"||Array.isArray(manifest))return true;const m=manifest as Record<string,unknown>;return typeof m.id!=="string"||!/^[a-z0-9][a-z0-9._-]{0,62}$/.test(m.id)||typeof m.name!=="string"||typeof m.version!=="string"||!Array.isArray(m.permissions)||m.permissions.length>4||m.permissions.some((p)=>!["workspace.read","workspace.write","network.access","process.execute"].includes(String(p)));}))throw new Error("PermitDock registry contains invalid manifests.");
+    const grants=registry.grants as Record<string,unknown>;
+    if(Object.entries(grants).some(([id,permissions])=>!/^[a-z0-9][a-z0-9._-]{0,62}$/.test(id)||!Array.isArray(permissions)||permissions.some((p)=>!["workspace.read","workspace.write","network.access","process.execute"].includes(String(p)))))throw new Error("PermitDock grants are invalid.");
   }else if(key==="cheeku-infinity:citeledger:v1"){
-    if(!Array.isArray(parsed)||parsed.length>100000)throw new Error("CiteLedger data is invalid.");
+    if(!Array.isArray(parsed)||parsed.length>100000||parsed.some((record:unknown)=>{if(!record||typeof record!=="object"||Array.isArray(record))return true;const item=record as Record<string,unknown>;if(typeof item.claim!=="string"||!item.claim.trim()||item.claim.length>5000||typeof item.source_url!=="string")return true;try{const url=new URL(item.source_url);return !["https:","http:"].includes(url.protocol)||!!url.username||!!url.password;}catch{return true;}}))throw new Error("CiteLedger data is invalid.");
   }else if(key==="cheeku-infinity:hashfetch:v1"){
-    if(!Array.isArray(parsed)||parsed.length>10000)throw new Error("HashFetch queue data is invalid.");
+    if(!Array.isArray(parsed)||parsed.length>10000||parsed.some((job:unknown)=>{if(!job||typeof job!=="object"||Array.isArray(job))return true;const item=job as Record<string,unknown>;if(typeof item.id!=="string"||typeof item.filename!=="string"||typeof item.url!=="string"||!/^https:\/\//.test(item.url))return true;try{const url=new URL(item.url);return !!url.username||!!url.password||!/^[-A-Za-z0-9._ ]{1,128}$/.test(item.filename);}catch{return true;}}))throw new Error("HashFetch queue data is invalid.");
   }
 }
 export function importLocalData(value:unknown):number{
