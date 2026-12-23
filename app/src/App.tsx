@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Activity, ArrowUpRight, Bookmark, Check, Command, Download, FileDown, FileUp, Filter, Grid2X2, Layers3, Moon, Search, ShieldCheck, Smartphone, Sun, X } from "lucide-react";
 import { categories, tools, type Tool } from "./catalog";
 import ToolWorkspace from "./ToolWorkspace";
@@ -24,6 +24,13 @@ export default function App() {
   });
   const [showSaved, setShowSaved] = useState(false);
   const [toast, setToast] = useState("");
+
+  useEffect(() => {
+    if (!selected) return;
+    const handleKey = (event: KeyboardEvent) => { if (event.key === "Escape") setSelected(null); };
+    window.addEventListener("keydown", handleKey);
+    return () => window.removeEventListener("keydown", handleKey);
+  }, [selected]);
 
   const visibleTools = useMemo(() => tools.filter((tool) => {
     const matchesQuery = [tool.name, tool.moduleName, tool.description, tool.category]
