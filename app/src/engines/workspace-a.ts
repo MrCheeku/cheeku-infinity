@@ -15,20 +15,26 @@ export function runPermitDock(input: string): string {
 }
 
 export function runPageLens(input: string): string {
-  boundedText(input, "HTML", 2_000_000);
+  let html=input, baseUrl="https://example.invalid/";
+  if(input.trimStart().startsWith("{")){
+    const data=parseObject<{html?:unknown;base_url?:unknown}>(input);
+    if(typeof data.html!=="string") throw new Error("JSON input requires an html string.");
+    html=data.html;
+    if(data.base_url!==undefined){const base=safeUrl(data.base_url);baseUrl=base.href;}
+  }
+  boundedText(html, "HTML", 2_000_000);
   const parser = new DOMParser();
-  const doc = parser.parseFromString(input, "text/html");
+  const doc = parser.parseFromString(html, "text/html");
   doc.querySelectorAll("script,style,noscript,template,svg").forEach((node) => node.remove());
   const title = (doc.querySelector("title")?.textContent || "").trim().slice(0,500);
   const text = (doc.body?.textContent || "").replace(/\s+/g," ").trim().slice(0,100_000);
   const links = [...doc.querySelectorAll("a[href]")].map((anchor) => {
     const href = anchor.getAttribute("href") || "";
-    try { const url = new URL(href, "https://example.invalid/"); return ["http:","https:"].includes(url.protocol) && !url.username && !url.password ? { text: (anchor.textContent || "").trim().slice(0,300), url: url.href } : null; }
+    try { const url = new URL(href, baseUrl); return ["http:","https:"].includes(url.protocol) && !url.username && !url.password ? { text: (anchor.textContent || "").trim().slice(0,300), url: url.href } : null; }
     catch { return null; }
   }).filter((item): item is {text:string;url:string} => item !== null).slice(0,5000);
   return printable({ title, text, links, note: "Parsed supplied HTML locally; no network request was made." });
 }
-
 function validHost(value: unknown): string {
   if (typeof value !== "string" || value.length > 253 || !/^(?=.{1,253}$)(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)(?:\.(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?))*$/.test(value)) throw new Error("Enter a valid DNS hostname.");
   const host = value.toLowerCase();
