@@ -1,0 +1,26 @@
+name: Update v1.0.0 release notes
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/releases/v1.0.0.md"
+      - ".github/workflows/update-v1-release-notes.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  update-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Publish release description
+        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0
+        with:
+          tag_name: v1.0.0
+          name: Cheeku Infinity v1.0.0
+          target_commitish: main
+          body_path: docs/releases/v1.0.0.md
+          make_latest: true
