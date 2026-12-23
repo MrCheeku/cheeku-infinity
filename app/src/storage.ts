@@ -14,7 +14,9 @@ const MAX_EXPORT_BYTES=10_000_000;
 
 export function exportLocalData(){
   const entries:Record<string,string>={};
-  for(const key of ALLOWED){const value=localStorage.getItem(key);if(value!==null)entries[key]=value;}
+  let total=0;
+  for(const key of ALLOWED){const value=localStorage.getItem(key);if(value!==null){total+=new TextEncoder().encode(value).length;entries[key]=value;}}
+  if(total>MAX_EXPORT_BYTES)throw new Error("Local data exceeds the 10 MB backup limit.");
   return {schemaVersion:2,exportedAt:new Date().toISOString(),entries};
 }
 function parseJson(value:string,key:string):unknown{
@@ -54,7 +56,15 @@ export function importLocalData(value:unknown):number{
     validateEntry(key,value);
   }
   if(total>MAX_EXPORT_BYTES)throw new Error("Import exceeds the 10 MB total limit.");
-  for(const key of ALLOWED)localStorage.removeItem(key);
-  for(const [key,value] of rows)localStorage.setItem(key,value as string);
+  const previous=new Map<string,string>();
+  for(const key of ALLOWED){const current=localStorage.getItem(key);if(current!==null)previous.set(key,current);}
+  try{
+    for(const key of ALLOWED)localStorage.removeItem(key);
+    for(const [key,value] of rows)localStorage.setItem(key,value as string);
+  }catch{
+    for(const key of ALLOWED)localStorage.removeItem(key);
+    for(const [key,value] of previous)localStorage.setItem(key,value);
+    throw new Error("Browser storage could not restore this backup; the previous local data was preserved.");
+  }
   return rows.length;
 }
