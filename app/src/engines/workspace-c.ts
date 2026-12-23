@@ -94,18 +94,43 @@ export async function verifyHashFile(file:File, expected:string):Promise<string>
 }
 
 export function runCueSmith(input: string, format:"json"|"csv"="json"): string {
-  const data=parseObject<{source?:unknown;clips?:unknown}>(input);
-  if(typeof data.source!=="string"||!data.source.trim()||data.source.length>4096) throw new Error("Source media reference is required (maximum 4,096 characters).");
-  if(!Array.isArray(data.clips)||data.clips.length>10000) throw new Error("Provide at most 10,000 clips.");
+  const data=parseObject<{action?:unknown;edlId?:unknown;source?:unknown;clips?:unknown}>(input);
+  const key="cheeku-infinity:cuesmith:v1";
+  let edls:Record<string,unknown>={};
+  try{const stored:unknown=JSON.parse(localStorage.getItem(key)||"{}");if(stored&&typeof stored==="object"&&!Array.isArray(stored))edls=stored as Record<string,unknown>;}catch{}
+  const action=data.action??"export";
+  if(action==="list")return printable(Object.keys(edls));
+  if(action==="load"){
+    if(typeof data.edlId!=="string"||!edls[data.edlId])throw new Error("Saved edit decision list not found.");
+    const saved=edls[data.edlId] as {source:string;clips:Array<{title:string;start_seconds:number;end_seconds:number;duration_seconds:number;score:number}>};
+    if(format==="csv")return [["title","start_seconds","end_seconds","duration_seconds","score"],...saved.clips.map((clip)=>[clip.title,clip.start_seconds,clip.end_seconds,clip.duration_seconds,clip.score])].map((row)=>row.map(csvCell).join("\n")).join("\n");
+    return printable(saved);
+  }
+  if(action==="delete"){
+    if(typeof data.edlId!=="string"||!edls[data.edlId])throw new Error("Saved edit decision list not found.");
+    delete edls[data.edlId];localStorage.setItem(key,JSON.stringify(edls));return "Saved edit decision list deleted.";
+  }
+  if(action!=="export"&&action!=="save")throw new Error("Choose action export, save, list, load or delete.");
+  if(typeof data.source!=="string"||!data.source.trim()||data.source.length>4096)throw new Error("Source media reference is required (maximum 4,096 characters).");
+  if(!Array.isArray(data.clips)||data.clips.length>10000)throw new Error("Provide at most 10,000 clips.");
   const clips=data.clips.map((raw,index)=>{
-    if(!raw||typeof raw!=="object") throw new Error("Each clip must be an object.");
+    if(!raw||typeof raw!=="object")throw new Error("Each clip must be an object.");
     const clip=raw as Record<string,unknown>;
-    if(typeof clip.title!=="string"||!clip.title.trim()||clip.title.length>200) throw new Error(`Clip ${index+1} needs a title of at most 200 characters.`);
+    if(typeof clip.title!=="string"||!clip.title.trim()||clip.title.length>200)throw new Error(`Clip ${index+1} needs a title of at most 200 characters.`);
     const start=clip.start_seconds,end=clip.end_seconds,score=clip.score??0;
-    if(typeof start!=="number"||!Number.isFinite(start)||typeof end!=="number"||!Number.isFinite(end)||end<=start||start<0) throw new Error(`Clip ${index+1} has an invalid time range.`);
-    if(typeof score!=="number"||!Number.isFinite(score)||score<0||score>1) throw new Error(`Clip ${index+1} score must be between 0 and 1.`);
+    if(typeof start!=="number"||!Number.isFinite(start)||typeof end!=="number"||!Number.isFinite(end)||end<=start||start<0)throw new Error(`Clip ${index+1} has an invalid time range.`);
+    if(typeof score!=="number"||!Number.isFinite(score)||score<0||score>1)throw new Error(`Clip ${index+1} score must be between 0 and 1.`);
     return {title:clip.title,start_seconds:start,end_seconds:end,duration_seconds:end-start,score};
   }).sort((a,b)=>a.start_seconds-b.start_seconds);
-  if(format==="csv") return [["title","start_seconds","end_seconds","duration_seconds","score"],...clips.map((clip)=>[clip.title,clip.start_seconds,clip.end_seconds,clip.duration_seconds,clip.score])].map((row)=>row.map(csvCell).join(",")).join("\n");
-  return printable({source:data.source,clips});
+  const edl={source:data.source,clips};
+  if(action==="save"){
+    if(typeof data.edlId!=="string"||!/^[a-z0-9][a-z0-9-]{0,62}$/.test(data.edlId))throw new Error("EDL ID must use lowercase letters, numbers and hyphens.");
+    edls[data.edlId]=edl;
+    const serialized=JSON.stringify(edls);
+    if(new TextEncoder().encode(serialized).length>4_000_000)throw new Error("CueSmith storage has reached its 4 MB limit.");
+    localStorage.setItem(key,serialized);
+    return printable({saved:true,edlId:data.edlId,source:edl.source,clipCount:clips.length});
+  }
+  if(format==="csv")return [["title","start_seconds","end_seconds","duration_seconds","score"],...clips.map((clip)=>[clip.title,clip.start_seconds,clip.end_seconds,clip.duration_seconds,clip.score])].map((row)=>row.map(csvCell).join(",")).join("\n");
+  return printable(edl);
 }
