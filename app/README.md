@@ -6,7 +6,7 @@ This directory contains the React + TypeScript application that will power the i
 
 - Node.js 20 or newer
 - npm 10 or newer
-- Android Studio and Android SDK 35+ for local Android builds
+- JDK 21, Android Studio and Android SDK 35+ for local Android builds
 
 ## Web development
 
