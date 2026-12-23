@@ -32,7 +32,7 @@ jobs:
           test -n "$ANDROID_KEY_PASSWORD"
       - name: Install application dependencies
         working-directory: app
-        run: npm install
+        run: npm ci
       - name: Build web application
         working-directory: app
         run: npm run build
