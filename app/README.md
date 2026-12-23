@@ -64,7 +64,7 @@ The 32 catalogue entries represent two discoverable naming suites mapped to 16 s
 
 ## Data management
 
-The top-right controls export and import a versioned backup of supported local records, including saved entries, notes, plans, PermitDock manifests/grants, CiteLedger records and HashFetch queue metadata. Imported JSON is size-limited and schema-validated before restore.
+The top-right controls export and import a versioned backup of supported local records, including saved entries, notes, plans, PermitDock manifests/grants, CiteLedger records, HashFetch queue metadata and CueSmith edit lists. Imported JSON is size-limited and schema-validated before restore.
 
 ## Known build status
 
