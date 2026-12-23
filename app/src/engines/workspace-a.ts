@@ -14,6 +14,7 @@ export function runPermitDock(input: string): string {
       if(Array.isArray(candidate.manifests)&&candidate.grants&&typeof candidate.grants==="object"&&!Array.isArray(candidate.grants)) registry={manifests:candidate.manifests as Manifest[],grants:candidate.grants as Record<string,string[]>};
     }
   }catch{}
+  const saveRegistry=()=>{const serialized=JSON.stringify(registry);if(new TextEncoder().encode(serialized).length>4_000_000)throw new Error("PermitDock registry has reached its 4 MB browser storage limit.");localStorage.setItem(key,serialized);};
   const action=data.action??"validate";
   if(action==="list") return printable(registry);
   if(action==="remove"){
@@ -22,7 +23,7 @@ export function runPermitDock(input: string): string {
     registry.manifests=registry.manifests.filter((item)=>item.id!==data.id);
     delete registry.grants[data.id];
     if(registry.manifests.length===before) throw new Error("Manifest not found.");
-    localStorage.setItem(key,JSON.stringify(registry));
+    saveRegistry();
     return "Manifest and grants removed. No extension code was executed.";
   }
   if(action==="grant"||action==="revoke"){
