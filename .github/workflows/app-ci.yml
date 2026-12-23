@@ -30,7 +30,7 @@ jobs:
           node-version: 22
       - name: Install dependencies
         working-directory: app
-        run: npm install
+        run: npm ci
       - name: Dependency security audit summary
         working-directory: app
         run: |
