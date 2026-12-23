@@ -28,7 +28,7 @@ type Evidence = {claim:string;source_url:string;published_on?:string;retrieved_o
 function validateEvidence(item: Evidence): Evidence {
   if (typeof item.claim !== "string" || !item.claim.trim() || item.claim.length > 5000) throw new Error("Claim must be 1–5,000 characters.");
   const url = safeUrl(item.source_url);
-  for (const field of ["published_on","retrieved_on"] as const) if (item[field] !== undefined && (typeof item[field] !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(item[field]!) || Number.isNaN(Date.parse(item[field]!)))) throw new Error(field + " must be a valid YYYY-MM-DD date.");
+  for (const field of ["published_on","retrieved_on"] as const) if (item[field] !== undefined && (typeof item[field] !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(item[field]!) || Number.isNaN(Date.parse(item[field]!)) || new Date(item[field]!+"T00:00:00Z").toISOString().slice(0,10)!==item[field])) throw new Error(field + " must be a valid YYYY-MM-DD date.");
   if (item.published_on && item.retrieved_on && item.published_on > item.retrieved_on) throw new Error("Publication date cannot be after retrieval date.");
   if (item.title !== undefined && (typeof item.title !== "string" || item.title.length > 500)) throw new Error("Title must be at most 500 characters.");
   return {claim:item.claim.trim(),source_url:url.href,...(item.published_on?{published_on:item.published_on}:{}),...(item.retrieved_on?{retrieved_on:item.retrieved_on}:{}),...(item.title?{title:item.title}:{})};
