@@ -82,4 +82,31 @@ describe("Cheeku Infinity capability engines", () => {
     expect(JSON.parse(result).clips[0].title).toBe("First");
     expect(() => runCueSmith(JSON.stringify({source:"video.mp4",clips:[{title:"Bad",start_seconds:4,end_seconds:2}]}))).toThrow();
   });
+
+  it("PlanSmith saves, loads and transitions task states", () => {
+    runPlanSmith(JSON.stringify({action:"save",planId:"demo",project:"Demo",tasks:[{id:"one",title:"Task",state:"todo"}]}));
+    runPlanSmith(JSON.stringify({action:"transition",planId:"demo",taskId:"one",state:"done"}));
+    const loaded=JSON.parse(runPlanSmith(JSON.stringify({action:"load",planId:"demo"})));
+    expect(loaded.tasks[0].state).toBe("done");
+  });
+  it("PermitDock stores manifests and explicit permission grants", () => {
+    const manifest={schema_version:1,id:"agent-one",name:"Agent",version:"1.0.0",description:"Test",author:"User",permissions:["workspace.read"]};
+    runPermitDock(JSON.stringify({...manifest,action:"register"}));
+    runPermitDock(JSON.stringify({action:"grant",id:"agent-one",permission:"workspace.read"}));
+    expect(JSON.parse(runPermitDock(JSON.stringify({action:"list"}))).grants["agent-one"]).toContain("workspace.read");
+  });
+  it("PageLens resolves relative links against a caller-supplied base URL", () => {
+    const result=JSON.parse(runPageLens(JSON.stringify({html:'<a href="/guide">Guide</a>',base_url:"https://docs.example.com/start"})));
+    expect(result.links[0].url).toBe("https://docs.example.com/guide");
+  });
+  it("ProxyPilot accepts valid public IPv6 upstreams", () => {
+    expect(runProxyPilot(JSON.stringify({server_name:"example.com",upstreams:[{host:"2001:db8::1",port:8080}]}))).toContain("[2001:db8::1]:8080");
+  });
+  it("CiteLedger retains records between operations", () => {
+    runCiteLedger(JSON.stringify({records:[{claim:"Local claim",source_url:"https://example.com"}]}));
+    expect(JSON.parse(runCiteLedger(JSON.stringify({action:"list"}))).count).toBe(1);
+  });
+  it("HashFetch rejects private network targets", () => {
+    expect(() => runHashFetch(JSON.stringify({action:"enqueue",url:"https://192.168.1.2/file.zip",filename:"file.zip"}))).toThrow();
+  });
 });
