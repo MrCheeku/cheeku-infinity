@@ -86,7 +86,16 @@ export function runArgCraft(input: string): string {
     seen.add(name);
     const type = arg.type ?? "string";
     if (typeof type !== "string" || !allowed.has(type)) throw new Error(`Unsupported type for ${name}.`);
+    if (arg.required !== undefined && typeof arg.required !== "boolean") throw new Error(`required for ${name} must be boolean.`);
+    if (arg.help !== undefined && (typeof arg.help !== "string" || arg.help.length>1000)) throw new Error(`Help text for ${name} must be at most 1,000 characters.`);
     if (type === "boolean" && arg.required === true) throw new Error(`Boolean option ${name} cannot be required.`);
+    if (arg.choices !== undefined && (!Array.isArray(arg.choices)||arg.choices.length===0||arg.choices.length>1000||arg.choices.some((choice)=>!["string","number"].includes(typeof choice)||typeof choice==="number"&&!Number.isFinite(choice)))) throw new Error(`Choices for ${name} must be a non-empty list of scalar values.`);
+    if (Object.hasOwn(arg,"default")) {
+      const value=arg.default;
+      const valid=type==="boolean"?typeof value==="boolean":type==="integer"?typeof value==="number"&&Number.isInteger(value):type==="number"?typeof value==="number"&&Number.isFinite(value):typeof value==="string";
+      if(!valid) throw new Error(`Default value for ${name} does not match its type.`);
+      if(Array.isArray(arg.choices)&&!arg.choices.includes(value)) throw new Error(`Default for ${name} must be one of its choices.`);
+    }
     const options: string[] = [];
     if (typeof arg.help === "string") options.push("help=" + JSON.stringify(arg.help));
     if (type === "boolean") options.push('action="store_true"');
