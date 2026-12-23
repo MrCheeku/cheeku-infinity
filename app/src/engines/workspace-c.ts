@@ -10,7 +10,10 @@ export function runIncidentFlow(input: string): string {
     if (!raw || typeof raw !== "object") throw new Error("Each event must be an object.");
     const item=raw as Record<string,unknown>;
     if(typeof item.description!=="string" || !item.description.trim() || item.description.length>2000) throw new Error(`Event ${index+1} needs a description of at most 2,000 characters.`);
-    if(typeof item.timestamp!=="string" || !/(Z|[+-]\d{2}:?\d{2})$/.test(item.timestamp) || Number.isNaN(Date.parse(item.timestamp))) throw new Error(`Event ${index+1} needs an ISO timestamp with timezone offset.`);
+    const timestamp=item.timestamp;
+    const datePart=typeof timestamp==="string"?timestamp.slice(0,10):"";
+    const validDate=/^\d{4}-\d{2}-\d{2}$/.test(datePart)&&!Number.isNaN(Date.parse(datePart))&&new Date(datePart+"T00:00:00Z").toISOString().slice(0,10)===datePart;
+    if(typeof timestamp!=="string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})$/.test(timestamp) || !validDate || Number.isNaN(Date.parse(timestamp))) throw new Error(`Event ${index+1} needs a valid ISO timestamp with timezone offset.`);
     const actor=typeof item.actor==="string" && item.actor.trim() ? item.actor.trim().slice(0,120) : "unknown";
     return {timestamp:new Date(item.timestamp).toISOString(),description:item.description.trim(),actor};
   }).sort((a,b)=>a.timestamp.localeCompare(b.timestamp));
