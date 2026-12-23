@@ -38,13 +38,13 @@ export function runPermitDock(input: string): string {
   if(action!=="validate"&&action!=="register") throw new Error("Choose action validate, register, list, grant, revoke or remove.");
   if(data.schema_version!==1) throw new Error("schema_version must be 1.");
   if(typeof data.id!=="string"||!/^[a-z0-9][a-z0-9._-]{0,62}$/.test(data.id)) throw new Error("Manifest ID is invalid.");
-  for(const [field,max] of [["name",80],["description",500],["author",120]] as const){
-    const value=data[field];
+  const name=data.name, description=data.description, author=data.author, version=data.version;
+  for(const [field,value,max] of [["name",name,80],["description",description,500],["author",author,120]] as const){
     if(typeof value!=="string"||!value.trim()||value.length>max) throw new Error(field+" must be a non-empty string of at most "+max+" characters.");
   }
-  if(typeof data.version!=="string"||!/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(data.version)) throw new Error("Version must use MAJOR.MINOR.PATCH.");
+  if(typeof version!=="string"||!/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(version)) throw new Error("Version must use MAJOR.MINOR.PATCH.");
   if(!Array.isArray(data.permissions)||data.permissions.length>4||data.permissions.some((permission)=>typeof permission!=="string"||!PERMISSIONS.has(permission))||new Set(data.permissions).size!==data.permissions.length) throw new Error("Permissions contain unsupported or duplicate values.");
-  const manifest:Manifest={schema_version:1,id:data.id,name:data.name.trim(),version:data.version,description:data.description.trim(),author:data.author.trim(),permissions:[...data.permissions].sort()};
+  const manifest:Manifest={schema_version:1,id:data.id,name:(name as string).trim(),version,description:(description as string).trim(),author:(author as string).trim(),permissions:[...data.permissions].sort()};
   if(action==="register"){
     if(registry.manifests.some((item)=>item.id===manifest.id)) throw new Error("Manifest ID is already registered.");
     if(registry.manifests.length>=1000) throw new Error("Registry is limited to 1,000 manifests.");
