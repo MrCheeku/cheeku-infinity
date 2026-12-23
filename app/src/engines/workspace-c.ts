@@ -4,7 +4,8 @@ export function runIncidentFlow(input: string): string {
   const data = parseObject<{title?:unknown;timezone?:unknown;events?:unknown}>(input);
   if (typeof data.title !== "string" || !data.title.trim() || data.title.length > 200) throw new Error("Incident title is required (maximum 200 characters).");
   if (typeof data.timezone !== "string" || data.timezone.length > 100) throw new Error("Provide a timezone name.");
-  try { new Intl.DateTimeFormat("en",{timeZone:data.timezone}); } catch { throw new Error("Timezone is not recognized by this device."); }
+  const timezone=data.timezone;
+  try { new Intl.DateTimeFormat("en",{timeZone:timezone}); } catch { throw new Error("Timezone is not recognized by this device."); }
   if (!Array.isArray(data.events) || data.events.length > 5000) throw new Error("Provide at most 5,000 incident events.");
   const events = data.events.map((raw,index) => {
     if (!raw || typeof raw !== "object") throw new Error("Each event must be an object.");
@@ -17,7 +18,7 @@ export function runIncidentFlow(input: string): string {
     const actor=typeof item.actor==="string" && item.actor.trim() ? item.actor.trim().slice(0,120) : "unknown";
     return {timestamp:new Date(timestamp as string).toISOString(),description:item.description.trim(),actor};
   }).sort((a,b)=>a.timestamp.localeCompare(b.timestamp));
-  const markdown=[`# ${data.title.trim()}`,"",`Timezone: ${data.timezone}`,"","## Timeline",...events.map((event)=>`- ${new Intl.DateTimeFormat("en",{dateStyle:"medium",timeStyle:"medium",timeZone:data.timezone}).format(new Date(event.timestamp))} — **${event.actor}**: ${event.description.replace(/\n/g," ")}`)].join("\n");
+  const markdown=[`# ${data.title.trim()}`,"",`Timezone: ${data.timezone}`,"","## Timeline",...events.map((event)=>`- ${new Intl.DateTimeFormat("en",{dateStyle:"medium",timeStyle:"medium",timeZone:timezone}).format(new Date(event.timestamp))} — **${event.actor}**: ${event.description.replace(/\n/g," ")}`)].join("\n");
   return markdown;
 }
 
