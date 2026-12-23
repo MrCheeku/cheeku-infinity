@@ -1,0 +1,56 @@
+import { useState } from "react";
+import { Check, Clipboard, Download, Play, ShieldCheck, X } from "lucide-react";
+import type { Tool } from "./catalog";
+import { executeEngine, examples, type EngineId } from "./engines";
+import { verifyHashFile } from "./engines/workspace-c";
+
+export default function ToolWorkspace({tool,onClose}:{tool:Tool;onClose:()=>void}) {
+  const engine=tool.engine as EngineId;
+  const [input,setInput]=useState(examples[engine]);
+  const [output,setOutput]=useState("");
+  const [error,setError]=useState("");
+  const [format,setFormat]=useState<"json"|"csv">("json");
+  const [expectedHash,setExpectedHash]=useState("");
+  const [busy,setBusy]=useState(false);
+
+  function run(){
+    setError("");setOutput("");
+    try{setOutput(executeEngine(engine,input,format));}
+    catch(err){setError(err instanceof Error?err.message:"Unable to process this input.");}
+  }
+  async function verify(file?:File){
+    if(!file)return;
+    setBusy(true);setError("");setOutput("");
+    try{setOutput(await verifyHashFile(file,expectedHash));}
+    catch(err){setError(err instanceof Error?err.message:"File verification failed.");}
+    finally{setBusy(false);}
+  }
+  async function copy(){
+    if(!output)return;
+    try{await navigator.clipboard.writeText(output);setError("");}
+    catch{setError("Clipboard access is unavailable. Select and copy the output manually.");}
+  }
+  function download(){
+    if(!output)return;
+    const blob=new Blob([output],{type:format==="csv"&&engine==="cuesmith"?"text/csv":"text/plain"});
+    const url=URL.createObjectURL(blob),a=document.createElement("a");
+    a.href=url;a.download=tool.id+"-output."+(engine==="cuesmith"?format:"txt");a.click();URL.revokeObjectURL(url);
+  }
+  return <>
+    <div className="modal-top"><span className="card-category">{tool.category} · {tool.suite==="classic"?"ORIGINAL SUITE":"MODULE SUITE"}</span><button className="icon-button" onClick={onClose} aria-label="Close workspace"><X size={19}/></button></div>
+    <div className="modal-icon"><ShieldCheck size={27}/></div>
+    <h2 id="modal-title">{tool.name}</h2>
+    <p>{tool.description}</p>
+    <div className="engine-meta"><span>ENGINE</span><strong>{tool.moduleName}</strong><span>PAIRED ENTRY</span><strong>{tool.pairedId}</strong></div>
+    <div className="workspace-editor">
+      <div className="editor-heading"><label htmlFor="tool-input">INPUT</label><span>{new TextEncoder().encode(input).length.toLocaleString()} bytes</span></div>
+      <textarea id="tool-input" value={input} onChange={(event)=>setInput(event.target.value)} spellCheck={false} aria-label={tool.name+" input"} />
+      {engine==="cuesmith"&&<div className="format-row"><span>Export format</span><button className={format==="json"?"format-option selected":"format-option"} onClick={()=>setFormat("json")}>JSON</button><button className={format==="csv"?"format-option selected":"format-option"} onClick={()=>setFormat("csv")}>CSV</button></div>}
+      {engine==="hashfetch"&&<div className="hash-verifier"><label>Expected SHA-256 <input value={expectedHash} onChange={(event)=>setExpectedHash(event.target.value)} placeholder="64 hexadecimal characters"/></label><label className="file-picker">Choose local file<input type="file" onChange={(event)=>void verify(event.target.files?.[0])}/></label></div>}
+      <button className="primary-button run-button" onClick={run} disabled={busy}><Play size={15}/> Run {tool.name}</button>
+      {error&&<div className="engine-error" role="alert">{error}</div>}
+      {output&&<div className="output-panel"><div className="editor-heading"><label>OUTPUT</label><div className="output-actions"><button onClick={()=>void copy()} title="Copy output"><Clipboard size={14}/> Copy</button><button onClick={download} title="Download output"><Download size={14}/> Export</button></div></div><pre>{output}</pre></div>}
+    </div>
+    <div className="modal-note"><ShieldCheck size={17}/><span>Runs locally in your browser. Inputs are not sent to a server. File verification is performed on the file you select.</span></div>
+  </>;
+}
