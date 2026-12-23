@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { Capacitor } from "@capacitor/core";
+import { Directory, Encoding, Filesystem } from "@capacitor/filesystem";
 import { Check, Clipboard, Download, Play, ShieldCheck, X } from "lucide-react";
 import type { Tool } from "./catalog";
 import { executeEngine, examples, type EngineId } from "./engines";
@@ -40,7 +42,20 @@ export default function ToolWorkspace({tool,onClose}:{tool:Tool;onClose:()=>void
   async function verify(file?:File){
     if(!file)return;
     setBusy(true);setError("");setOutput("");
-    try{setOutput(await verifyHashFile(file,expectedHash));}
+    try{
+      const result=JSON.parse(await verifyHashFile(file,expectedHash)) as {verified:boolean;actual:string};
+      if(!result.verified){setOutput(JSON.stringify(result,null,2));return;}
+      const safeName=file.name.replace(/[^A-Za-z0-9._-]/g,"_").slice(0,120)||"verified-file";
+      if(Capacitor.isNativePlatform()&&file.size<=20*1024*1024){
+        const bytes=new Uint8Array(await file.arrayBuffer());let binary="";
+        for(let offset=0;offset<bytes.length;offset+=32768)binary+=String.fromCharCode(...bytes.subarray(offset,offset+32768));
+        const saved=await Filesystem.writeFile({path:"verified/"+safeName,data:btoa(binary),directory:Directory.Data,encoding:Encoding.BASE64,recursive:true});
+        setOutput(JSON.stringify({...result,importedToAppStorage:saved.uri},null,2));
+      }else{
+        const url=URL.createObjectURL(file),anchor=document.createElement("a");anchor.href=url;anchor.download=safeName;anchor.click();URL.revokeObjectURL(url);
+        setOutput(JSON.stringify({...result,downloadedToDevice:true,note:Capacitor.isNativePlatform()?"File exceeds the in-app import size limit; use the downloaded copy.":"Verified copy downloaded through the browser."},null,2));
+      }
+    }
     catch(err){setError(err instanceof Error?err.message:"File verification failed.");}
     finally{setBusy(false);}
   }
