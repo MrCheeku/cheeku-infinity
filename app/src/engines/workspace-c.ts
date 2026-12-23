@@ -80,7 +80,7 @@ export function runHashFetch(input: string): string {
   if(typeof data.filename!=="string"||!/^[A-Za-z0-9][A-Za-z0-9._ -]{0,127}$/.test(data.filename)) throw new Error("Filename is invalid.");
   if(data.expected_sha256!==undefined && (typeof data.expected_sha256!=="string"||!/^[a-fA-F0-9]{64}$/.test(data.expected_sha256))) throw new Error("Expected SHA-256 must contain 64 hexadecimal characters.");
   if(jobs.length>=10000) throw new Error("Download queue is full.");
-  const job:Job={id:crypto.randomUUID(),url:url.href,filename:data.filename,...(data.expected_sha256?{expectedSha256:data.expected_sha256.toLowerCase()}:{}),createdAt:new Date().toISOString()};
+  const job:Job={id:typeof crypto.randomUUID==="function"?crypto.randomUUID():Date.now().toString(36)+"-"+Math.random().toString(36).slice(2),url:url.href,filename:data.filename,...(data.expected_sha256?{expectedSha256:data.expected_sha256.toLowerCase()}:{}),createdAt:new Date().toISOString()};
   jobs.push(job);const serialized=JSON.stringify(jobs);if(new TextEncoder().encode(serialized).length>4_000_000) throw new Error("Download queue has reached its 4 MB storage limit.");localStorage.setItem(JOBS_KEY,serialized);
   return printable({queued:true,job,note:"The app records the job only. It does not fetch the URL automatically."});
 }
