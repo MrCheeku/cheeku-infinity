@@ -46,6 +46,16 @@ cd android
 
 Do not commit signing keys, keystores, passwords or generated local signing configuration. For a signed AAB, configure these repository Actions secrets and run **Android Signed Release Bundle** manually:\n\n- `ANDROID_KEYSTORE_BASE64` — base64-encoded JKS/PKCS12 keystore\n- `ANDROID_KEYSTORE_PASSWORD`\n- `ANDROID_KEY_ALIAS`\n- `ANDROID_KEY_PASSWORD`\n\nThe workflow produces an AAB artifact; it does not publish to an app store.
 
+Generate a keystore on a trusted workstation (keep a separate offline backup and never commit it):
+
+```bash
+keytool -genkeypair -v -keystore cheeku-release.jks -keyalg RSA -keysize 4096 -validity 10000 -alias cheeku
+base64 < cheeku-release.jks
+```
+
+Copy the base64 output and the passwords/alias into the four repository Actions secrets above. Do not paste signing secrets into chat, source files or workflow logs.
+
+
 ## Privacy and offline behavior
 
 - Tool engines run in the browser; the application does not need a backend or account.
