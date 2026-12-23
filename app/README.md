@@ -44,7 +44,7 @@ cd android
 ./gradlew assembleDebug
 ```
 
-Do not commit signing keys, keystores, passwords or generated local signing configuration. Release signing must use protected CI secrets.
+Do not commit signing keys, keystores, passwords or generated local signing configuration. For a signed AAB, configure these repository Actions secrets and run **Android Signed Release Bundle** manually:\n\n- `ANDROID_KEYSTORE_BASE64` — base64-encoded JKS/PKCS12 keystore\n- `ANDROID_KEYSTORE_PASSWORD`\n- `ANDROID_KEY_ALIAS`\n- `ANDROID_KEY_PASSWORD`\n\nThe workflow produces an AAB artifact; it does not publish to an app store.
 
 ## Privacy and offline behavior
 
@@ -53,7 +53,7 @@ Do not commit signing keys, keystores, passwords or generated local signing conf
 - The service worker caches the application shell and same-origin assets after first use.
 - No analytics, advertising SDK, account system or automatic telemetry is included.
 - PageLens and AccessLens process caller-supplied HTML locally.
-- HashFetch records HTTPS job metadata; it does not automatically download URLs. Users select a local file for SHA-256 verification.
+- HashFetch records HTTPS job metadata; it does not automatically download URLs. Users select a local file for SHA-256 verification. Android stores verified files up to 20 MB in app-private storage; the browser and larger Android files use a user-initiated download.
 - PermitDock stores manifest metadata only and never executes extension code.
 - ProxyPilot generates configuration but does not deploy it.
 - TimeBench benchmarks bounded built-in browser workloads, not arbitrary Python callables.
@@ -64,8 +64,8 @@ The 32 catalogue entries represent two discoverable naming suites mapped to 16 s
 
 ## Data management
 
-The top-right controls export and import saved-workspace settings. Individual tools that create local records retain those records in browser storage. Export/import for all tool-specific records will be expanded with the application data migration layer before a production release.
+The top-right controls export and import a versioned backup of supported local records, including saved entries, notes, plans, PermitDock manifests/grants, CiteLedger records and HashFetch queue metadata. Imported JSON is size-limited and schema-validated before restore.
 
 ## Known build status
 
-The source scaffold and capability engine tests are checked into this branch. Run the commands above in a network-enabled Node/Android environment before treating any build as verified.
+The branch CI runs TypeScript typechecking, Vitest, a production web build and a Capacitor Android debug build. Check the latest GitHub Actions run before treating a build as verified. Physical-device testing and signed store release remain separate release gates.
