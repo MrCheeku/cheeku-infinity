@@ -22,6 +22,7 @@ export default function ToolWorkspace({tool,onClose}:{tool:Tool;onClose:()=>void
   }
   async function loadFiles(fileList:FileList|null){
     if(!fileList||fileList.length===0)return;
+    try {
     const files=[...fileList];
     if(engine==="keysweep"){
       if(files.length>100){setError("Select no more than 100 files at once.");return;}
@@ -38,6 +39,7 @@ export default function ToolWorkspace({tool,onClose}:{tool:Tool;onClose:()=>void
     const limit=engine==="rowcheck"?5_000_000:2_000_000;
     if(file.size>limit){setError("Selected file exceeds the "+limit.toLocaleString()+" byte limit.");return;}
     setInput(await file.text());setOutput("");setError("");
+    } catch { setError("Could not read the selected file."); }
   }
   async function verify(file?:File){
     if(!file)return;
