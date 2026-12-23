@@ -43,4 +43,7 @@ export const examples:Record<EngineId,string>={
   hashfetch:JSON.stringify({action:"enqueue",url:"https://example.com/archive.zip",filename:"archive.zip",expected_sha256:"a".repeat(64)},null,2),
   cuesmith:JSON.stringify({source:"sample-video.mp4",clips:[{title:"Opening",start_seconds:0,end_seconds:12.5,score:0.9},{title:"Key moment",start_seconds:42,end_seconds:58,score:0.98}]},null,2)
 };
-export { runNoteHarbor, runHashFetch, runCueSmith } from "./workspace-c";
+export { runKeySweep, runPlanSmith, runArgCraft, runRowCheck } from "./core";
+export { runPermitDock, runPageLens, runProxyPilot, runTimeBench } from "./workspace-a";
+export { runNodeWeave, runCiteLedger, runAccessLens, runPreShipCheck } from "./workspace-b";
+export { runIncidentFlow, runNoteHarbor, runHashFetch, runCueSmith, verifyHashFile } from "./workspace-c";
