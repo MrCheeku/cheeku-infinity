@@ -12,7 +12,7 @@ This directory contains the React + TypeScript application that will power the i
 
 ```bash
 cd app
-npm install
+npm ci
 npm run dev
 ```
 
@@ -31,7 +31,7 @@ The Vite output is written to `app/dist/`. Serve it over HTTPS (or localhost dur
 
 ```bash
 cd app
-npm install
+npm ci
 npx cap add android
 npm run android:sync
 npm run android:open
