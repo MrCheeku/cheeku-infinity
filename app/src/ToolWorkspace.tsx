@@ -51,7 +51,7 @@ export default function ToolWorkspace({tool,onClose}:{tool:Tool;onClose:()=>void
       if(Capacitor.isNativePlatform()&&file.size<=20*1024*1024){
         const bytes=new Uint8Array(await file.arrayBuffer());let binary="";
         for(let offset=0;offset<bytes.length;offset+=32768)binary+=String.fromCharCode(...bytes.subarray(offset,offset+32768));
-        const saved=await Filesystem.writeFile({path:"verified/"+safeName,data:btoa(binary),directory:Directory.Data,recursive:true});
+        const saved=await Filesystem.writeFile({path:"verified/"+Date.now()+"-"+safeName,data:btoa(binary),directory:Directory.Data,recursive:true});
         setOutput(JSON.stringify({...result,importedToAppStorage:saved.uri},null,2));
       }else{
         const url=URL.createObjectURL(file),anchor=document.createElement("a");anchor.href=url;anchor.download=safeName;anchor.click();URL.revokeObjectURL(url);
