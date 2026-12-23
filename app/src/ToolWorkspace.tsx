@@ -18,6 +18,25 @@ export default function ToolWorkspace({tool,onClose}:{tool:Tool;onClose:()=>void
     try{setOutput(executeEngine(engine,input,format));}
     catch(err){setError(err instanceof Error?err.message:"Unable to process this input.");}
   }
+  async function loadFiles(fileList:FileList|null){
+    if(!fileList||fileList.length===0)return;
+    const files=[...fileList];
+    if(engine==="keysweep"){
+      if(files.length>100){setError("Select no more than 100 files at once.");return;}
+      let total=0;const results:string[]=[];
+      for(const file of files){
+        total+=file.size;
+        if(file.size>1_000_000||total>5_000_000){setError("KeySweep file selection exceeds its per-file or total size limit.");return;}
+        const text=await file.text();
+        results.push("### "+file.name+"\n"+executeEngine(engine,text));
+      }
+      setOutput(results.join("\n\n"));setError("");return;
+    }
+    const file=files[0];
+    const limit=engine==="rowcheck"?5_000_000:2_000_000;
+    if(file.size>limit){setError("Selected file exceeds the "+limit.toLocaleString()+" byte limit.");return;}
+    setInput(await file.text());setOutput("");setError("");
+  }
   async function verify(file?:File){
     if(!file)return;
     setBusy(true);setError("");setOutput("");
@@ -45,6 +64,8 @@ export default function ToolWorkspace({tool,onClose}:{tool:Tool;onClose:()=>void
     <div className="workspace-editor">
       <div className="editor-heading"><label htmlFor="tool-input">INPUT</label><span>{new TextEncoder().encode(input).length.toLocaleString()} bytes</span></div>
       <textarea id="tool-input" value={input} onChange={(event)=>setInput(event.target.value)} spellCheck={false} aria-label={tool.name+" input"} />
+      {["keysweep","rowcheck","pagelens","accesslens","cuesmith","plansmith","argcraft","proxypilot","nodeweave","citeledger","preshipcheck","incidentflow","noteharbor","permitdock"].includes(engine)&&<label className="file-picker input-file-picker">Load local file<input type="file" multiple={engine==="keysweep"} accept=".txt,.html,.htm,.json,.jsonl,.csv,text/plain,text/html,application/json" onChange={(event)=>void loadFiles(event.target.files)}/></label>}
+
       {engine==="cuesmith"&&<div className="format-row"><span>Export format</span><button className={format==="json"?"format-option selected":"format-option"} onClick={()=>setFormat("json")}>JSON</button><button className={format==="csv"?"format-option selected":"format-option"} onClick={()=>setFormat("csv")}>CSV</button></div>}
       {engine==="hashfetch"&&<div className="hash-verifier"><label>Expected SHA-256 <input value={expectedHash} onChange={(event)=>setExpectedHash(event.target.value)} placeholder="64 hexadecimal characters"/></label><label className="file-picker">Choose local file<input type="file" onChange={(event)=>void verify(event.target.files?.[0])}/></label></div>}
       <button className="primary-button run-button" onClick={run} disabled={busy}><Play size={15}/> Run {tool.name}</button>
