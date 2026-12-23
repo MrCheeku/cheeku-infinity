@@ -39,7 +39,8 @@ export function runNoteHarbor(input: string): string {
     const note:Note={id:data.id,title:data.title.trim(),content:data.content,tags:[...new Set((data.tags as string[]|undefined)||[])].map((tag)=>tag.toLowerCase()),updatedAt:new Date().toISOString()};
     if(index>=0) notes[index]=note; else notes.push(note);
     if(notes.length>10000) throw new Error("Vault is limited to 10,000 notes.");
-    localStorage.setItem(NOTES_KEY,JSON.stringify(notes));
+    const serialized=JSON.stringify(notes);if(new TextEncoder().encode(serialized).length>4_000_000) throw new Error("Browser note vault has reached its 4 MB storage limit. Export and archive notes.");
+    localStorage.setItem(NOTES_KEY,serialized);
     return printable({saved:true,note:{id:note.id,title:note.title,tags:note.tags,updatedAt:note.updatedAt}});
   }
   if(action==="read" || action==="delete") {
