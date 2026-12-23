@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-java@dded0888837ed1f317902acf8a20df0ad188d165 # v4.4.0
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "21"
       - name: Check release signing secrets
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
