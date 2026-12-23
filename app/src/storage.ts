@@ -8,7 +8,8 @@ const ALLOWED=new Set([
   "cheeku-infinity:plansmith:v1",
   "cheeku-infinity:permitdock:v1",
   "cheeku-infinity:citeledger:v1",
-  "cheeku-infinity:hashfetch:v1"
+  "cheeku-infinity:hashfetch:v1",
+  "cheeku-infinity:cuesmith:v1"
 ]);
 const MAX_EXPORT_BYTES=10_000_000;
 
@@ -49,6 +50,8 @@ function validateEntry(key:string,value:string):void{
     if(!Array.isArray(parsed)||parsed.length>100000||parsed.some((record:unknown)=>{if(!record||typeof record!=="object"||Array.isArray(record))return true;const item=record as Record<string,unknown>;if(typeof item.claim!=="string"||!item.claim.trim()||item.claim.length>5000||typeof item.source_url!=="string")return true;try{const url=new URL(item.source_url);return !["https:","http:"].includes(url.protocol)||!!url.username||!!url.password;}catch{return true;}}))throw new Error("CiteLedger data is invalid.");
   }else if(key==="cheeku-infinity:hashfetch:v1"){
     if(!Array.isArray(parsed)||parsed.length>10000||parsed.some((job:unknown)=>{if(!job||typeof job!=="object"||Array.isArray(job))return true;const item=job as Record<string,unknown>;if(typeof item.id!=="string"||typeof item.filename!=="string"||typeof item.url!=="string"||!/^https:\/\//.test(item.url))return true;try{const url=new URL(item.url);return !!url.username||!!url.password||!/^[-A-Za-z0-9._ ]{1,128}$/.test(item.filename);}catch{return true;}}))throw new Error("HashFetch queue data is invalid.");
+  }else if(key==="cheeku-infinity:cuesmith:v1"){
+    if(!parsed||typeof parsed!=="object"||Array.isArray(parsed)||Object.keys(parsed).length>1000||Object.values(parsed).some((edl:unknown)=>{if(!edl||typeof edl!=="object"||Array.isArray(edl))return true;const item=edl as Record<string,unknown>;return typeof item.source!=="string"||!Array.isArray(item.clips)||item.clips.length>10000||item.clips.some((clip:unknown)=>{if(!clip||typeof clip!=="object"||Array.isArray(clip))return true;const c=clip as Record<string,unknown>;return typeof c.title!=="string"||typeof c.start_seconds!=="number"||!Number.isFinite(c.start_seconds)||typeof c.end_seconds!=="number"||!Number.isFinite(c.end_seconds)||c.end_seconds<=c.start_seconds;});}))throw new Error("CueSmith data is invalid.");
   }
 }
 export function importLocalData(value:unknown):number{
