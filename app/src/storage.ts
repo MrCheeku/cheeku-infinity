@@ -28,11 +28,11 @@ function validateEntry(key:string,value:string):void{
   if(key==="cheeku-infinity:saved"){
     if(!Array.isArray(parsed)||parsed.length>32||parsed.some((id)=>typeof id!=="string"||!tools.some((tool)=>tool.id===id)))throw new Error("Saved-workspace data is invalid.");
   }else if(key==="cheeku-infinity:notes:v1"){
-    if(!Array.isArray(parsed)||parsed.length>10000||parsed.some((note)=>!note||typeof note!=="object"||typeof note.id!=="string"||!/^[a-z0-9][a-z0-9-]{0,62}$/.test(note.id)||typeof note.title!=="string"||typeof note.content!=="string"||new TextEncoder().encode(note.content).length>2_000_000||!Array.isArray(note.tags)))throw new Error("Note vault data is invalid.");
+    if(!Array.isArray(parsed)||parsed.length>10000||parsed.some((note:unknown)=>{if(!note||typeof note!=="object"||Array.isArray(note))return true;const n=note as Record<string,unknown>;return typeof n.id!=="string"||!/^[a-z0-9][a-z0-9-]{0,62}$/.test(n.id)||typeof n.title!=="string"||typeof n.content!=="string"||new TextEncoder().encode(n.content).length>2_000_000||!Array.isArray(n.tags);}))throw new Error("Note vault data is invalid.");
   }else if(key==="cheeku-infinity:plansmith:v1"){
     if(!parsed||typeof parsed!=="object"||Array.isArray(parsed)||Object.keys(parsed).length>1000)throw new Error("Plan storage is invalid.");
   }else if(key==="cheeku-infinity:permitdock:v1"){
-    if(!parsed||typeof parsed!=="object"||!Array.isArray(parsed.manifests)||parsed.manifests.length>1000||!parsed.grants||typeof parsed.grants!=="object")throw new Error("PermitDock registry data is invalid.");
+    if(!parsed||typeof parsed!=="object"||Array.isArray(parsed))throw new Error("PermitDock registry data is invalid.");const registry=parsed as Record<string,unknown>;if(!Array.isArray(registry.manifests)||registry.manifests.length>1000||!registry.grants||typeof registry.grants!=="object"||Array.isArray(registry.grants))throw new Error("PermitDock registry data is invalid.");
   }else if(key==="cheeku-infinity:citeledger:v1"){
     if(!Array.isArray(parsed)||parsed.length>100000)throw new Error("CiteLedger data is invalid.");
   }else if(key==="cheeku-infinity:hashfetch:v1"){
@@ -54,6 +54,7 @@ export function importLocalData(value:unknown):number{
     validateEntry(key,value);
   }
   if(total>MAX_EXPORT_BYTES)throw new Error("Import exceeds the 10 MB total limit.");
+  for(const key of ALLOWED)localStorage.removeItem(key);
   for(const [key,value] of rows)localStorage.setItem(key,value as string);
   return rows.length;
 }
