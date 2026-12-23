@@ -110,4 +110,11 @@ describe("Cheeku Infinity capability engines", () => {
   it("HashFetch rejects private network targets", () => {
     expect(() => runHashFetch(JSON.stringify({action:"enqueue",url:"https://192.168.1.2/file.zip",filename:"file.zip"}))).toThrow();
   });
+
+  it("CueSmith saves and reloads local edit decision lists", () => {
+    runCueSmith(JSON.stringify({action:"save",edlId:"trailer",source:"video.mp4",clips:[{title:"Intro",start_seconds:0,end_seconds:8}]}));
+    const loaded=JSON.parse(runCueSmith(JSON.stringify({action:"load",edlId:"trailer"})));
+    expect(loaded.clips[0].title).toBe("Intro");
+    expect(JSON.parse(runCueSmith(JSON.stringify({action:"list"})))).toContain("trailer");
+  });
 });
