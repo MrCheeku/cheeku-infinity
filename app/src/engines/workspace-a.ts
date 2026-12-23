@@ -11,7 +11,38 @@ export function runPermitDock(input: string): string {
   }
   if (typeof data.version !== "string" || !/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(data.version)) throw new Error("Version must use MAJOR.MINOR.PATCH.");
   if (!Array.isArray(data.permissions) || data.permissions.length > 4 || data.permissions.some((p) => typeof p !== "string" || !PERMISSIONS.has(p)) || new Set(data.permissions).size !== data.permissions.length) throw new Error("Permissions contain unsupported or duplicate values.");
-  return printable({ valid: true, manifest: { ...data, permissions: [...data.permissions].sort() }, warning: "Manifest metadata only. This app does not install or execute extension code." });
+  const manifest={...data,permissions:[...data.permissions].sort()};
+  const key="cheeku-infinity:permitdock:v1";
+  type Registry={manifests:typeof manifest[];grants:Record<string,string[]>};
+  let registry:Registry={manifests:[],grants:{}};
+  try{const stored:unknown=JSON.parse(localStorage.getItem(key)||"null");if(stored&&typeof stored==="object"&&Array.isArray((stored as Registry).manifests))registry=stored as Registry;}catch{}
+  const action=data.action??"validate";
+  if(action==="list") return printable(registry);
+  if(action==="register"){
+    if(registry.manifests.some((item)=>item.id===manifest.id)) throw new Error("Manifest ID is already registered.");
+    if(registry.manifests.length>=1000) throw new Error("Registry is limited to 1,000 manifests.");
+    registry.manifests.push(manifest);localStorage.setItem(key,JSON.stringify(registry));
+    return printable({registered:true,manifest});
+  }
+  if(action==="grant"||action==="revoke"){
+    const id=data.id;
+    const permission=data.permission;
+    if(typeof id!=="string"||typeof permission!=="string"||!PERMISSIONS.has(permission)) throw new Error("Provide a registered manifest ID and supported permission.");
+    const registered=registry.manifests.find((item)=>item.id===id);
+    if(!registered||!registered.permissions.includes(permission)) throw new Error("Manifest is missing or did not declare this permission.");
+    const current=new Set(registry.grants[id]||[]);
+    if(action==="grant") current.add(permission); else if(!current.delete(permission)) throw new Error("No such permission grant exists.");
+    registry.grants[id]=[...current].sort();localStorage.setItem(key,JSON.stringify(registry));
+    return printable({id,granted_permissions:registry.grants[id]});
+  }
+  if(action==="remove"){
+    if(typeof data.id!=="string") throw new Error("Provide a manifest ID.");
+    const before=registry.manifests.length;registry.manifests=registry.manifests.filter((item)=>item.id!==data.id);delete registry.grants[data.id];
+    if(registry.manifests.length===before) throw new Error("Manifest not found.");
+    localStorage.setItem(key,JSON.stringify(registry));return "Manifest and grants removed; audit history is not available in this browser implementation.";
+  }
+  if(action!=="validate") throw new Error("Choose action validate, register, list, grant, revoke or remove.");
+  return printable({ valid: true, manifest, warning: "Manifest metadata only. This app does not install or execute extension code." });
 }
 
 export function runPageLens(input: string): string {
