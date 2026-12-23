@@ -25,7 +25,7 @@ export function runKeySweep(input: string): string {
 }
 
 export function runPlanSmith(input: string): string {
-  const plan = parseObject<{project?:unknown;tasks?:unknown}>(input);
+  const plan = parseObject<{action?:unknown;planId?:unknown;taskId?:unknown;state?:unknown;project?:unknown;tasks?:unknown}>(input);
   if (!Array.isArray(plan.tasks) || plan.tasks.length > 10_000) throw new Error("Plan requires a tasks array with at most 10,000 tasks.");
   const allowed = new Set(["todo","in_progress","blocked","done"]);
   const seen = new Set<string>();
@@ -42,7 +42,32 @@ export function runPlanSmith(input: string): string {
     if (state === "done") done++; if (state === "blocked") blocked++; if (state === "in_progress") active++;
     return { id, title: item.title, state };
   });
-  return printable({ project: typeof plan.project === "string" ? plan.project : "Untitled plan", total: tasks.length, progressPercent: tasks.length ? Math.round(done / tasks.length * 100) : 0, summary: { todo: tasks.length-done-blocked-active, in_progress: active, blocked, done }, tasks });
+  const normalized={ project: typeof plan.project === "string" ? plan.project.slice(0,200) : "Untitled plan", total: tasks.length, progressPercent: tasks.length ? Math.round(done / tasks.length * 100) : 0, summary: { todo: tasks.length-done-blocked-active, in_progress: active, blocked, done }, tasks };
+  const key="cheeku-infinity:plansmith:v1";
+  let plans:Record<string,unknown>={};
+  try{const stored:unknown=JSON.parse(localStorage.getItem(key)||"{}");if(stored&&typeof stored==="object"&&!Array.isArray(stored))plans=stored as Record<string,unknown>;}catch{}
+  if(plan.action==="list") return printable(Object.keys(plans));
+  if(plan.action==="load"){
+    if(typeof plan.planId!=="string"||!plans[plan.planId]) throw new Error("Saved plan not found.");
+    return printable(plans[plan.planId]);
+  }
+  if(plan.action==="save"){
+    if(typeof plan.planId!=="string"||!/^[a-z0-9][a-z0-9-]{0,62}$/.test(plan.planId)) throw new Error("Plan ID must use lowercase letters, numbers and hyphens.");
+    plans[plan.planId]=normalized;
+    if(new TextEncoder().encode(JSON.stringify(plans)).length>4_000_000) throw new Error("Plan storage has reached its 4 MB limit.");
+    localStorage.setItem(key,JSON.stringify(plans));
+    return printable({saved:true,planId:plan.planId,...normalized});
+  }
+  if(plan.action==="transition"){
+    if(typeof plan.planId!=="string"||!plans[plan.planId]||typeof plan.taskId!=="string"||typeof plan.state!=="string"||!allowed.has(plan.state)) throw new Error("Provide an existing plan, task ID and valid task state.");
+    const stored=plans[plan.planId] as {tasks?:Array<{id:string;title:string;state:string}>;project?:string};
+    const target=stored.tasks?.find((task)=>task.id===plan.taskId);
+    if(!target) throw new Error("Task not found.");
+    target.state=plan.state;plans[plan.planId]=stored;localStorage.setItem(key,JSON.stringify(plans));
+    return printable({updated:true,planId:plan.planId,task:target});
+  }
+  if(plan.action!==undefined&&plan.action!=="validate") throw new Error("Choose action validate, save, list, load or transition.");
+  return printable(normalized);
 }
 
 export function runArgCraft(input: string): string {
