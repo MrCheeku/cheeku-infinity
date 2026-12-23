@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Activity, ArrowUpRight, Bookmark, Check, Command, Download, FileDown, FileUp, Filter, Grid2X2, Layers3, Moon, Search, ShieldCheck, Smartphone, Sun, X } from "lucide-react";
 import { categories, tools, type Tool } from "./catalog";
 import ToolWorkspace from "./ToolWorkspace";
@@ -15,6 +15,7 @@ function readTheme(): Theme {
 export default function App() {
   const [theme, setTheme] = useState<Theme>(readTheme);
   const [query, setQuery] = useState("");
+  const searchRef = useRef<HTMLInputElement>(null);
   const [category, setCategory] = useState("All");
   const [suite, setSuite] = useState<"all" | "classic" | "module">("all");
   const [selected, setSelected] = useState<Tool | null>(null);
@@ -31,6 +32,17 @@ export default function App() {
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
   }, [selected]);
+
+  useEffect(() => {
+    const handleSearchShortcut = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        searchRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", handleSearchShortcut);
+    return () => window.removeEventListener("keydown", handleSearchShortcut);
+  }, []);
 
   const visibleTools = useMemo(() => tools.filter((tool) => {
     const matchesQuery = [tool.name, tool.moduleName, tool.description, tool.category]
@@ -134,7 +146,7 @@ export default function App() {
           <div className="entry-count"><strong>{visibleTools.length.toString().padStart(2,"0")}</strong><span> / 32 entries</span></div>
         </div>
         <div className="toolbar">
-          <label className="search-box"><Search size={18}/><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search tools, tasks, workflows..." aria-label="Search tools"/>{query && <button onClick={() => setQuery("")} aria-label="Clear search"><X size={15}/></button>}<kbd>⌘ K</kbd></label>
+          <label className="search-box"><Search size={18}/><input ref={searchRef} value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search tools, tasks, workflows..." aria-label="Search tools"/>{query && <button onClick={() => setQuery("")} aria-label="Clear search"><X size={15}/></button>}<kbd>⌘ K</kbd></label>
           <button className={showSaved ? "filter-button active" : "filter-button"} onClick={() => setShowSaved(!showSaved)}><Bookmark size={16}/>{showSaved ? "Saved" : "Saved tools"}</button>
         </div>
         <div className="filters" aria-label="Filter by suite">
