@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Activity, ArrowUpRight, Bookmark, Check, Command, Download, FileDown, FileUp, Filter, Grid2X2, Layers3, Moon, Search, ShieldCheck, Smartphone, Sun, X } from "lucide-react";
 import { categories, tools, type Tool } from "./catalog";
 import ToolWorkspace from "./ToolWorkspace";
+import { exportLocalData, importLocalData } from "./storage";
 
 type Theme = "dark" | "light";
 const themeKey = "cheeku-infinity:theme";
@@ -51,31 +52,31 @@ export default function App() {
   }
 
   function exportSettings() {
-    const data = { schemaVersion: 1, exportedAt: new Date().toISOString(), theme, savedTools: saved };
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    const blob = new Blob([JSON.stringify(exportLocalData(), null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
-    anchor.href = url; anchor.download = "cheeku-infinity-settings.json"; anchor.click();
+    anchor.href = url; anchor.download = "cheeku-infinity-backup.json"; anchor.click();
     URL.revokeObjectURL(url);
-    notify("Settings export prepared");
+    notify("Local data backup prepared");
   }
 
   async function importSettings(file?: File) {
     if (!file) return;
-    if (file.size > 256_000) { notify("Import file is too large"); return; }
+    if (file.size > 10_000_000) { notify("Import file exceeds the 10 MB limit"); return; }
     try {
       const parsed: unknown = JSON.parse(await file.text());
-      if (!parsed || typeof parsed !== "object" || !("schemaVersion" in parsed) || parsed.schemaVersion !== 1
-        || !("savedTools" in parsed) || !Array.isArray(parsed.savedTools)
-        || !parsed.savedTools.every((id) => typeof id === "string" && tools.some((tool) => tool.id === id))) {
-        throw new Error("Invalid settings file");
+      if (parsed && typeof parsed === "object" && "schemaVersion" in parsed && parsed.schemaVersion === 1 && "savedTools" in parsed && Array.isArray(parsed.savedTools)) {
+        const next = [...new Set(parsed.savedTools.filter((id): id is string => typeof id === "string" && tools.some((tool) => tool.id === id)))];
+        setSaved(next); localStorage.setItem("cheeku-infinity:saved", JSON.stringify(next));
+        if ("theme" in parsed && (parsed.theme === "dark" || parsed.theme === "light")) updateTheme(parsed.theme);
+      } else {
+        importLocalData(parsed);
+        const savedValue = JSON.parse(localStorage.getItem("cheeku-infinity:saved") || "[]") as string[];
+        setSaved(savedValue);
+        updateTheme(readTheme());
       }
-      const next = [...new Set(parsed.savedTools as string[])];
-      setSaved(next);
-      localStorage.setItem("cheeku-infinity:saved", JSON.stringify(next));
-      if ("theme" in parsed && (parsed.theme === "dark" || parsed.theme === "light")) updateTheme(parsed.theme);
-      notify("Settings imported");
-    } catch { notify("Could not import this settings file"); }
+      notify("Local data restored");
+    } catch (error) { notify(error instanceof Error ? error.message : "Could not import this backup"); }
   }
 
   return (
