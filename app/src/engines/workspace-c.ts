@@ -103,7 +103,7 @@ export function runCueSmith(input: string, format:"json"|"csv"="json"): string {
   if(action==="load"){
     if(typeof data.edlId!=="string"||!edls[data.edlId])throw new Error("Saved edit decision list not found.");
     const saved=edls[data.edlId] as {source:string;clips:Array<{title:string;start_seconds:number;end_seconds:number;duration_seconds:number;score:number}>};
-    if(format==="csv")return [["title","start_seconds","end_seconds","duration_seconds","score"],...saved.clips.map((clip)=>[clip.title,clip.start_seconds,clip.end_seconds,clip.duration_seconds,clip.score])].map((row)=>row.map(csvCell).join("\n")).join("\n");
+    if(format==="csv")return [["title","start_seconds","end_seconds","duration_seconds","score"],...saved.clips.map((clip)=>[clip.title,clip.start_seconds,clip.end_seconds,clip.duration_seconds,clip.score])].map((row)=>row.map(csvCell).join(",")).join("\n");
     return printable(saved);
   }
   if(action==="delete"){
