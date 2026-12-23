@@ -526,7 +526,7 @@ CHEEKU INFINITY now includes an installable React + TypeScript application under
 
 ```bash
 cd app
-npm install
+npm ci
 npm run dev
 ```
 
@@ -544,7 +544,7 @@ The application includes a PWA manifest and service worker for installability an
 
 ```bash
 cd app
-npm install
+npm ci
 npx cap add android
 npm run android:sync
 npm run android:open
