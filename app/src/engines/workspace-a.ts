@@ -36,10 +36,23 @@ export function runPageLens(input: string): string {
   return printable({ title, text, links, note: "Parsed supplied HTML locally; no network request was made." });
 }
 function validHost(value: unknown): string {
-  if (typeof value !== "string" || value.length > 253 || !/^(?=.{1,253}$)(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)(?:\.(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?))*$/.test(value)) throw new Error("Enter a valid DNS hostname.");
-  const host = value.toLowerCase();
-  if (host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || /^127\./.test(host) || /^10\./.test(host) || /^192\.168\./.test(host) || /^169\.254\./.test(host) || /^172\.(1[6-9]|2\d|3[01])\./.test(host)) throw new Error("Local and private upstream hosts are not accepted.");
-  return host;
+  if (typeof value !== "string" || value.length > 253) throw new Error("Enter a valid DNS hostname or public IP address.");
+  const candidate=value.trim().toLowerCase();
+  if(candidate.includes(":")){
+    let valid=false;
+    try{const parsed=new URL("http://["+candidate+"]/");valid=parsed.hostname.length>2;}catch{}
+    if(!valid) throw new Error("IPv6 address is invalid.");
+    if(candidate==="::"||candidate==="::1"||candidate.startsWith("fc")||candidate.startsWith("fd")||/^fe[89ab]/.test(candidate)||candidate.startsWith("::ffff:127.")||candidate.startsWith("::ffff:10.")||candidate.startsWith("::ffff:192.168.")) throw new Error("Local, private and unspecified upstream hosts are not accepted.");
+    return "["+candidate+"]";
+  }
+  if(/^\d{1,3}(?:\.\d{1,3}){3}$/.test(candidate)){
+    const octets=candidate.split(".").map(Number);
+    if(octets.some((part)=>part>255)||octets[0]===0||octets[0]===10||octets[0]===127||octets[0]>=224||octets[0]===169&&octets[1]===254||octets[0]===172&&octets[1]>=16&&octets[1]<=31||octets[0]===192&&octets[1]===168) throw new Error("Local, private and reserved upstream hosts are not accepted.");
+    return candidate;
+  }
+  if(!/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)(?:\.(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?))*$/.test(candidate)) throw new Error("Enter a valid DNS hostname.");
+  if(candidate==="localhost"||candidate.endsWith(".localhost")||candidate.endsWith(".local")) throw new Error("Local upstream hosts are not accepted.");
+  return candidate;
 }
 export function runProxyPilot(input: string): string {
   const data = parseObject<{server_name?:unknown;upstreams?:unknown;listen_port?:unknown;body_limit?:unknown}>(input);
