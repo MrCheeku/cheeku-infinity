@@ -341,3 +341,18 @@ class PermitDockCliTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_load_manifest_rejects_symbolic_link_sources(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            target = root / "real-manifest.json"
+            link = root / "linked-manifest.json"
+            target.write_text(json.dumps(sample_manifest()), encoding="utf-8")
+            try:
+                link.symlink_to(target)
+            except (OSError, NotImplementedError):
+                self.skipTest("Symlinks are not available on this platform.")
+
+            with self.assertRaisesRegex(ManifestError, "symbolic links are not allowed"):
+                load_manifest(link)
+
